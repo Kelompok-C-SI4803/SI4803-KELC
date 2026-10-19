@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
 - Rizky Saputra Al Amir
+=======
+- Rizky Saputra Al Amir 102022430003
+>>>>>>> Stashed changes
 - Ayya Fitriana Nafik - 102022400216
 - Irfani Zahra
 - Aditya Wildan

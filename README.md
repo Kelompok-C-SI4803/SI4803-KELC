@@ -130,14 +130,75 @@ Sesuai arahan desain sistem:
 
 ---
 
-## 🚀 6. Petunjuk Instalasi & Menjalankan Proyek Lokal
+## 🗄️ 6. Struktur Basis Data (MySQL Database Schema)
 
-### 6.1 Prasyarat Sistem
-- **PHP** versi 8.2 atau 8.3+ (ekstensi `sqlite3`, `curl`, `mbstring`, `openssl`, `pdo_sqlite` aktif)
+Basis data sistem dikonfigurasi menggunakan **MySQL 8.x** dengan nama database `pijatnetra`. Struktur tabel dirancang untuk mencakup seluruh kebutuhan **33 Product Backlog Items (PBI)** dengan relasi yang terintegrasi penuh.
+
+### 6.1 Diagram Relasi Entitas (ERD)
+```mermaid
+erDiagram
+    users ||--o| therapist_profiles : "has one"
+    users ||--o| customer_health_records : "has one"
+    users ||--o{ orders : "places as customer"
+    users ||--o{ transactions : "owns"
+    users ||--o{ reviews : "writes"
+    users ||--o{ audit_logs : "triggers"
+
+    therapist_profiles ||--o{ therapist_documents : "uploads"
+    therapist_profiles ||--o{ therapist_services : "configures"
+    services ||--o{ therapist_services : "catalog"
+    therapist_profiles ||--o{ therapist_service_areas : "covers"
+    service_areas ||--o{ therapist_service_areas : "territory"
+
+    therapist_profiles ||--o{ therapist_schedules : "weekly hours"
+    therapist_profiles ||--o{ time_slots : "generates"
+    therapist_profiles ||--o{ orders : "receives"
+    therapist_profiles ||--o{ reviews : "rated in"
+
+    services ||--o{ orders : "booked in"
+    time_slots ||--o| orders : "reserved by"
+    orders ||--o{ transactions : "paid through"
+    orders ||--o| reviews : "produces"
+```
+
+### 6.2 Ringkasan Entitas & Pemetaan PBI
+
+| No | Nama Tabel | Deskripsi & Fungsionalitas | PBI Terkait |
+|:---:|:---|:---|:---:|
+| 1 | `users` | Akun pengguna utama (Pelanggan, Terapis, Admin) dilengkapi atribut `role`, `phone`, `avatar`, dan `is_active` | PBI 1, 4, 33 |
+| 2 | `therapist_profiles` | Profil terapis mencakup NIK terenkripsi, status verifikasi (`pending`, `approved`, `rejected`), saldo dompet digital, poin reward, dan rating rata-rata | PBI 2, 3, 21, 27 |
+| 3 | `therapist_documents` | Berkas verifikasi legal terapis (KTP, sertifikat keahlian, surat izin) tersimpan privat | PBI 2, 33 |
+| 4 | `services` | Katalog master kategori layanan terapi (Pijat Tradisional, Refleksi, Akupresur, dll.) beserta harga dasar acuan | PBI 5, 7 |
+| 5 | `therapist_services` | Kustomisasi tarif dan durasi per layanan yang ditawarkan secara mandiri oleh terapis | PBI 7, 9 |
+| 6 | `service_areas` | Master data wilayah operasional (Kota, Kecamatan, Kelurahan, Kode Pos) | PBI 9, 10 |
+| 7 | `therapist_service_areas` | Pemetaan wilayah jangkauan operasional terapis beserta tarif tambahan transportasi | PBI 9, 10 |
+| 8 | `therapist_schedules` | Konfigurasi jam operasional mingguan terapis (Senin - Minggu) dan penanda hari libur | PBI 8 |
+| 9 | `time_slots` | Generator slot waktu harian berstatus `available`, `blocked`, dan `booked` (kunci otomatis anti-bentrok) | PBI 8, 9, 11 |
+| 10 | `customer_health_records` | Riwayat kondisi kesehatan pelanggan, area fokus pemijatan, kontraindikasi, serta izin akses terapis | PBI 16, 17 |
+| 11 | `orders` | Siklus hidup reservasi (`pending_approval`, `confirmed`, `therapist_arrived`, `in_progress`, `completed`, `cancelled`) beserta pencatatan *start/end argo* | PBI 11 - 25 |
+| 12 | `transactions` | Riwayat mutasi transaksi keuangan (Uang Muka/DP, pelunasan e-wallet, kompensasi pembatalan, refund, dan penarikan saldo) | PBI 12, 26, 27 |
+| 13 | `reviews` | Rating bintang (1-5) dan ulasan testimoni pelanggan dengan moderasi admin | PBI 22, 30, 31 |
+| 14 | `audit_logs` | Jejak audit keamanan mencatat aktivitas kritis admin, IP address, user agent, serta nilai sebelum/sesudah perubahan | PBI 33 |
+| 15 | `platform_settings` | Parameter global platform (persentase komisi platform, batas minimum DP, toleransi waktu pembatalan) | PBI 5 |
+
+### 6.3 Data Awal (*Seed Data*)
+Jalankan seeder bawaan untuk memuat data awal sistem:
+- **Akun Admin:** `admin@pijatnetra.id` (Password: `password123`)
+- **Master Katalog Layanan:** 4 Layanan Terapi Dasar
+- **Master Wilayah:** Wilayah Bandung Raya & Sekitar Kampus
+- **Pengaturan Platform:** Komisi 10%, Minimum DP 30%, Grace Period H-2
+
+---
+
+## 🚀 7. Petunjuk Instalasi & Menjalankan Proyek Lokal
+
+### 7.1 Prasyarat Sistem
+- **PHP** versi 8.2 atau 8.3+ (ekstensi `pdo_mysql`, `curl`, `mbstring`, `openssl` aktif)
+- **MySQL** versi 8.0+
 - **Composer** versi 2.x
 - **Node.js** v20+ & **NPM**
 
-### 6.2 Langkah Instalasi
+### 7.2 Langkah Instalasi
 1. **Clone Repositori:**
    ```bash
    git clone https://github.com/Kelompok-C-SI4803/SI4803-KELC.git
@@ -149,24 +210,28 @@ Sesuai arahan desain sistem:
    composer install
    ```
 
-3. **Konfigurasi Environment:**
+3. **Konfigurasi Environment MySQL:**
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-
-4. **Jalankan Migrasi Database:**
-   ```bash
-   touch database/database.sqlite
-   php artisan migrate
+   Pastikan konfigurasi koneksi basis data pada berkas `.env` sesuai dengan MySQL lokal Anda:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=pijatnetra
+   DB_USERNAME=root
+   DB_PASSWORD=
    ```
 
-5. **Instal Dependensi Frontend (Opsional untuk asset build):**
+4. **Buat Database & Jalankan Migrasi + Seeder:**
    ```bash
-   npm install
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS pijatnetra;"
+   php artisan migrate --seed
    ```
 
-6. **Jalankan Server Lokal:**
+5. **Jalankan Server Lokal:**
    ```bash
    php artisan serve
    ```
@@ -174,7 +239,7 @@ Sesuai arahan desain sistem:
 
 ---
 
-## 📁 7. Struktur Direktori Proyek
+## 📁 8. Struktur Direktori Proyek
 
 ```text
 Kelompok-C/
@@ -188,9 +253,11 @@ Kelompok-C/
 ├── sprints/                           # Perencanaan Sprint Aktif (Agile Scrum)
 │   ├── README.md                      # Prinsip Perencanaan Sprint
 │   └── sprint-1.md                    # Detail Pembagian Tugas PBI Sprint 1 untuk 7 Anggota
-├── app/                               # Logika Aplikasi Laravel
-├── config/                            # Konfigurasi Laravel
-├── database/                          # Migrasi & Seeder Database
+├── app/
+│   └── Models/                        # 14 Eloquent Models (User, TherapistProfile, Order, dll.)
+├── database/
+│   ├── migrations/                    # 17 Berkas Migrasi Database MySQL
+│   └── seeders/                       # DatabaseSeeder (Data Awal Admin, Layanan & Wilayah)
 ├── public/                            # File publik (entry point index.php, aset)
 ├── resources/
 │   └── views/
@@ -201,5 +268,5 @@ Kelompok-C/
 
 ---
 
-## 📄 8. Lisensi & Hak Cipta
+## 📄 9. Lisensi & Hak Cipta
 Hak cipta proyek dimiliki oleh **Kelompok A-C SI-48-03**, Telkom University. Dikembangkan untuk keperluan akademis dan pemberdayaan inklusif.

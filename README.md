@@ -111,6 +111,15 @@ Gunakan pola penamaan branch berikut saat bekerja pada tugas masing-masing:
 - Perbaikan bug: `fix/<deskripsi-bug>` (contoh: `fix/conflict-slot-booking`)
 - Dokumentasi: `docs/<nama-dokumen>` (contoh: `docs/sprint-1-breakdown`)
 
+### 4.7 Aturan Perlindungan Branch `main` (Merge & Pull Request Policy) 🔒
+Untuk menjamin integritas kode dan alur Scrum yang teratur:
+1. **Hanya `@ProsperousJoy` yang Diizinkan Melakukan Merge ke `main`:**
+   - Semua anggota kelompok **wajib** bekerja pada branch fitur masing-masing dan mengajukan **Pull Request (PR)** ke branch `main`.
+   - Tidak diperkenankan melakukan *direct push* ke `main` oleh anggota selain `@ProsperousJoy`.
+2. **Penegakan Otomatis (CI Workflow):**
+   - Workflow GitHub Actions [`.github/workflows/main-branch-enforcement.yml`](file:///home/eka/Documents/GitHub/Kelompok-C/.github/workflows/main-branch-enforcement.yml) akan memverifikasi setiap PR dan push ke branch `main`.
+   - PR dari anggota tim hanya dapat di-merge setelah mendapatkan peninjauan dan persetujuan resmi (*Approved Review*) dari **`@ProsperousJoy`**.
+
 ---
 
 ## 🎨 5. Pedoman Desain & Aksesibilitas Visual

@@ -61,7 +61,7 @@ class RegisterController extends Controller
                 'user_id' => $user->id,
                 'status' => 'pending',
                 'bio' => null,
-                'experience_years' => 0,
+                'years_of_experience' => 0,
             ]);
         }
 

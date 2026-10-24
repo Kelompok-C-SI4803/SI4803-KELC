@@ -47,10 +47,10 @@ class DatabaseSeeder extends Seeder
         TherapistProfile::firstOrCreate(
             ['user_id' => $therapistAhmad->id],
             [
-                'status' => 'verified',
+                'status' => 'approved',
                 'bio' => 'Terapis pijat tunanetra bersertifikasi nasional dengan pengalaman 8 tahun di bidang pijat tradisional kebugaran dan akupresur.',
-                'experience_years' => 8,
-                'rating_avg' => 4.95,
+                'years_of_experience' => 8,
+                'average_rating' => 4.95,
                 'total_reviews' => 48,
                 'balance' => 2500000.00,
             ]
@@ -72,8 +72,8 @@ class DatabaseSeeder extends Seeder
             [
                 'status' => 'pending',
                 'bio' => 'Calon mitra terapis baru pendaftar program pemberdayaan tunanetra.',
-                'experience_years' => 3,
-                'rating_avg' => 0.00,
+                'years_of_experience' => 3,
+                'average_rating' => 0.00,
                 'total_reviews' => 0,
                 'balance' => 0.00,
             ]

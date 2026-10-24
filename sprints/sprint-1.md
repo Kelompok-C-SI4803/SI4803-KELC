@@ -241,13 +241,12 @@ Suatu PBI dinyatakan **SELESAI (DONE)** jika memenuhi kriteria berikut:
 242: ---
 243: 
 244: ## 👥 5. Akun Dummy Pengujian Sprint 1 (*Placeholder Users*)
-245: 
-246: Untuk mempermudah pengujian seluruh alur kerja PBI Sprint 1 (Autentikasi, Verifikasi Berkas Terapis, Pemesanan, dan Hak Akses), jalankan `php artisan db:seed` untuk memuat akun uji coba berikut:
-247: 
-248: | Peran (*Role*) | Nama Pengguna | Alamat Email | Kata Sandi | Status Profil | PBI Terkait |
-249: |:---|:---|:---|:---|:---|:---|
-250: | **Admin** | Administrator PijatNetra | `admin@pijatnetra.id` | `password123` | `admin` / Aktif | PBI 3 (Verifikasi Berkas), PBI 5 (Katalog & Dasbor) |
-251: | **Terapis** | Terapis Ahmad Hidayat | `terapis.ahmad@pijatnetra.id` | `password123` | `verified` / Aktif | PBI 7 (Profil Terapis), PBI 8 (Jadwal), PBI 9 (Area Layanan) |
-252: | **Terapis** | Terapis Budi Santoso | `budi.therapist@gmail.com` | `password123` | `pending` / Menunggu | PBI 2 (Registrasi Terapis), PBI 3 (Verifikasi Admin) |
-253: | **Pelanggan** | Siti Rahmawati | `pelanggan.siti@pijatnetra.id` | `password123` | `customer` / Aktif | PBI 1 (Profil & Auth), PBI 6 & 10 (Pencarian Jadwal) |
-254: | **Nonaktif** | Akun Dinonaktifkan | `nonaktif@pijatnetra.id` | `password123` | `customer` / Nonaktif | PBI 1 & 33 (Uji Coba Proteksi Login Akun Diblokir) |
+Untuk mempermudah pengujian seluruh alur kerja PBI Sprint 1 (Autentikasi, Verifikasi Berkas Terapis, Pemesanan, dan Hak Akses), jalankan `php artisan db:seed` untuk memuat akun uji coba berikut:
+
+| Peran (*Role*) | Nama Pengguna | Alamat Email | Kata Sandi | Status Profil | PBI Terkait |
+|:---|:---|:---|:---|:---|:---|
+| **Admin** | Administrator PijatNetra | `admin@pijatnetra.id` | `password123` | `admin` / Aktif | PBI 3 (Verifikasi Berkas), PBI 5 (Katalog & Dasbor) |
+| **Terapis** | Terapis Ahmad Hidayat | `terapis.ahmad@pijatnetra.id` | `password123` | `approved` / Aktif | PBI 7 (Profil Terapis), PBI 8 (Jadwal), PBI 9 (Area Layanan) |
+| **Terapis** | Terapis Budi Santoso | `budi.therapist@gmail.com` | `password123` | `pending` / Menunggu | PBI 2 (Registrasi Terapis), PBI 3 (Verifikasi Admin) |
+| **Pelanggan** | Siti Rahmawati | `pelanggan.siti@pijatnetra.id` | `password123` | `customer` / Aktif | PBI 1 (Profil & Auth), PBI 6 & 10 (Pencarian Jadwal) |
+| **Nonaktif** | Akun Dinonaktifkan | `nonaktif@pijatnetra.id` | `password123` | `customer` / Nonaktif | PBI 1 & 33 (Uji Coba Proteksi Login Akun Diblokir) |

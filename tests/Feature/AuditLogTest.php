@@ -1,0 +1,47 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditLog;
+use App\Models\TherapistProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AuditLogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_record_menyimpan_pengguna_dan_menyembunyikan_data_sensitif(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $terapis = User::factory()->create(['role' => 'therapist']);
+        $profile = TherapistProfile::create(['user_id' => $terapis->id]);
+
+        $this->actingAs($admin);
+        AuditLog::record('therapist.approved', $profile, ['status' => 'pending', 'nik' => '3273000000000001'], ['status' => 'approved']);
+
+        $log = AuditLog::firstOrFail();
+
+        $this->assertSame($admin->id, $log->user_id);
+        $this->assertSame('TherapistProfile', $log->entity_type);
+        $this->assertSame('[disembunyikan]', $log->old_values['nik']);
+        $this->assertSame('approved', $log->new_values['status']);
+    }
+
+    public function test_admin_dapat_melihat_halaman_log(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        AuditLog::record('slot.blocked');
+
+        $this->get(route('admin.audit-log.index'))->assertOk()->assertSee('slot.blocked');
+    }
+
+    public function test_non_admin_ditolak(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+
+        $this->actingAs($customer)->get(route('admin.audit-log.index'))->assertForbidden();
+    }
+}

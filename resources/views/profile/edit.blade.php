@@ -144,7 +144,7 @@
                         Status Mitra Terapis:
                     </div>
                     <div>
-                        @if($user->therapistProfile->status === 'verified')
+                        @if($user->therapistProfile->status === 'approved' || $user->therapistProfile->status === 'verified')
                             <span class="status-badge badge-active">Terverifikasi Resmi</span>
                         @elseif($user->therapistProfile->status === 'rejected')
                             <span class="status-badge badge-rejected">Perlu Revisi Berkas</span>

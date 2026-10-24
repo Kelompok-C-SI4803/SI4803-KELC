@@ -202,7 +202,7 @@ php artisan db:seed
 | Peran (*Role*) | Nama Pengguna | Alamat Email | Kata Sandi | Status Akun / Profil | Skenario Pengujian (*Testing Purpose*) |
 |:---|:---|:---|:---|:---|:---|
 | **Admin** | Administrator PijatNetra | `admin@pijatnetra.id` | `password123` | `is_active: true`<br>`admin` | Dasbor pemantauan, verifikasi berkas legal terapis (PBI 3), katalog master layanan (PBI 5), konfigurasi platform |
-| **Mitra Terapis** *(Verified)* | Terapis Ahmad Hidayat | `terapis.ahmad@pijatnetra.id` | `password123` | `is_active: true`<br>`status: verified` | Akun terapis resmi yang telah diverifikasi admin, siap menerima pesanan layanan, rating 4.95 & saldo awal |
+| **Mitra Terapis** *(Approved)* | Terapis Ahmad Hidayat | `terapis.ahmad@pijatnetra.id` | `password123` | `is_active: true`<br>`status: approved` | Akun terapis resmi yang telah disetujui admin, siap menerima pesanan layanan, rating 4.95 & saldo awal |
 | **Mitra Terapis** *(Pending)* | Terapis Budi Santoso | `budi.therapist@gmail.com` | `password123` | `is_active: true`<br>`status: pending` | Pengujian alur verifikasi berkas oleh admin (PBI 3) & banner status menunggu persetujuan di halaman profil |
 | **Pelanggan** *(Customer)* | Siti Rahmawati | `pelanggan.siti@pijatnetra.id` | `password123` | `is_active: true`<br>`customer` | Pengujian alur pemesanan pijat, pencarian jadwal terapis (PBI 10), ulasan layanan, dan edit profil |
 | **Akun Nonaktif** | Akun Dinonaktifkan | `nonaktif@pijatnetra.id` | `password123` | `is_active: false`<br>`customer` | Pengujian mekanisme keamanan: sistem menolak autentikasi dan menampilkan pesan galat akun dinonaktifkan |

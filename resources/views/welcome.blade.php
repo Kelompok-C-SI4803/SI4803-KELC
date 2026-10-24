@@ -938,7 +938,7 @@
 
             <div class="nav-actions">
                 <button type="button" class="btn btn-secondary" onclick="openModal('Pendaftaran & Masuk Pengguna', 'Fitur autentikasi dan pendaftaran akan diimplementasikan pada Sprint 1 sesuai Product Backlog Item #1 (PBI 1).')">Masuk</button>
-                <button type="button" class="btn btn-primary" onclick="openModal('Registrasi Mitra Terapis', 'Pendaftaran terapis dan verifikasi dokumen legal akan tersedia pada Sprint 1 sesuai Product Backlog Item #2 (PBI 2).')">Daftar Mitra</button>
+                <a href="{{ route('therapist.register') }}" class="btn btn-primary">Daftar Mitra</a>
             </div>
         </div>
     </header>
@@ -1122,9 +1122,9 @@
                                 Dompet pendapatan mandiri dengan penarikan berkala.
                             </li>
                         </ul>
-                        <button type="button" class="btn btn-primary" onclick="openModal('Pendaftaran Terapis', 'Registrasi mandiri dan upload sertifikat terapis akan tersedia di Sprint 1 (PBI 2).')">
+                        <a href="{{ route('therapist.register') }}" class="btn btn-primary">
                             Daftar Sebagai Terapis Mitra
-                        </button>
+                        </a>
                     </div>
                     <div class="role-preview-box">
                         <div class="preview-box-header">PBI Terkait Terapis (Sprint 1)</div>

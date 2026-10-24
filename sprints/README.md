@@ -1,0 +1,24 @@
+# Perencanaan Sprint (Agile Scrum)
+
+Dokumen ini memuat perencanaan sprint untuk pengembangan **Sistem Informasi Manajemen dan Pemesanan Layanan Terapi Pijat Tunanetra (PijatNetra)** oleh **Kelompok A-C (SI-48-03)** berdasarkan dokumen acuan *Final Product Backlog*.
+
+Sesuai dengan prinsip **Agile Scrum (Just-in-Time Planning & Adaptability)**:
+- Perencanaan rinci hanya difokuskan pada **Sprint 1 (Sprint yang sedang berjalan)**.
+- Item backlog untuk siklus berikutnya tetap berada di dalam Product Backlog dan akan direncanakan secara adaptif pada sesi *Sprint Planning* berikutnya berdasarkan hasil *Sprint Review* dan *Sprint Retrospective*.
+
+---
+
+## 📁 Berkas Perencanaan Aktif
+
+- **[sprint-1.md](file:///home/eka/Documents/GitHub/Kelompok-C/sprints/sprint-1.md):** Perencanaan rinci, tujuan sprint (*sprint goal*), kriteria penerimaan, dan pembagian tugas 10 PBI (116 Jam) secara merata kepada seluruh 7 anggota kelompok.
+
+---
+
+## 👥 Tim Kelompok A-C (7 Anggota)
+1. Rizky Saputra Al Amir (102022430003)
+2. Ayya Fitriana Nafik (102022400216)
+3. Irfani Zahra (102022400144)
+4. Muhammad Aditya Wildan (102022400055)
+5. Ikhwan Nur Hidayat (102022400162)
+6. Zahra Daniah (102022400118)
+7. Rizaldy Ramadhan (102022430064)

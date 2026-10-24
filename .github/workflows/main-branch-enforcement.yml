@@ -1,0 +1,69 @@
+name: Main Branch Protection & Merge Enforcement
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  verify-direct-push:
+    name: Verify Direct Push Authorization
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Direct Pusher
+        run: |
+          echo "Direct push detected to main by: ${{ github.actor }}"
+          if [ "${{ github.actor }}" != "ProsperousJoy" ]; then
+            echo "::error::Direct push to 'main' is restricted strictly to @ProsperousJoy."
+            echo "All other contributors must work on feature branches and submit a Pull Request."
+            exit 1
+          fi
+          echo "Authorized: Direct push by @ProsperousJoy allowed."
+
+  verify-pr-approval:
+    name: Verify ProsperousJoy Approval
+    if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Approval from ProsperousJoy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "Evaluating merge authorization for PR #${PR_NUMBER} on ${REPO}..."
+          
+          # Fetch PR Author
+          PR_AUTHOR=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.user.login')
+          echo "PR Author: @${PR_AUTHOR}"
+          
+          if [ "${PR_AUTHOR}" = "ProsperousJoy" ]; then
+            echo "Authorized: PR authored by @ProsperousJoy."
+            exit 0
+          fi
+          
+          # Query latest reviews for ProsperousJoy
+          APPROVALS=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/reviews" \
+            --jq '[.[] | select(.user.login == "ProsperousJoy" and .state == "APPROVED")] | length')
+          
+          echo "Approved reviews by @ProsperousJoy: ${APPROVALS}"
+          
+          if [ "${APPROVALS}" -gt 0 ]; then
+            echo "Authorized: PR has received an approved review from @ProsperousJoy."
+            exit 0
+          else
+            echo "::error::Merge Blocked: Only @ProsperousJoy is authorized to approve and merge into 'main'."
+            echo "Everyone else must submit a pull request and receive an official APPROVED review from @ProsperousJoy."
+            exit 1
+          fi

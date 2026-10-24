@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\PlatformSetting;
 use App\Models\Service;
 use App\Models\ServiceArea;
+use App\Models\TherapistProfile;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -19,7 +20,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin Default
+        // 1. Akun Pengguna Contoh (Placeholder & Test Users)
+        // 1a. Akun Admin Default
         User::firstOrCreate(
             ['email' => 'admin@pijatnetra.id'],
             [
@@ -28,6 +30,76 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
                 'password' => Hash::make('password123'),
                 'is_active' => true,
+            ]
+        );
+
+        // 1b. Akun Terapis Terverifikasi (Siap Melayani)
+        $therapistAhmad = User::firstOrCreate(
+            ['email' => 'terapis.ahmad@pijatnetra.id'],
+            [
+                'name' => 'Terapis Ahmad Hidayat',
+                'phone' => '081234567891',
+                'role' => 'therapist',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+        TherapistProfile::firstOrCreate(
+            ['user_id' => $therapistAhmad->id],
+            [
+                'status' => 'verified',
+                'bio' => 'Terapis pijat tunanetra bersertifikasi nasional dengan pengalaman 8 tahun di bidang pijat tradisional kebugaran dan akupresur.',
+                'experience_years' => 8,
+                'rating_avg' => 4.95,
+                'total_reviews' => 48,
+                'balance' => 2500000.00,
+            ]
+        );
+
+        // 1c. Akun Terapis Baru Menunggu Verifikasi Admin (PBI 3)
+        $therapistBudi = User::firstOrCreate(
+            ['email' => 'budi.therapist@gmail.com'],
+            [
+                'name' => 'Terapis Budi Santoso',
+                'phone' => '088765432109',
+                'role' => 'therapist',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+        TherapistProfile::firstOrCreate(
+            ['user_id' => $therapistBudi->id],
+            [
+                'status' => 'pending',
+                'bio' => 'Calon mitra terapis baru pendaftar program pemberdayaan tunanetra.',
+                'experience_years' => 3,
+                'rating_avg' => 0.00,
+                'total_reviews' => 0,
+                'balance' => 0.00,
+            ]
+        );
+
+        // 1d. Akun Pelanggan (Customer) Aktif
+        User::firstOrCreate(
+            ['email' => 'pelanggan.siti@pijatnetra.id'],
+            [
+                'name' => 'Siti Rahmawati',
+                'phone' => '081234567892',
+                'role' => 'customer',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        // 1e. Akun Nonaktif (Uji Coba Proteksi Keamanan)
+        User::firstOrCreate(
+            ['email' => 'nonaktif@pijatnetra.id'],
+            [
+                'name' => 'Akun Dinonaktifkan',
+                'phone' => '081234567893',
+                'role' => 'customer',
+                'password' => Hash::make('password123'),
+                'is_active' => false,
             ]
         );
 

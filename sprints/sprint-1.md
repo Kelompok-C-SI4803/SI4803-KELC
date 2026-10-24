@@ -50,10 +50,10 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Tersedia alur lupa password / reset kata sandi melalui token email.
   4. Pengguna dapat memperbarui nama, foto profil, dan nomor kontak di halaman profil.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat skema migrasi tabel `users` (tambahkan field nomor telepon, avatar, role enum).
-  - [ ] Implementasikan `AuthController` (register, login, logout, password reset).
-  - [ ] Buat form Blade register dan login dengan standar aksesibilitas tinggi dan pesan error validasi yang jelas.
-  - [ ] Tulis Feature Test untuk skenario pendaftaran berhasil, validasi duplikasi email, dan login gagal.
+  - [x] Buat skema migrasi tabel `users` (tambahkan field nomor telepon, avatar, role enum).
+  - [x] Implementasikan `AuthController` (register, login, logout, password reset) & `ProfileController`.
+  - [x] Buat form Blade register dan login dengan standar aksesibilitas tinggi dan pesan error validasi yang jelas.
+  - [x] Tulis Feature Test untuk skenario pendaftaran berhasil, validasi duplikasi email, login gagal, dan manajemen profil.
 
 ---
 

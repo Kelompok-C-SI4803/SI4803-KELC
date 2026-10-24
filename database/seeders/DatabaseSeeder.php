@@ -1,0 +1,107 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PlatformSetting;
+use App\Models\Service;
+use App\Models\ServiceArea;
+use App\Models\User;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class DatabaseSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        // 1. Akun Admin Default
+        User::firstOrCreate(
+            ['email' => 'admin@pijatnetra.id'],
+            [
+                'name' => 'Administrator PijatNetra',
+                'phone' => '081234567890',
+                'role' => 'admin',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        // 2. Pengaturan Master Platform (PBI 5, 12, 24)
+        $settings = [
+            ['key' => 'platform_commission_percent', 'value' => '10', 'description' => 'Persentase komisi bagi hasil platform (%)'],
+            ['key' => 'min_down_payment_percent', 'value' => '30', 'description' => 'Persentase uang muka (DP) minimum reservasi (%)'],
+            ['key' => 'cancellation_grace_days', 'value' => '2', 'description' => 'Batas maksimal hari pembatalan bebas pinalti (H-2)'],
+            ['key' => 'auto_close_session_hours', 'value' => '3', 'description' => 'Waktu penutupan otomatis sesi jika tidak dikonfirmasi (jam)'],
+        ];
+
+        foreach ($settings as $setting) {
+            PlatformSetting::updateOrCreate(['key' => $setting['key']], $setting);
+        }
+
+        // 3. Katalog Layanan Terapi Dasar (PBI 5 & 7)
+        $services = [
+            [
+                'name' => 'Pijat Tradisional Kebugaran',
+                'slug' => 'pijat-tradisional-kebugaran',
+                'description' => 'Terapi pemijatan seluruh tubuh untuk melancarkan peredaran darah, meredakan pegal, dan mengembalikan stamina.',
+                'default_duration_minutes' => 60,
+                'base_price' => 100000.00,
+                'icon' => 'activity',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Pijat Refleksi Kaki & Relaksasi',
+                'slug' => 'pijat-refleksi-kaki-relaksasi',
+                'description' => 'Stimulasi titik saraf pada telapak kaki untuk menstimulasi fungsi organ dan meredakan stres kelelahan.',
+                'default_duration_minutes' => 60,
+                'base_price' => 90000.00,
+                'icon' => 'footprints',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Terapi Pijat Cedera & Otot Sendi',
+                'slug' => 'terapi-pijat-cedera-otot-sendi',
+                'description' => 'Penanganan khusus terapis berpengalaman untuk keluhan salah urat, otot kaku, atau pasca aktivitas fisik berat.',
+                'default_duration_minutes' => 90,
+                'base_price' => 150000.00,
+                'icon' => 'zap',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Terapi Akupresur & Titik Sakit',
+                'slug' => 'terapi-akupresur-titik-sakit',
+                'description' => 'Teknik penekanan titik meridian akupuntur tanpa jarum untuk melancarkan energi tubuh dan meredakan migrain.',
+                'default_duration_minutes' => 60,
+                'base_price' => 120000.00,
+                'icon' => 'target',
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($services as $service) {
+            Service::updateOrCreate(['slug' => $service['slug']], $service);
+        }
+
+        // 4. Master Wilayah Layanan (Bandung Raya / Sekitar Kampus) (PBI 9 & 10)
+        $areas = [
+            ['city' => 'Bandung', 'district' => 'Dayeuhkolot', 'subdistrict' => 'Citeureup', 'postal_code' => '40257'],
+            ['city' => 'Bandung', 'district' => 'Bojongsoang', 'subdistrict' => 'Lengkong', 'postal_code' => '40287'],
+            ['city' => 'Bandung', 'district' => 'Buahbatu', 'subdistrict' => 'Margasari', 'postal_code' => '40286'],
+            ['city' => 'Bandung', 'district' => 'Lengkong', 'subdistrict' => 'Malabar', 'postal_code' => '40262'],
+            ['city' => 'Bandung', 'district' => 'Coblong', 'subdistrict' => 'Dago', 'postal_code' => '40135'],
+            ['city' => 'Bandung', 'district' => 'Sukajadi', 'subdistrict' => 'Pasteur', 'postal_code' => '40161'],
+        ];
+
+        foreach ($areas as $area) {
+            ServiceArea::updateOrCreate(
+                ['city' => $area['city'], 'district' => $area['district']],
+                $area
+            );
+        }
+    }
+}

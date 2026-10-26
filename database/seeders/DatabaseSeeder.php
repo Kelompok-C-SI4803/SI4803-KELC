@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\ServiceArea;
 use App\Models\TherapistProfile;
 use App\Models\User;
+use App\Models\TherapistProfile; // <-- Tambahkan ini
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -175,5 +176,24 @@ class DatabaseSeeder extends Seeder
                 $area
             );
         }
+
+        // 5. [TAMBAHAN UNTUK PBI 3] Data Dummy Terapis Pending
+        $therapistUser = User::firstOrCreate(
+            ['email' => 'budi.therapist@gmail.com'],
+            [
+                'name' => 'Terapis Budi Santoso',
+                'phone' => '088765432109',
+                'role' => 'therapist',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        TherapistProfile::updateOrCreate(
+            ['user_id' => $therapistUser->id],
+            [
+                'status' => 'pending', // Status pending agar muncul di halaman verifikasi
+            ]
+        );
     }
 }

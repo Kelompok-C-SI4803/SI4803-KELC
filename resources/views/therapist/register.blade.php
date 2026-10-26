@@ -77,6 +77,21 @@
             gap: 8px;
         }
 
+        .field-error {
+            min-height: 1.25em;
+            color: var(--color-danger);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        [aria-invalid="true"] {
+            border-color: var(--color-danger);
+        }
+
+        .form-summary:empty {
+            display: none;
+        }
+
         .field.full {
             grid-column: 1 / -1;
         }
@@ -183,61 +198,73 @@
                 </ul>
             @endif
 
-            <form method="POST" action="{{ route('therapist.register.store') }}" enctype="multipart/form-data" novalidate>
+            <div class="alert form-summary" id="form-summary" role="alert" aria-live="assertive" tabindex="-1"></div>
+
+            <form id="therapist-registration-form" method="POST" action="{{ route('therapist.register.store') }}" enctype="multipart/form-data" novalidate>
                 @csrf
 
                 <div class="form-grid">
                     <div class="field">
                         <label for="name">Nama lengkap</label>
-                        <input id="name" name="name" type="text" value="{{ old('name') }}" required aria-required="true">
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" required aria-required="true" maxlength="255" aria-describedby="name-error">
+                        <span class="field-error" id="name-error" aria-live="polite">@error('name'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field">
                         <label for="email">Email</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" required aria-required="true">
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" required aria-required="true" maxlength="255" aria-describedby="email-error">
+                        <span class="field-error" id="email-error" aria-live="polite">@error('email'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field">
                         <label for="phone">Nomor telepon</label>
-                        <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required aria-required="true">
+                        <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required aria-required="true" maxlength="20" pattern="[0-9+() -]+" aria-describedby="phone-error">
+                        <span class="field-error" id="phone-error" aria-live="polite">@error('phone'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field">
                         <label for="nik">NIK</label>
-                        <input id="nik" name="nik" type="text" inputmode="numeric" value="{{ old('nik') }}" maxlength="16" required aria-required="true">
+                        <input id="nik" name="nik" type="text" inputmode="numeric" value="{{ old('nik') }}" maxlength="16" minlength="16" pattern="[0-9]{16}" required aria-required="true" aria-describedby="nik-error">
+                        <span class="field-error" id="nik-error" aria-live="polite">@error('nik'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field">
                         <label for="years_of_experience">Pengalaman kerja (tahun)</label>
-                        <input id="years_of_experience" name="years_of_experience" type="number" min="0" max="60" value="{{ old('years_of_experience', 0) }}" required aria-required="true">
+                        <input id="years_of_experience" name="years_of_experience" type="number" min="0" max="60" step="1" value="{{ old('years_of_experience', 0) }}" required aria-required="true" aria-describedby="years_of_experience-error">
+                        <span class="field-error" id="years_of_experience-error" aria-live="polite">@error('years_of_experience'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field">
                         <label for="password">Password</label>
-                        <input id="password" name="password" type="password" required aria-required="true">
+                        <input id="password" name="password" type="password" minlength="8" required aria-required="true" aria-describedby="password-error">
+                        <span class="field-error" id="password-error" aria-live="polite">@error('password'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field">
                         <label for="password_confirmation">Konfirmasi password</label>
-                        <input id="password_confirmation" name="password_confirmation" type="password" required aria-required="true">
+                        <input id="password_confirmation" name="password_confirmation" type="password" required aria-required="true" aria-describedby="password_confirmation-error">
+                        <span class="field-error" id="password_confirmation-error" aria-live="polite">@error('password_confirmation'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field full">
                         <label for="bio">Profil singkat & keterampilan</label>
-                        <textarea id="bio" name="bio" required aria-required="true">{{ old('bio') }}</textarea>
-                        <span class="hint">Minimal 20 karakter. Jelaskan pengalaman, keahlian, dan fokus pelayanan Anda.</span>
+                        <textarea id="bio" name="bio" minlength="20" maxlength="2000" required aria-required="true" aria-describedby="bio-hint bio-error">{{ old('bio') }}</textarea>
+                        <span class="hint" id="bio-hint">Minimal 20 karakter. Jelaskan pengalaman, keahlian, dan fokus pelayanan Anda.</span>
+                        <span class="field-error" id="bio-error" aria-live="polite">@error('bio'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field full upload-box">
                         <label for="document_ktp">Upload KTP / Identitas</label>
-                        <input id="document_ktp" name="document_ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required aria-required="true">
-                        <span class="hint">Format yang didukung: PDF, JPG, JPEG, PNG. Maksimal 5MB.</span>
+                        <input id="document_ktp" name="document_ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required aria-required="true" aria-describedby="document_ktp-hint document_ktp-error">
+                        <span class="hint" id="document_ktp-hint">Format yang didukung: PDF, JPG, JPEG, PNG. Maksimal 5MB.</span>
+                        <span class="field-error" id="document_ktp-error" aria-live="polite">@error('document_ktp'){{ $message }}@enderror</span>
                     </div>
 
                     <div class="field full upload-box">
                         <label for="document_certificate">Upload Sertifikat Keahlian</label>
-                        <input id="document_certificate" name="document_certificate" type="file" accept=".pdf,.jpg,.jpeg,.png" required aria-required="true">
-                        <span class="hint">Format yang didukung: PDF, JPG, JPEG, PNG. Maksimal 5MB.</span>
+                        <input id="document_certificate" name="document_certificate" type="file" accept=".pdf,.jpg,.jpeg,.png" required aria-required="true" aria-describedby="document_certificate-hint document_certificate-error">
+                        <span class="hint" id="document_certificate-hint">Format yang didukung: PDF, JPG, JPEG, PNG. Maksimal 5MB.</span>
+                        <span class="field-error" id="document_certificate-error" aria-live="polite">@error('document_certificate'){{ $message }}@enderror</span>
                     </div>
                 </div>
 
@@ -248,5 +275,94 @@
             </form>
         </section>
     </main>
+    <script>
+        const form = document.getElementById('therapist-registration-form');
+        const summary = document.getElementById('form-summary');
+        const fields = [...form.querySelectorAll('input:not([type="hidden"]), textarea')];
+        const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+
+        function validationMessage(field) {
+            if (field.validity.valueMissing) {
+                return 'Kolom ini wajib diisi.';
+            }
+
+            if (field.name === 'email' && field.validity.typeMismatch) {
+                return 'Masukkan alamat email yang valid.';
+            }
+
+            if (field.name === 'phone' && field.validity.patternMismatch) {
+                return 'Nomor telepon hanya boleh berisi angka, spasi, tanda +, tanda kurung, atau tanda hubung.';
+            }
+
+            if (field.name === 'nik' && field.validity.patternMismatch) {
+                return 'NIK harus terdiri dari tepat 16 angka.';
+            }
+
+            if (field.validity.tooShort) {
+                return field.name === 'bio'
+                    ? 'Profil singkat harus terdiri dari minimal 20 karakter.'
+                    : 'Password harus terdiri dari minimal 8 karakter.';
+            }
+
+            if (field.validity.tooLong) {
+                return 'Teks melebihi batas karakter yang diperbolehkan.';
+            }
+
+            if (field.validity.rangeUnderflow || field.validity.rangeOverflow || field.validity.stepMismatch) {
+                return 'Pengalaman harus berupa bilangan bulat antara 0 dan 60 tahun.';
+            }
+
+            if (field.name === 'password_confirmation' && field.value !== document.getElementById('password').value) {
+                return 'Konfirmasi password harus sama dengan password.';
+            }
+
+            if (field.type === 'file' && field.files.length > 0) {
+                const file = field.files[0];
+                const extension = file.name.split('.').pop().toLowerCase();
+
+                if (!allowedExtensions.includes(extension)) {
+                    return 'Pilih file berformat PDF, JPG, JPEG, atau PNG.';
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    return 'Ukuran file maksimal 5MB.';
+                }
+            }
+
+            return '';
+        }
+
+        function validateField(field) {
+            const error = validationMessage(field);
+            const errorElement = document.getElementById(`${field.name}-error`);
+
+            field.setAttribute('aria-invalid', error ? 'true' : 'false');
+            errorElement.textContent = error;
+
+            return !error;
+        }
+
+        fields.forEach((field) => {
+            field.addEventListener('input', () => {
+                validateField(field);
+                if (field.name === 'password') {
+                    validateField(document.getElementById('password_confirmation'));
+                }
+            });
+            field.addEventListener('change', () => validateField(field));
+            field.addEventListener('blur', () => validateField(field));
+        });
+
+        form.addEventListener('submit', (event) => {
+            const invalidFields = fields.filter((field) => !validateField(field));
+
+            if (invalidFields.length > 0) {
+                event.preventDefault();
+                summary.textContent = `Masih ada ${invalidFields.length} kolom yang perlu diperbaiki. Periksa pesan di bawah setiap kolom.`;
+                summary.focus();
+                invalidFields[0].focus();
+            }
+        });
+    </script>
 </body>
 </html>

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\TherapistDocument;
-use App\Models\TherapistProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -61,11 +60,11 @@ class TherapistRegistrationController extends Controller
 
         foreach ($fileMap as $field => $type) {
             $file = $request->file($field);
-            $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $relativePath = 'documents/' . $profile->id . '/' . $type . '/' . $filename;
+            $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+            $relativePath = 'documents/'.$profile->id.'/'.$type.'/'.$filename;
 
             Storage::disk('local')->putFileAs(
-                'documents/' . $profile->id . '/' . $type,
+                'documents/'.$profile->id.'/'.$type,
                 $file,
                 $filename
             );

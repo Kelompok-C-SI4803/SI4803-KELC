@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TherapistRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,4 +51,16 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
+// ==========================================
+// PBI 2: Registrasi Mitra Terapis & Upload Berkas (Ayya Fitriana)
+// ==========================================
+Route::get('/therapist/register', [TherapistRegistrationController::class, 'create'])
+    ->name('therapist.register');
+
+Route::post('/therapist/register', [TherapistRegistrationController::class, 'store'])
+    ->name('therapist.register.store');
+
+// ==========================================
+// PBI 5: Dasbor Pemantauan Admin, Katalog Layanan & Komisi (Zahra Daniah)
+// ==========================================
 require __DIR__.'/admin.php';

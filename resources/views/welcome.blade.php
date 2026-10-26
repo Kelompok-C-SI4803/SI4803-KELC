@@ -947,7 +947,7 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-secondary">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary">Daftar Akun</a>
+                    <a href="{{ route('therapist.register') }}" class="btn btn-primary">Daftar Mitra</a>
                 @endauth
             </div>
         </div>
@@ -1132,7 +1132,7 @@
                                 Dompet pendapatan mandiri dengan penarikan berkala.
                             </li>
                         </ul>
-                        <a href="{{ route('register') }}" class="btn btn-primary">
+                        <a href="{{ route('therapist.register') }}" class="btn btn-primary">
                             Daftar Sebagai Terapis Mitra
                         </a>
                     </div>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TherapistRegistrationController;
+use App\Http\Controllers\TherapistSearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -75,3 +76,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 // PBI 5: Dasbor Pemantauan Admin, Katalog Layanan & Komisi (Zahra Daniah)
 // ==========================================
 require __DIR__.'/admin.php';
+
+// ==========================================
+// PBI 6 & PBI 33-B: Pencarian & Filter Terapis Multifaktor (Aditya Wildan)
+// ==========================================
+Route::middleware('role:customer')->group(function () {
+    Route::get('/terapis', [TherapistSearchController::class, 'index'])->name('therapists.search');
+});

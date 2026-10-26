@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ScheduleSearchController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\PricingController;
@@ -90,6 +91,9 @@ Route::middleware('role:customer')->group(function () {
     Route::get('/terapis', [TherapistSearchController::class, 'index'])->name('therapists.search');
 });
 
+// ==========================================
+// PBI 7 & PBI 9: Halaman Profil, Wilayah Layanan & Tarif Terapis (Rizaldy Ramadhan)
+// ==========================================
 Route::get('/terapis/{therapistProfile}', [TherapistProfileController::class, 'show'])
     ->whereNumber('therapistProfile')->name('therapists.show');
 
@@ -101,6 +105,9 @@ Route::middleware('auth')->prefix('portal-terapis')->name('therapist.')->group(f
     Route::put('tarif', [PricingController::class, 'update'])->name('pricing.update');
 });
 
+// ==========================================
+// PBI 8 & PBI 33-C: Jam Kerja Mingguan, Slot Waktu & Audit Logging (Ikhwan Nur Hidayat)
+// ==========================================
 Route::middleware('auth')->group(function () {
     Route::get('admin/audit-log', [AuditLogController::class, 'index'])->name('admin.audit-log.index');
 
@@ -110,3 +117,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('slot/{slot}', [TimeSlotController::class, 'update'])->name('slot.update');
     });
 });
+
+// ==========================================
+// PBI 10: Pencarian & Filter Jadwal Terapis (Irfani Zahra)
+// ==========================================
+Route::get('/schedules/search', [ScheduleSearchController::class, 'index'])->name('schedules.search');

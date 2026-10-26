@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\TherapistVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Terapis\TherapistScheduleController;
+use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\TherapistProfileController;
@@ -96,4 +99,14 @@ Route::middleware('auth')->prefix('portal-terapis')->name('therapist.')->group(f
 
     Route::get('tarif', [PricingController::class, 'edit'])->name('pricing.edit');
     Route::put('tarif', [PricingController::class, 'update'])->name('pricing.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('admin/audit-log', [AuditLogController::class, 'index'])->name('admin.audit-log.index');
+
+    Route::prefix('portal-terapis/jadwal')->name('terapis.jadwal.')->group(function () {
+        Route::get('/', [TherapistScheduleController::class, 'index'])->name('index');
+        Route::put('/', [TherapistScheduleController::class, 'update'])->name('update');
+        Route::patch('slot/{slot}', [TimeSlotController::class, 'update'])->name('slot.update');
+    });
 });

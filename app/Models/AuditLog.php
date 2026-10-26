@@ -34,4 +34,34 @@ class AuditLog extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public static function record(string $action, ?Model $entity = null, ?array $old = null, ?array $new = null): self
+    {
+        return static::create([
+            'user_id' => auth()->id(),
+            'action' => $action,
+            'entity_type' => $entity ? class_basename($entity) : null,
+            'entity_id' => $entity?->getKey(),
+            'old_values' => static::redact($old),
+            'new_values' => static::redact($new),
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'created_at' => now(),
+        ]);
+    }
+
+    protected static function redact(?array $values): ?array
+    {
+        if ($values === null) {
+            return null;
+        }
+
+        foreach (['password', 'remember_token', 'token', 'nik'] as $key) {
+            if (array_key_exists($key, $values)) {
+                $values[$key] = '[disembunyikan]';
+            }
+        }
+
+        return $values;
+    }
 }

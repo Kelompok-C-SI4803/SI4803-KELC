@@ -11,6 +11,17 @@ class TherapistRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_registration_page_includes_accessible_live_validation(): void
+    {
+        $response = $this->get('/therapist/register');
+
+        $response->assertOk()
+            ->assertSee('id="therapist-registration-form"', false)
+            ->assertSee('id="email-error"', false)
+            ->assertSee('function validateField(field)', false)
+            ->assertSee('Konfirmasi password harus sama dengan password.', false);
+    }
+
     public function test_therapist_registration_creates_pending_profile_and_documents(): void
     {
         Storage::fake('local');

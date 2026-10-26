@@ -70,10 +70,10 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Dokumen verifikasi disimpan di direktori privat yang tidak dapat diakses publik secara langsung.
   4. Akun terapis berstatus awal `pending_verification` dan tidak dapat menerima pesanan sebelum diverifikasi admin.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat tabel relasi `therapist_profiles` dan `therapist_documents`.
-  - [ ] Buat antarmuka multi-step wizard pendaftaran terapis ramah pembaca layar.
-  - [ ] Buat handler upload berkas ke storage privat (`storage/app/private/documents/`).
-  - [ ] *(PBI 33-A)* Implementasikan enkripsi path berkas dan token verifikasi integritas file.
+  - [x] Buat tabel relasi `therapist_profiles` dan `therapist_documents`.
+  - [x] Buat antarmuka multi-step wizard pendaftaran terapis ramah pembaca layar.
+  - [x] Buat handler upload berkas ke storage privat (`storage/app/private/documents/`).
+  - [x] *(PBI 33-A)* Implementasikan enkripsi path berkas dan token verifikasi integritas file.
 
 ---
 
@@ -90,10 +90,10 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Admin dapat menekan tombol **Setujui (Approve)** atau **Tolak (Reject)**.
   4. Jika ditolak, admin wajib menyertakan alasan penolakan yang akan dikirimkan kepada terapis.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat view antarmuka admin untuk daftar verifikasi terapis.
-  - [ ] Implementasikan endpoint controller `approveTherapist` dan `rejectTherapist`.
-  - [ ] Tambahkan log audit admin saat aksi verifikasi dilakukan.
-  - [ ] Tulis test pengujian perubahan status terapis dari `pending` ke `approved` / `rejected`.
+  - [x] Buat view antarmuka admin untuk daftar verifikasi terapis.
+  - [x] Implementasikan endpoint controller `approveTherapist` dan `rejectTherapist`.
+  - [x] Tambahkan log audit admin saat aksi verifikasi dilakukan.
+  - [x] Tulis test pengujian perubahan status terapis dari `pending` ke `approved` / `rejected`.
 
 ---
 
@@ -110,10 +110,10 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Admin dapat mengatur besaran persentase komisi platform (misal default: 10% - 15%).
   4. Perubahan katalog dan komisi tercatat dalam riwayat konfigurasi.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat controller `AdminDashboardController` dan view ringkasan metrik.
-  - [ ] Buat tabel dan model `services` (nama layanan, deskripsi, durasi standar, estimasi harga dasar).
-  - [ ] Buat antarmuka CRUD katalog layanan untuk admin.
-  - [ ] Buat konfigurasi setting besaran persentase bagi hasil komisi platform.
+  - [x] Buat controller `AdminDashboardController` dan view ringkasan metrik.
+  - [x] Buat tabel dan model `services` (nama layanan, deskripsi, durasi standar, estimasi harga dasar).
+  - [x] Buat antarmuka CRUD katalog layanan untuk admin.
+  - [x] Buat konfigurasi setting besaran persentase bagi hasil komisi platform.
 
 ---
 
@@ -130,10 +130,10 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Hasil pencarian hanya menampilkan terapis yang sudah berstatus `approved`.
   4. Tampilan kartu hasil pencarian ramah aksesibilitas dengan kontras tajam.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat query builder pencarian terapis dinamis pada `TherapistSearchController`.
-  - [ ] Buat komponen Blade filter pencarian interaktif.
-  - [ ] Tambahkan paginasi hasil pencarian dengan URL query parameters yang bersih.
-  - [ ] *(PBI 33-B)* Pasang middleware RBAC untuk memisahkan hak akses halaman pelanggan dan admin.
+  - [x] Buat query builder pencarian terapis dinamis pada `TherapistSearchController`.
+  - [x] Buat komponen Blade filter pencarian interaktif.
+  - [x] Tambahkan paginasi hasil pencarian dengan URL query parameters yang bersih.
+  - [x] *(PBI 33-B)* Pasang middleware RBAC untuk memisahkan hak akses halaman pelanggan dan admin.
 
 ---
 
@@ -150,9 +150,9 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Menampilkan daftar ulasan dan testimoni pelanggan yang terverifikasi.
   4. Tombol aksi "Pesan Sekarang" terhubung ke pemilihan slot jadwal.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat endpoint rute `/terapis/{id}` dan method `show` di controller.
-  - [ ] Susun layout profil terapis yang jelas, modular, dan bebas efek glow visual.
-  - [ ] Sambungkan daftar layanan dan ulasan rating terapis dari database.
+  - [x] Buat endpoint rute `/terapis/{id}` dan method `show` di controller.
+  - [x] Susun layout profil terapis yang jelas, modular, dan bebas efek glow visual.
+  - [x] Sambungkan daftar layanan dan ulasan rating terapis dari database.
 
 ---
 
@@ -169,10 +169,10 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   3. Terapis dapat mengubah status slot: `Available`, `Blocked` (istirahat), atau `Off`.
   4. Slot yang telah berstatus `Blocked` tidak akan muncul dalam opsi pemesanan pelanggan.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat skema tabel `therapist_schedules` dan `time_slots`.
-  - [ ] Buat antarmuka kalender mingguan terapis yang dapat dinavigasi menggunakan keyboard dan screen reader.
-  - [ ] Buat endpoint API/controller untuk toggle status slot ketersediaan waktu.
-  - [ ] *(PBI 33-C)* Buat logger aktivitas perubahan jadwal terapis untuk pencegahan sengketa.
+  - [x] Buat skema tabel `therapist_schedules` dan `time_slots`.
+  - [x] Buat antarmuka kalender mingguan terapis yang dapat dinavigasi menggunakan keyboard dan screen reader.
+  - [x] Buat endpoint API/controller untuk toggle status slot ketersediaan waktu.
+  - [x] *(PBI 33-C)* Buat logger aktivitas perubahan jadwal terapis untuk pencegahan sengketa.
 
 ---
 
@@ -188,9 +188,9 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   2. Terapis dapat menyesuaikan tarif layanannya di atas batas harga dasar minimum yang ditetapkan platform.
   3. Biaya tambahan transportasi (jika ada ketentuan jangkauan tertentu) dapat dikonfigurasi secara transparan.
 - **Rincian Tugas Teknis:**
-  - [ ] Buat tabel relasi `therapist_service_areas` dan master data wilayah.
-  - [ ] Buat formulir pengaturan wilayah operasional di portal terapis.
-  - [ ] Validasi tarif terapis agar tidak berada di bawah harga acuan platform.
+  - [x] Buat tabel relasi `therapist_service_areas` dan master data wilayah.
+  - [x] Buat formulir pengaturan wilayah operasional di portal terapis.
+  - [x] Validasi tarif terapis agar tidak berada di bawah harga acuan platform.
 
 ---
 
@@ -206,9 +206,9 @@ Total estimasi Sprint 1 adalah **116 Jam**. Dibagi rata ke **7 Anggota Kelompok*
   2. Query hanya mengembalikan terapis yang wilayah kerjanya mencakup area tersebut dan memiliki slot `Available` pada tanggal/jam tersebut.
   3. Jika tidak ada terapis yang tersedia pada jam tersebut, sistem memberikan rekomendasi slot terdekat yang masih kosong.
 - **Rincian Tugas Teknis:**
-  - [ ] Integrasikan relasi pencarian antara tabel `therapist_schedules`, `time_slots`, dan `therapist_service_areas`.
-  - [ ] Buat query filter ketersediaan slot `whereHas('slots', ...)` yang optimal.
-  - [ ] Sajikan pesan alternatif jika jadwal yang dicari telah terisi.
+  - [x] Integrasikan relasi pencarian antara tabel `therapist_schedules`, `time_slots`, dan `therapist_service_areas`.
+  - [x] Buat query filter ketersediaan slot `whereHas('slots', ...)` yang optimal.
+  - [x] Sajikan pesan alternatif jika jadwal yang dicari telah terisi.
 
 ---
 
@@ -237,10 +237,11 @@ Suatu PBI dinyatakan **SELESAI (DONE)** jika memenuhi kriteria berikut:
 3. **No Glow & Strict Palette:** UI menggunakan palet warna Biru, Putih, Hitam tanpa efek blur/glow visual.
 4. **Aksesibilitas:** Komponen formulir dan tombol memiliki atribut ARIA yang valid dan ramah navigasi keyboard.
 5. **Testing:** Unit test / Feature test terkait telah dibuat dan berhasil lolos (`php artisan test`).
-6. **Code Review:** Pull Request telah ditinjau dan disetujui minimal oleh 1 rekan satu tim sebelum di-merge ke branch `develop`. 
-242: ---
-243: 
-244: ## 👥 5. Akun Dummy Pengujian Sprint 1 (*Placeholder Users*)
+6. **Code Review:** Pull Request telah ditinjau dan disetujui minimal oleh 1 rekan satu tim sebelum di-merge ke branch integrasi (`sprint-1-review`).
+
+---
+
+## 👥 5. Akun Dummy Pengujian Sprint 1 (*Placeholder Users*)
 Untuk mempermudah pengujian seluruh alur kerja PBI Sprint 1 (Autentikasi, Verifikasi Berkas Terapis, Pemesanan, dan Hak Akses), jalankan `php artisan db:seed` untuk memuat akun uji coba berikut:
 
 | Peran (*Role*) | Nama Pengguna | Alamat Email | Kata Sandi | Status Profil | PBI Terkait |

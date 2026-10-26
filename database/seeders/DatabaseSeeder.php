@@ -6,8 +6,8 @@ use App\Models\PlatformSetting;
 use App\Models\Service;
 use App\Models\ServiceArea;
 use App\Models\TherapistProfile;
-use App\Models\User;
-use App\Models\TherapistProfile; // <-- Tambahkan ini
+use App\Models\TherapistProfile;
+use App\Models\User; // <-- Tambahkan ini
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;

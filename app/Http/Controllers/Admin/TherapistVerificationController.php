@@ -23,6 +23,7 @@ class TherapistVerificationController extends Controller
     public function show($id)
     {
         $therapist = TherapistProfile::with(['user', 'documents'])->findOrFail($id);
+
         return view('admin.therapists.verification.show', compact('therapist'));
     }
 

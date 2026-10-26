@@ -7,6 +7,7 @@ use App\Models\ServiceArea;
 use App\Models\TherapistProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -98,7 +99,7 @@ class TherapistSearchTest extends TestCase
     {
         $response = $this->get(route('therapists.search'));
 
-        if (\Illuminate\Support\Facades\Route::has('login')) {
+        if (Route::has('login')) {
             $response->assertRedirect(route('login'));
         } else {
             $response->assertStatus(401);

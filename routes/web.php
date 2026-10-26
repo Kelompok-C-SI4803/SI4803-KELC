@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\TherapistVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -59,6 +60,16 @@ Route::get('/therapist/register', [TherapistRegistrationController::class, 'crea
 
 Route::post('/therapist/register', [TherapistRegistrationController::class, 'store'])
     ->name('therapist.register.store');
+
+// ==========================================
+// PBI 3: Verifikasi Berkas Terapis oleh Admin (Irfani Zahra)
+// ==========================================
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/therapists/verification', [TherapistVerificationController::class, 'index'])->name('therapists.verification');
+    Route::get('/therapists/{id}/verification', [TherapistVerificationController::class, 'show'])->name('therapists.show');
+    Route::patch('/therapists/{id}/approve', [TherapistVerificationController::class, 'approve'])->name('therapists.approve');
+    Route::patch('/therapists/{id}/reject', [TherapistVerificationController::class, 'reject'])->name('therapists.reject');
+});
 
 // ==========================================
 // PBI 5: Dasbor Pemantauan Admin, Katalog Layanan & Komisi (Zahra Daniah)

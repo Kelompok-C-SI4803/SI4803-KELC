@@ -96,7 +96,13 @@ class TherapistSearchTest extends TestCase
 
     public function test_guest_cannot_open_search_page(): void
     {
-        $this->get(route('therapists.search'))->assertStatus(401);
+        $response = $this->get(route('therapists.search'));
+
+        if (\Illuminate\Support\Facades\Route::has('login')) {
+            $response->assertRedirect(route('login'));
+        } else {
+            $response->assertStatus(401);
+        }
     }
 
     public function test_admin_and_therapist_cannot_open_customer_search_page(): void

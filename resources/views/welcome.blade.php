@@ -938,6 +938,9 @@
 
             <div class="nav-actions">
                 @auth
+                @if(Auth::user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-sm">Dasbor Admin</a>
+                @endif
                     <a href="{{ route('profile.edit') }}" class="btn btn-secondary">
                         Profil Saya ({{ Str::limit(Auth::user()->name, 14) }})
                     </a>

@@ -469,6 +469,9 @@
 
             <div class="auth-actions">
                 @auth
+                @if(Auth::user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-sm">Dasbor Admin</a>
+                @endif
                     <a href="{{ route('profile.edit') }}" class="user-nav-badge" aria-label="Profil Pengguna: {{ Auth::user()->name }}">
                         <img src="{{ Auth::user()->avatar_url }}" alt="Avatar {{ Auth::user()->name }}">
                         <span>{{ Str::limit(Auth::user()->name, 16) }}</span>

@@ -1,0 +1,69 @@
+📢 [PENGUMUMAN PENTING & REVIEW SPRINT 1 — INTEGRASI MENUJU MVP UTUH] 📢
+Kelompok A-C (SI-48-03) — Proyek PijatNetra
+
+Halo rekan-rekan Kelompok A-C! 👋
+Berikut rangkuman update integrasi kode Sprint 1 di branch `sprint-1-review` beserta hasil evaluasi produk yang perlu kita tindak lanjuti bersama agar aplikasi kita menjadi *functional MVP* yang utuh.
+
+=======================================================
+✅ STATUS INTEGRASI KODE TERBARU
+=======================================================
+1. Seluruh Pull Request Sprint 1 (PR #15 s.d. PR #23) telah berhasil di-review dan di-merge ke branch `sprint-1-review`.
+2. Seluruh 92 automated test di Laravel telah LOLOS 100% (`php artisan test`).
+3. PBI 1 (Autentikasi & Profil Pengguna) sudah diverifikasi lengkap, termasuk penambahan tombol "Daftar Akun" di landing page agar pelanggan bisa mendaftar langsung.
+
+=======================================================
+⚠️ CATATAN EVALUASI SPRINT 1: "BELUM DIANGGAP MVP"
+=======================================================
+Setelah integrasi, fitur-fitur kita saat ini masih berdiri sendiri-sendiri dan BELUM memiliki alur kerja menyeluruh (end-to-end workflow) yang menghubungkan 3 peran:
+- Pelanggan belum bisa melakukan pemesanan (tombol "Pesan Sekarang" masih buntu ke #jadwal, belum ada pembuatan Order riil, dan belum ada pelacakan pesanan).
+- Mitra Terapis belum memiliki antarmuka untuk menerima pesanan masuk, mengonfirmasi jadwal, memulai sesi, dan menyelesaikan terapi untuk mencairkan pendapatan.
+- Admin belum dapat memantau pesanan aktif dan komisi riil di platform.
+
+=======================================================
+🎯 TO-DO LIST SPESIFIK TIAP ANGGOTA TIM MENUJU MVP
+=======================================================
+
+1. 👤 @Rizky Saputra Al Amir (102022430003) — PBI 1:
+   - Atur auto-redirect login sesuai role (Admin -> /admin, Terapis -> /portal-terapis, Pelanggan -> /terapis atau /pesanan).
+   - Tambahkan sub-menu/tab "Pesanan Saya" di navigasi profil pengguna.
+
+2. 👤 @Ayya Fitriana Nafik (102022400216) — PBI 2 & PBI 33-A:
+   - Buat halaman status "Menunggu Verifikasi Admin" saat terapis berstatus pending login.
+   - Tangani notifikasi dan upload ulang jika pendaftaran terapis berstatus rejected.
+   - Pastikan middleware memblokir terapis pending agar tidak muncul di pencarian pelanggan.
+
+3. 👤 @Irfani Zahra (102022400144) — PBI 3 & PBI 10:
+   - Integrasikan pencarian tanggal & jam (PBI 10) langsung ke halaman pencarian terapis (/terapis) agar query mengecek relasi time_slots available.
+   - Rapikan view schedules/search.blade.php menggunakan layout utama (@extends('layouts.app')) palet Blue-White-Black (bukan Tailwind CDN mentah).
+
+4. 👤 @Zahra Daniah (102022400118) — PBI 5:
+   - Buat halaman pemantauan pesanan platform (/admin/orders) agar admin bisa melihat seluruh order, status, dan bagi hasil komisi platform (10%) vs terapis (90%).
+   - Hubungkan kartu metrik di dasbor admin (/admin) ke tabel orders riil.
+
+5. 👤 @Muhammad Aditya Wildan (102022400055) — PBI 6 & PBI 33-B:
+   - Buka akses katalog /terapis untuk tamu/guest (read-only), dan baru arahkan login/register saat tamu mengklik tombol pemesanan.
+   - Pastikan setiap kartu hasil pencarian terapis memiliki tombol aksi langsung ke profil terapis (/terapis/{id}) untuk booking.
+
+6. 👤 @Ikhwan Nur Hidayat (102022400162) — PBI 8 & PBI 33-C:
+   - Pasang penguncian slot otomatis (auto-lock): slot yang sudah dipesan otomatis berubah status jadi 'blocked' agar tidak terjadi double-booking.
+   - Buat antarmuka portal pesanan masuk untuk terapis (/portal-terapis/pesanan) dengan tombol:
+     * Konfirmasi Pesanan (pending -> confirmed)
+     * Mulai Terapi (confirmed -> in_progress)
+     * Selesaikan Terapi (in_progress -> completed, saldo terapis bertambah)
+
+7. 👤 @Rizaldy Ramadhan (102022430064) — PBI 7 & PBI 9:
+   - Perbaiki tombol "Pesan Sekarang" di profil terapis (baris 88 therapists/show.blade.php), ubah dari href="#jadwal" menjadi link ke form reservasi.
+   - Buat form booking pelanggan (pilih layanan, tanggal, slot jam, alamat lengkap, dan keluhan kesehatan).
+   - Buat halaman riwayat pesanan pelanggan (/pesanan) lengkap dengan status timeline dan form ulasan rating bintang 1-5 setelah sesi selesai.
+
+=======================================================
+🚀 LANGKAH BERIKUTNYA
+=======================================================
+Silakan teman-teman lakukan:
+$ git checkout sprint-1-review
+$ git pull origin sprint-1-review
+
+Dokumen ulasan lengkap dan panduan teknis integrasi dapat dibaca di berkas:
+📄 `sprints/sprint-1-review.md`
+
+Semangat teman-teman Kelompok A-C, mari kita selesaikan alur integrasi ini agar aplikasi kita siap presentasi dan demo sebagai MVP yang fungsional! 💪🔥

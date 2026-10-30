@@ -11,7 +11,7 @@ Sesuai dengan prinsip **Agile Scrum (Just-in-Time Planning & Adaptability)**:
 ## 📁 Berkas Perencanaan Aktif
 
 - **[sprint-1.md](file:///home/eka/Documents/GitHub/Kelompok-C/sprints/sprint-1.md):** Perencanaan rinci, tujuan sprint (*sprint goal*), kriteria penerimaan, dan pembagian tugas 10 PBI (116 Jam) secara merata kepada seluruh 7 anggota kelompok.
-- **[sprint-1-review.md](file:///home/eka/Documents/GitHub/Kelompok-C/sprints/sprint-1-review.md):** Tinjauan hasil Sprint 1, audit PBI 1 (Rizky Saputra), dan rincian tugas setiap anggota tim menuju MVP utuh.
+- **[sprint-1-review.md](sprint-1-review.md):** Tinjauan hasil Sprint 1, sisa pekerjaan (carry-over) per anggota berdasarkan audit Kriteria Penerimaan, dan usulan lingkup Sprint 2 (MVP end-to-end).
 
 ---
 

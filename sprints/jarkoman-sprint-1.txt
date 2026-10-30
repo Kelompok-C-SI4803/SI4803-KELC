@@ -1,69 +1,93 @@
-📢 [PENGUMUMAN PENTING & REVIEW SPRINT 1 — INTEGRASI MENUJU MVP UTUH] 📢
+📢 [REVIEW SPRINT 1 — SISA PEKERJAAN & USULAN SPRINT 2] 📢
 Kelompok A-C (SI-48-03) — Proyek PijatNetra
 
 Halo rekan-rekan Kelompok A-C! 👋
-Berikut rangkuman update integrasi kode Sprint 1 di branch `sprint-1-review` beserta hasil evaluasi produk yang perlu kita tindak lanjuti bersama agar aplikasi kita menjadi *functional MVP* yang utuh.
+Berikut hasil review kode Sprint 1 di branch `sprint-1-review`. Mohon dibaca sampai habis ya 🙏
 
 =======================================================
-✅ STATUS INTEGRASI KODE TERBARU
+✅ STATUS INTEGRASI
 =======================================================
-1. Seluruh Pull Request Sprint 1 (PR #15 s.d. PR #23) telah berhasil di-review dan di-merge ke branch `sprint-1-review`.
-2. Seluruh 92 automated test di Laravel telah LOLOS 100% (`php artisan test`).
-3. PBI 1 (Autentikasi & Profil Pengguna) sudah diverifikasi lengkap, termasuk penambahan tombol "Daftar Akun" di landing page agar pelanggan bisa mendaftar langsung.
-
-=======================================================
-⚠️ CATATAN EVALUASI SPRINT 1: "BELUM DIANGGAP MVP"
-=======================================================
-Setelah integrasi, fitur-fitur kita saat ini masih berdiri sendiri-sendiri dan BELUM memiliki alur kerja menyeluruh (end-to-end workflow) yang menghubungkan 3 peran:
-- Pelanggan belum bisa melakukan pemesanan (tombol "Pesan Sekarang" masih buntu ke #jadwal, belum ada pembuatan Order riil, dan belum ada pelacakan pesanan).
-- Mitra Terapis belum memiliki antarmuka untuk menerima pesanan masuk, mengonfirmasi jadwal, memulai sesi, dan menyelesaikan terapi untuk mencairkan pendapatan.
-- Admin belum dapat memantau pesanan aktif dan komisi riil di platform.
+1. PR #15 s.d. PR #23 sudah di-merge ke branch `sprint-1-review`.
+2. 92 automated test LOLOS 100% (`php artisan test`).
+3. PBI 1, PBI 5, PBI 6, dan PBI 9 sudah memenuhi seluruh Kriteria Penerimaan (AC).
 
 =======================================================
-🎯 TO-DO LIST SPESIFIK TIAP ANGGOTA TIM MENUJU MVP
+⚠️ DUA HAL PENTING
+=======================================================
+1. SPRINT 1 BELUM "DONE".
+   Beberapa AC belum terpenuhi walaupun checklist-nya sudah dicentang [x], termasuk 1 celah keamanan KRITIS:
+   🔴 Rute verifikasi terapis (/admin/therapists/...) TIDAK punya middleware sama sekali — tamu yang belum login pun bisa approve/reject terapis.
+
+2. PEMESANAN (ORDER) BUKAN LINGKUP SPRINT 1.
+   Sprint Goal kita adalah fondasi: auth, registrasi & verifikasi terapis, pencarian, dan jadwal. Form pemesanan, pelacakan pesanan, saldo terapis, dan ulasan masuk ke Sprint 2. Jadi wajar kalau aplikasi belum jadi MVP end-to-end — itu target Sprint 2.
+
+=======================================================
+🔴 SISA PEKERJAAN SPRINT 1 (DIKERJAKAN DULUAN)
 =======================================================
 
-1. 👤 @Rizky Saputra Al Amir (102022430003) — PBI 1:
-   - Atur auto-redirect login sesuai role (Admin -> /admin, Terapis -> /portal-terapis, Pelanggan -> /terapis atau /pesanan).
-   - Tambahkan sub-menu/tab "Pesanan Saya" di navigasi profil pengguna.
+1. 👤 Rizky Saputra Al Amir — PBI 1
+   - ✅ Selesai.
+   - (Opsional) Redirect login sesuai peran: terapis -> /portal-terapis/jadwal, pelanggan -> /terapis. Admin sudah ke /admin.
 
-2. 👤 @Ayya Fitriana Nafik (102022400216) — PBI 2 & PBI 33-A:
-   - Buat halaman status "Menunggu Verifikasi Admin" saat terapis berstatus pending login.
-   - Tangani notifikasi dan upload ulang jika pendaftaran terapis berstatus rejected.
-   - Pastikan middleware memblokir terapis pending agar tidak muncul di pencarian pelanggan.
+2. 👤 Ayya Fitriana Nafik — PBI 2 & PBI 33-A
+   - Enkripsi kolom `nik` (cast `encrypted`, ubah kolom jadi `text`).
+   - Simpan hash integritas file (SHA-256) saat upload dokumen.
+   - Buat rute unduh dokumen yang aman khusus admin (bersama Irfani).
+   - Halaman status untuk terapis `pending` ("Menunggu Verifikasi Admin") dan `rejected` (tampilkan alasan). Terapis yang belum `approved` tidak boleh pakai fitur jadwal/tarif/wilayah.
 
-3. 👤 @Irfani Zahra (102022400144) — PBI 3 & PBI 10:
-   - Integrasikan pencarian tanggal & jam (PBI 10) langsung ke halaman pencarian terapis (/terapis) agar query mengecek relasi time_slots available.
-   - Rapikan view schedules/search.blade.php menggunakan layout utama (@extends('layouts.app')) palet Blue-White-Black (bukan Tailwind CDN mentah).
+3. 👤 Irfani Zahra — PBI 3 & PBI 10
+   PBI 3:
+   - 🔴 Pasang `auth` + `role:admin` di rute verifikasi terapis.
+   - Reject WAJIB isi alasan dan simpan ke `rejection_reason`.
+   - Approve isi `verified_at` & `verified_by`.
+   - Catat approve/reject ke audit log.
+   - Perbaiki tombol "Lihat File Berkas" (sekarang rusak karena file ada di disk privat) -> pakai rute unduh aman.
+   - Hapus Tailwind CDN di view verifikasi, pakai layout admin.
+   PBI 10 (sebagian besar belum dibangun):
+   - Form input Tanggal, Jam, dan Wilayah.
+   - Query: hanya terapis `approved` di wilayah tsb yang punya `time_slots` `available` di tanggal/jam tsb.
+   - Jika kosong, tampilkan rekomendasi slot terdekat.
+   - Pakai @extends('layouts.app'), tanpa Tailwind CDN, + feature test.
 
-4. 👤 @Zahra Daniah (102022400118) — PBI 5:
-   - Buat halaman pemantauan pesanan platform (/admin/orders) agar admin bisa melihat seluruh order, status, dan bagi hasil komisi platform (10%) vs terapis (90%).
-   - Hubungkan kartu metrik di dasbor admin (/admin) ke tabel orders riil.
+4. 👤 Zahra Daniah — PBI 5
+   - ✅ Selesai. Metrik dasbor SUDAH membaca tabel orders/transactions riil (masih 0 karena belum ada pesanan).
+   - Ganti middleware sementara `EnsureAdmin` dengan `role:admin` (koordinasi dengan Aditya).
 
-5. 👤 @Muhammad Aditya Wildan (102022400055) — PBI 6 & PBI 33-B:
-   - Buka akses katalog /terapis untuk tamu/guest (read-only), dan baru arahkan login/register saat tamu mengklik tombol pemesanan.
-   - Pastikan setiap kartu hasil pencarian terapis memiliki tombol aksi langsung ke profil terapis (/terapis/{id}) untuk booking.
+5. 👤 Muhammad Aditya Wildan — PBI 6 & PBI 33-B
+   - ✅ PBI 6 selesai.
+   - Tambahkan `role:therapist` di semua rute /portal-terapis/*.
+   - Ganti pengecekan manual di /admin/audit-log dengan `role:admin`.
+   - (Keputusan produk) Buka /terapis untuk tamu, minta login hanya saat mau pesan.
 
-6. 👤 @Ikhwan Nur Hidayat (102022400162) — PBI 8 & PBI 33-C:
-   - Pasang penguncian slot otomatis (auto-lock): slot yang sudah dipesan otomatis berubah status jadi 'blocked' agar tidak terjadi double-booking.
-   - Buat antarmuka portal pesanan masuk untuk terapis (/portal-terapis/pesanan) dengan tombol:
-     * Konfirmasi Pesanan (pending -> confirmed)
-     * Mulai Terapi (confirmed -> in_progress)
-     * Selesaikan Terapi (in_progress -> completed, saldo terapis bertambah)
+6. 👤 Ikhwan Nur Hidayat — PBI 8 & PBI 33-C
+   - Seragamkan helper audit: sekarang ada 2 (`AuditTrail::record` dan `AuditLog::record`), pilih satu.
+   - Pastikan approve/reject terapis tercatat di audit log (bersama Irfani).
+   - Verifikasi + test: slot 60 menit dengan jeda 15 menit (PBI 8 AC2).
 
-7. 👤 @Rizaldy Ramadhan (102022430064) — PBI 7 & PBI 9:
-   - Perbaiki tombol "Pesan Sekarang" di profil terapis (baris 88 therapists/show.blade.php), ubah dari href="#jadwal" menjadi link ke form reservasi.
-   - Buat form booking pelanggan (pilih layanan, tanggal, slot jam, alamat lengkap, dan keluhan kesehatan).
-   - Buat halaman riwayat pesanan pelanggan (/pesanan) lengkap dengan status timeline dan form ulasan rating bintang 1-5 setelah sesi selesai.
+7. 👤 Rizaldy Ramadhan — PBI 7 & PBI 9
+   - ✅ PBI 9 selesai.
+   - PBI 7 AC4: tombol "Pesan Sekarang" (therapists/show.blade.php baris 88) masih `#jadwal` tanpa target. Tampilkan daftar slot `available` terapis beberapa hari ke depan di bagian id="jadwal". Form pemesanan penuh = Sprint 2.
+
+=======================================================
+🎯 USULAN SPRINT 2 — MVP END-TO-END (FINAL SAAT SPRINT PLANNING)
+=======================================================
+- Rizaldy: form pemesanan + pembuatan Order, halaman riwayat pesanan (/pesanan), ulasan bintang 1-5.
+- Ikhwan: auto-lock slot `available` -> `booked` (BUKAN `blocked`, itu untuk istirahat) + portal pesanan masuk terapis (konfirmasi -> mulai -> selesai, saldo bertambah).
+- Ayya: bantu alur status pesanan & saldo terapis.
+- Rizky: menu "Pesanan Saya" di navigasi + bantu ulasan.
+- Zahra: halaman pemantauan pesanan admin (/admin/orders) + komisi.
+- Irfani + Aditya: gabungkan filter tanggal/jam PBI 10 ke /terapis.
 
 =======================================================
 🚀 LANGKAH BERIKUTNYA
 =======================================================
-Silakan teman-teman lakukan:
 $ git checkout sprint-1-review
 $ git pull origin sprint-1-review
 
-Dokumen ulasan lengkap dan panduan teknis integrasi dapat dibaca di berkas:
-📄 `sprints/sprint-1-review.md`
+1. Kerjakan SISA PEKERJAAN SPRINT 1 dulu, mulai dari celah keamanan rute verifikasi.
+2. Setiap perbaikan wajib ada feature test + PR di-review minimal 1 orang.
+3. Setelah itu kita adakan Sprint 2 Planning.
 
-Semangat teman-teman Kelompok A-C, mari kita selesaikan alur integrasi ini agar aplikasi kita siap presentasi dan demo sebagai MVP yang fungsional! 💪🔥
+Detail lengkap: 📄 `sprints/sprint-1-review.md`
+
+Semangat teman-teman! 💪🔥

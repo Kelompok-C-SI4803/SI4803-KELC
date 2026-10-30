@@ -16,6 +16,7 @@ use App\Http\Controllers\TherapistProfileController;
 use App\Http\Controllers\TherapistRegistrationController;
 use App\Http\Controllers\TherapistSearchController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TherapistAvailabilityController;
 
 /*
 |--------------------------------------------------------------------------
@@ -122,3 +123,5 @@ Route::middleware('auth')->group(function () {
 // PBI 10: Pencarian & Filter Jadwal Terapis (Irfani Zahra)
 // ==========================================
 Route::get('/schedules/search', [ScheduleSearchController::class, 'index'])->name('schedules.search');
+Route::middleware('auth')->get('/cari-terapis', [TherapistAvailabilityController::class, 'index'])
+    ->name('therapists.availability');

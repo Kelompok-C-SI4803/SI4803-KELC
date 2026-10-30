@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ServiceArea;
+use App\Models\TherapistProfile;
+use App\Models\TimeSlot;
+use Illuminate\Http\Request;
+
+class TherapistAvailabilityController extends Controller
+{
+    public function index(Request $request)
+    {
+        $areas = ServiceArea::where('is_active', true)
+            ->orderBy('city')->orderBy('district')->orderBy('subdistrict')
+            ->get();
+
+        $searched = false;
+        $therapists = collect();
+        $recommendations = collect();
+
+        if ($request->hasAny(['date', 'time', 'service_area_id'])) {
+            $data = $request->validate([
+                'date' => ['required', 'date', 'after_or_equal:today'],
+                'time' => ['required', 'date_format:H:i'],
+                'service_area_id' => ['required', 'exists:service_areas,id'],
+            ]);
+
+            $searched = true;
+            $date = $data['date'];
+            $time = $data['time'] . ':00';
+            $areaId = $data['service_area_id'];
+
+            // Slot yang available dan mencakup jam yang diminta
+            $matchingSlot = fn ($q) => $q->bookable()
+                ->where('slot_date', $date)
+                ->where('start_time', '<=', $time)
+                ->where('end_time', '>', $time);
+
+            $therapists = TherapistProfile::with(['user', 'timeSlots' => $matchingSlot])
+                ->where('status', 'approved')
+                ->whereHas('serviceAreas', fn ($q) => $q->where('service_areas.id', $areaId))
+                ->whereHas('timeSlots', $matchingSlot)
+                ->get();
+
+            // Kalau kosong, cari slot terdekat setelah tanggal/jam yang diminta
+            if ($therapists->isEmpty()) {
+                $recommendations = TimeSlot::bookable()
+                    ->with('therapistProfile.user')
+                    ->whereHas('therapistProfile', function ($q) use ($areaId) {
+                        $q->where('status', 'approved')
+                            ->whereHas('serviceAreas', fn ($q2) => $q2->where('service_areas.id', $areaId));
+                    })
+                    ->where(function ($q) use ($date, $time) {
+                        $q->where('slot_date', '>', $date)
+                            ->orWhere(function ($q2) use ($date, $time) {
+                                $q2->where('slot_date', $date)->where('start_time', '>=', $time);
+                            });
+                    })
+                    ->orderBy('slot_date')->orderBy('start_time')
+                    ->limit(5)
+                    ->get();
+            }
+        }
+
+        return view('therapists.availability', compact('areas', 'searched', 'therapists', 'recommendations'));
+    }
+}

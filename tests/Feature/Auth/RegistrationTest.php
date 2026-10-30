@@ -115,4 +115,13 @@ class RegistrationTest extends TestCase
         $response->assertSessionHasErrors('password');
         $this->assertGuest();
     }
+
+    public function test_welcome_screen_contains_registration_links(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee(route('register'));
+        $response->assertSee('Daftar Akun');
+    }
 }

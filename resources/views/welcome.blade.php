@@ -950,7 +950,8 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-secondary">Masuk</a>
-                    <a href="{{ route('therapist.register') }}" class="btn btn-primary">Daftar Mitra</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary">Daftar Akun</a>
+                    <a href="{{ route('therapist.register') }}" class="btn btn-secondary">Daftar Mitra</a>
                 @endauth
             </div>
         </div>
@@ -1101,9 +1102,9 @@
                                 Pembayaran aman dengan riwayat pemesanan yang jelas.
                             </li>
                         </ul>
-                        <button type="button" class="btn btn-primary" onclick="openModal('Katalog Layanan', 'Fitur pencarian dan filter terapis direncanakan pada Sprint 1 (PBI 6 & 7).')">
-                            Jelajahi Profil Terapis
-                        </button>
+                        <a href="{{ route('register') }}" class="btn btn-primary">
+                            Daftar Akun Pelanggan
+                        </a>
                     </div>
                     <div class="role-preview-box">
                         <div class="preview-box-header">PBI Terkait Pelanggan (Sprint 1)</div>

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\TherapistDocument;
+use App\Models\TimeSlot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesTherapist;
@@ -95,5 +96,55 @@ class TherapistProfilePageTest extends TestCase
             ->assertDontSee('KTP Rahasia')
             ->assertSee('4.5 / 5')
             ->assertSee('2 jam');
+    }
+
+    public function test_profil_menampilkan_slot_tersedia_dan_tombol_pesan_terhubung_ke_jadwal(): void
+    {
+        $profile = $this->createTherapist('approved');
+
+        TimeSlot::create([
+            'therapist_profile_id' => $profile->id,
+            'slot_date' => today()->addDays(2)->toDateString(),
+            'start_time' => '09:00:00',
+            'end_time' => '10:00:00',
+            'status' => 'available',
+        ]);
+
+        $this->get(route('therapists.show', $profile))
+            ->assertOk()
+            ->assertSee('id="jadwal"', false)
+            ->assertSee('href="#jadwal"', false)
+            ->assertSee('Jadwal Tersedia')
+            ->assertSee('09:00 - 10:00');
+    }
+
+    public function test_profil_tidak_menampilkan_slot_blocked_booked_atau_di_luar_7_hari(): void
+    {
+        $profile = $this->createTherapist('approved');
+
+        $slots = [
+            ['status' => 'blocked', 'date' => today()->addDay(), 'start' => '11:00:00', 'end' => '12:00:00'],
+            ['status' => 'booked', 'date' => today()->addDay(), 'start' => '13:00:00', 'end' => '14:00:00'],
+            ['status' => 'available', 'date' => today()->addDays(10), 'start' => '15:00:00', 'end' => '16:00:00'],
+            ['status' => 'available', 'date' => today()->subDay(), 'start' => '17:00:00', 'end' => '18:00:00'],
+        ];
+
+        foreach ($slots as $slot) {
+            TimeSlot::create([
+                'therapist_profile_id' => $profile->id,
+                'slot_date' => $slot['date']->toDateString(),
+                'start_time' => $slot['start'],
+                'end_time' => $slot['end'],
+                'status' => $slot['status'],
+            ]);
+        }
+
+        $this->get(route('therapists.show', $profile))
+            ->assertOk()
+            ->assertSee('Belum ada slot yang tersedia')
+            ->assertDontSee('11:00 - 12:00')
+            ->assertDontSee('13:00 - 14:00')
+            ->assertDontSee('15:00 - 16:00')
+            ->assertDontSee('17:00 - 18:00');
     }
 }

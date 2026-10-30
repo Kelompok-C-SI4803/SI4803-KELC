@@ -15,7 +15,7 @@ class AdminPanelTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => 'admin']);
+        return User::factory()->create(['role' => 'admin', 'is_active' => true]);
     }
 
     private function makeService(array $override = []): Service

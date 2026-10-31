@@ -77,6 +77,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/therapists/{id}/verification', [TherapistVerificationController::class, 'show'])->name('therapists.show');
     Route::patch('/therapists/{id}/approve', [TherapistVerificationController::class, 'approve'])->name('therapists.approve');
     Route::patch('/therapists/{id}/reject', [TherapistVerificationController::class, 'reject'])->name('therapists.reject');
+    Route::get('/therapists/documents/{document}/download', [TherapistVerificationController::class, 'download'])->name('therapists.documents.download');
 });
 
 // ==========================================

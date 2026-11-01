@@ -62,7 +62,7 @@
             <p>Bergabunglah dengan ekosistem terapi pijat inklusif PijatNetra.</p>
         </div>
 
-        <form method="POST" action="{{ route('register') }}" novalidate>
+        <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
             @csrf
 
             <!-- Role Selection -->
@@ -70,7 +70,7 @@
                 <legend class="form-label">Daftar Sebagai: <span style="color: var(--color-danger);" aria-hidden="true">*</span></legend>
                 <div class="role-options">
                     <label style="position: relative; cursor: pointer;">
-                        <input type="radio" name="role" value="customer" class="role-radio" {{ old('role', 'customer') === 'customer' ? 'checked' : '' }} required>
+                        <input type="radio" name="role" value="customer" class="role-radio" {{ old('role', request('role') === 'therapist' ? 'therapist' : 'customer') === 'customer' ? 'checked' : '' }} required>
                         <div class="role-card" tabindex="0">
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-blue-primary);" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             <span class="role-title">Pelanggan</span>
@@ -79,7 +79,7 @@
                     </label>
 
                     <label style="position: relative; cursor: pointer;">
-                        <input type="radio" name="role" value="therapist" class="role-radio" {{ old('role') === 'therapist' ? 'checked' : '' }} required>
+                        <input type="radio" name="role" value="therapist" class="role-radio" {{ old('role', request('role')) === 'therapist' ? 'checked' : '' }} required>
                         <div class="role-card" tabindex="0">
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #166534;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                             <span class="role-title">Mitra Terapis</span>
@@ -152,6 +152,69 @@
                 @enderror
             </div>
 
+            <fieldset
+                id="therapist-registration-fields"
+                class="form-group"
+                style="border: 2px solid var(--color-border); border-radius: 10px; padding: 1rem;"
+                {{ old('role', request('role')) === 'therapist' ? '' : 'hidden disabled' }}
+            >
+                <legend class="form-label" style="padding: 0 0.5rem;">Dokumen Mitra Terapis</legend>
+                <p class="form-hint" style="margin-bottom: 1rem;">NIK, KTP/identitas, dan sertifikat keahlian diperlukan untuk verifikasi admin. Format dokumen PDF, JPG, JPEG, atau PNG; maksimal 5MB per file.</p>
+
+                <div class="form-group">
+                    <label for="nik" class="form-label">NIK <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <input
+                        type="text"
+                        id="nik"
+                        name="nik"
+                        class="form-control @error('nik') is-invalid @enderror"
+                        value="{{ old('nik') }}"
+                        inputmode="numeric"
+                        minlength="16"
+                        maxlength="16"
+                        pattern="[0-9]{16}"
+                        autocomplete="off"
+                        aria-describedby="nik-hint @error('nik')nik-error @enderror"
+                    >
+                    <div class="form-hint" id="nik-hint">Masukkan tepat 16 angka. NIK disimpan secara terenkripsi.</div>
+                    @error('nik')
+                        <div id="nik-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="document_ktp" class="form-label">KTP / Identitas <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <input
+                        type="file"
+                        id="document_ktp"
+                        name="document_ktp"
+                        class="form-control @error('document_ktp') is-invalid @enderror"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        aria-describedby="document-ktp-hint @error('document_ktp')document-ktp-error @enderror"
+                    >
+                    <div class="form-hint" id="document-ktp-hint">PDF, JPG, JPEG, atau PNG; maksimal 5MB.</div>
+                    @error('document_ktp')
+                        <div id="document-ktp-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="document_certificate" class="form-label">Sertifikat Keahlian <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <input
+                        type="file"
+                        id="document_certificate"
+                        name="document_certificate"
+                        class="form-control @error('document_certificate') is-invalid @enderror"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        aria-describedby="document-certificate-hint @error('document_certificate')document-certificate-error @enderror"
+                    >
+                    <div class="form-hint" id="document-certificate-hint">PDF, JPG, JPEG, atau PNG; maksimal 5MB.</div>
+                    @error('document_certificate')
+                        <div id="document-certificate-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+            </fieldset>
+
             <!-- Password -->
             <div class="form-group">
                 <label for="password" class="form-label">Kata Sandi <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
@@ -218,6 +281,34 @@
 
 @section('scripts')
 <script>
+    const therapistFields = document.getElementById('therapist-registration-fields');
+    const roleOptions = document.querySelectorAll('input[name="role"]');
+
+    function updateTherapistFields() {
+        const isTherapist = document.querySelector('input[name="role"]:checked')?.value === 'therapist';
+
+        therapistFields.hidden = !isTherapist;
+        therapistFields.disabled = !isTherapist;
+        therapistFields.querySelectorAll('input').forEach((input) => {
+            input.required = isTherapist;
+        });
+    }
+
+    roleOptions.forEach((roleOption) => {
+        roleOption.addEventListener('change', updateTherapistFields);
+    });
+
+    document.querySelectorAll('#document_ktp, #document_certificate').forEach((input) => {
+        input.addEventListener('change', () => {
+            const file = input.files[0];
+            input.setCustomValidity(file && file.size > 5 * 1024 * 1024
+                ? 'Ukuran file maksimal 5MB.'
+                : '');
+        });
+    });
+
+    updateTherapistFields();
+
     function togglePasswordVisibility(fieldId, btn) {
         const input = document.getElementById(fieldId);
         if (input.type === 'password') {

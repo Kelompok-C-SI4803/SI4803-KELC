@@ -4,6 +4,8 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -45,17 +47,22 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register_as_therapist_and_profile_is_created(): void
     {
+        Storage::fake('local');
+
         $response = $this->post('/register', [
             'name' => 'Calon Terapis',
             'email' => 'terapis@example.com',
             'phone' => '089876543210',
             'role' => 'therapist',
+            'nik' => '3201010101010001',
+            'document_ktp' => UploadedFile::fake()->create('ktp.pdf', 200, 'application/pdf'),
+            'document_certificate' => UploadedFile::fake()->create('certificate.jpg', 300, 'image/jpeg'),
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('profile.edit'));
+        $response->assertRedirect(route('therapist.verification-status'));
 
         $user = User::where('email', 'terapis@example.com')->first();
         $this->assertNotNull($user);
@@ -65,6 +72,7 @@ class RegistrationTest extends TestCase
             'user_id' => $user->id,
             'status' => 'pending',
         ]);
+        $this->assertDatabaseCount('therapist_documents', 2);
     }
 
     public function test_users_cannot_register_with_duplicate_email(): void
@@ -122,6 +130,7 @@ class RegistrationTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee(route('register'));
+        $response->assertSee(route('register', ['role' => 'therapist']));
         $response->assertSee('Daftar Akun');
     }
 }

@@ -26,7 +26,9 @@
                     @foreach($therapist->documents as $doc)
                         <li class="mb-2">
                             <span>{{ $doc->document_type ?? 'Dokumen' }}</span> - 
-                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" class="text-blue-600 underline font-medium">Lihat File Berkas</a>
+                            <a href="{{ route('admin.therapists.documents.download', [$therapist->id, $doc->id]) }}" class="text-blue-600 underline font-medium">
+                                Unduh File Berkas
+                            </a>
                         </li>
                     @endforeach
                 </ul>
@@ -46,9 +48,21 @@
             </form>
 
             <!-- Form Reject -->
-            <form action="{{ route('admin.therapists.reject', $therapist->id) }}" method="POST">
+            <form action="{{ route('admin.therapists.reject', $therapist->id) }}" method="POST" class="max-w-md">
                 @csrf
                 @method('PATCH')
+                <label for="rejection_reason" class="block mb-2 font-medium">Alasan penolakan</label>
+                <textarea
+                    id="rejection_reason"
+                    name="rejection_reason"
+                    rows="3"
+                    maxlength="2000"
+                    required
+                    class="block w-full mb-3 rounded border border-slate-400 p-2"
+                >{{ old('rejection_reason') }}</textarea>
+                @error('rejection_reason')
+                    <p class="mb-3 text-rose-700" role="alert">{{ $message }}</p>
+                @enderror
                 <button type="submit" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded border border-rose-800" onclick="return confirm('Yakin ingin menolak pendaftaran ini?')">
                     Tolak (Reject)
                 </button>

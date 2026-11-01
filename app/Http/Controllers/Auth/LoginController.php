@@ -66,7 +66,12 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        $home = Auth::user()->role === 'admin' ? route('admin.dashboard') : route('profile.edit');
+        $authenticatedUser = Auth::user();
+        $home = $authenticatedUser->role === 'admin' ? route('admin.dashboard') : route('profile.edit');
+
+        if ($authenticatedUser->isTherapist() && $authenticatedUser->therapistProfile?->status !== 'approved') {
+            $home = route('therapist.verification-status');
+        }
 
         return redirect()->intended($home)
             ->with('success', 'Berhasil masuk! Selamat datang kembali, '.Auth::user()->name.'.');

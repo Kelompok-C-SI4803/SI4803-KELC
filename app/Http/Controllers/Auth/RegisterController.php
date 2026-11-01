@@ -3,15 +3,21 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\TherapistProfile;
+use App\Models\TherapistDocument;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use RuntimeException;
+use Throwable;
 
 class RegisterController extends Controller
 {
@@ -34,6 +40,9 @@ class RegisterController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'role' => ['required', 'in:customer,therapist'],
             'password' => ['required', 'string', Password::min(8), 'confirmed'],
+            'nik' => ['exclude_unless:role,therapist', 'required', 'string', 'digits:16'],
+            'document_ktp' => ['exclude_unless:role,therapist', 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'document_certificate' => ['exclude_unless:role,therapist', 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -45,29 +54,111 @@ class RegisterController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal harus 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'nik.required' => 'NIK wajib diisi untuk pendaftaran mitra terapis.',
+            'nik.digits' => 'NIK harus terdiri dari tepat 16 angka.',
+            'document_ktp.required' => 'KTP atau identitas diri wajib diunggah.',
+            'document_certificate.required' => 'Sertifikat keahlian wajib diunggah.',
+            'document_ktp.mimes' => 'Format KTP harus PDF, JPG, JPEG, atau PNG.',
+            'document_certificate.mimes' => 'Format sertifikat harus PDF, JPG, JPEG, atau PNG.',
+            'document_ktp.max' => 'Ukuran file KTP maksimal 5MB.',
+            'document_certificate.max' => 'Ukuran file sertifikat maksimal 5MB.',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => strtolower($validated['email']),
-            'phone' => $validated['phone'],
-            'role' => $validated['role'],
-            'password' => Hash::make($validated['password']),
-            'is_active' => true,
-        ]);
+        $uploads = [];
+        if ($validated['role'] === 'therapist') {
+            foreach (['document_ktp' => 'ktp', 'document_certificate' => 'certificate'] as $field => $type) {
+                $file = $request->file($field);
+                $integrityHash = hash_file('sha256', $file->getRealPath());
 
-        if ($user->isTherapist()) {
-            TherapistProfile::create([
-                'user_id' => $user->id,
-                'status' => 'pending',
-                'bio' => null,
-                'years_of_experience' => 0,
-            ]);
+                if ($integrityHash === false) {
+                    throw new RuntimeException('Gagal menghitung hash integritas dokumen.');
+                }
+
+                $uploads[] = [
+                    'file' => $file,
+                    'type' => $type,
+                    'integrity_hash' => $integrityHash,
+                    'filename' => Str::uuid().'.'.$file->extension(),
+                ];
+            }
+        }
+
+        $storedPaths = [];
+        try {
+            $user = DB::transaction(function () use ($validated, $uploads, &$storedPaths): User {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => strtolower($validated['email']),
+                    'phone' => $validated['phone'],
+                    'role' => $validated['role'],
+                    'password' => Hash::make($validated['password']),
+                    'is_active' => true,
+                ]);
+
+                if ($user->isTherapist()) {
+                    $profile = $user->therapistProfile()->create([
+                        'nik' => $validated['nik'],
+                        'status' => 'pending',
+                        'bio' => null,
+                        'years_of_experience' => 0,
+                    ]);
+
+                    foreach ($uploads as $upload) {
+                        $directory = 'documents/'.$profile->id.'/'.$upload['type'];
+                        $path = Storage::disk('local')->putFileAs(
+                            $directory,
+                            $upload['file'],
+                            $upload['filename'],
+                        );
+
+                        if ($path === false) {
+                            throw new RuntimeException('Gagal menyimpan dokumen pendaftaran terapis.');
+                        }
+
+                        $storedPaths[] = $path;
+
+                        TherapistDocument::create([
+                            'therapist_profile_id' => $profile->id,
+                            'document_type' => $upload['type'],
+                            'document_name' => $upload['file']->getClientOriginalName(),
+                            'file_path' => $path,
+                            'integrity_hash' => $upload['integrity_hash'],
+                            'file_size' => $upload['file']->getSize(),
+                            'mime_type' => $upload['file']->getMimeType(),
+                            'is_verified' => false,
+                        ]);
+                    }
+                }
+
+                return $user;
+            });
+        } catch (Throwable $exception) {
+            if ($storedPaths !== []) {
+                try {
+                    if (! Storage::disk('local')->delete($storedPaths)) {
+                        Log::error('Gagal membersihkan dokumen setelah pendaftaran terapis gagal.', [
+                            'file_paths' => $storedPaths,
+                        ]);
+                    }
+                } catch (Throwable $cleanupException) {
+                    Log::error('Gagal membersihkan dokumen setelah pendaftaran terapis gagal.', [
+                        'file_paths' => $storedPaths,
+                        'cleanup_error' => $cleanupException->getMessage(),
+                    ]);
+                }
+            }
+
+            throw $exception;
         }
 
         event(new Registered($user));
 
         Auth::login($user);
+
+        if ($user->isTherapist()) {
+            return redirect()->route('therapist.verification-status')
+                ->with('success', 'Pendaftaran berhasil! Akun Anda menunggu verifikasi admin.');
+        }
 
         return redirect()->route('profile.edit')->with('success', 'Pendaftaran berhasil! Selamat datang di platform PijatNetra.');
     }

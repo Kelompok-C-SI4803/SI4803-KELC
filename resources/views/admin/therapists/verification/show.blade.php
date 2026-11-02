@@ -26,7 +26,7 @@
                     @foreach($therapist->documents as $doc)
                         <li class="mb-2">
                             <span>{{ $doc->document_type ?? 'Dokumen' }}</span> - 
-                            <a href="{{ route('admin.therapists.documents.download', [$therapist->id, $doc->id]) }}" class="text-blue-600 underline font-medium">
+                            <a href="{{ route('admin.therapists.documents.download', $doc->id) }}" class="text-blue-600 underline font-medium">
                                 Unduh File Berkas
                             </a>
                         </li>

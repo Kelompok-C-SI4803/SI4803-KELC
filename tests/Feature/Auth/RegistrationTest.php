@@ -54,6 +54,8 @@ class RegistrationTest extends TestCase
             'email' => 'terapis@example.com',
             'phone' => '089876543210',
             'role' => 'therapist',
+            'bio' => 'Terapis berpengalaman dalam pijat tradisional dan terapi relaksasi.',
+            'years_of_experience' => 5,
             'nik' => '3201010101010001',
             'document_ktp' => UploadedFile::fake()->create('ktp.pdf', 200, 'application/pdf'),
             'document_certificate' => UploadedFile::fake()->create('certificate.jpg', 300, 'image/jpeg'),
@@ -71,6 +73,8 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseHas('therapist_profiles', [
             'user_id' => $user->id,
             'status' => 'pending',
+            'bio' => 'Terapis berpengalaman dalam pijat tradisional dan terapi relaksasi.',
+            'years_of_experience' => 5,
         ]);
         $this->assertDatabaseCount('therapist_documents', 2);
     }

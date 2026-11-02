@@ -40,6 +40,8 @@ class RegisterController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'role' => ['required', 'in:customer,therapist'],
             'password' => ['required', 'string', Password::min(8), 'confirmed'],
+            'bio' => ['exclude_unless:role,therapist', 'required', 'string', 'min:20', 'max:2000'],
+            'years_of_experience' => ['exclude_unless:role,therapist', 'required', 'integer', 'min:0', 'max:60'],
             'nik' => ['exclude_unless:role,therapist', 'required', 'string', 'digits:16'],
             'document_ktp' => ['exclude_unless:role,therapist', 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'document_certificate' => ['exclude_unless:role,therapist', 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
@@ -54,6 +56,13 @@ class RegisterController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal harus 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'bio.required' => 'Bio dan keahlian wajib diisi untuk pendaftaran mitra terapis.',
+            'bio.min' => 'Bio dan keahlian harus terdiri dari minimal 20 karakter.',
+            'bio.max' => 'Bio dan keahlian maksimal 2000 karakter.',
+            'years_of_experience.required' => 'Pengalaman kerja wajib diisi untuk pendaftaran mitra terapis.',
+            'years_of_experience.integer' => 'Pengalaman kerja harus berupa bilangan bulat.',
+            'years_of_experience.min' => 'Pengalaman kerja tidak boleh kurang dari 0 tahun.',
+            'years_of_experience.max' => 'Pengalaman kerja maksimal 60 tahun.',
             'nik.required' => 'NIK wajib diisi untuk pendaftaran mitra terapis.',
             'nik.digits' => 'NIK harus terdiri dari tepat 16 angka.',
             'document_ktp.required' => 'KTP atau identitas diri wajib diunggah.',
@@ -99,8 +108,8 @@ class RegisterController extends Controller
                     $profile = $user->therapistProfile()->create([
                         'nik' => $validated['nik'],
                         'status' => 'pending',
-                        'bio' => null,
-                        'years_of_experience' => 0,
+                        'bio' => $validated['bio'],
+                        'years_of_experience' => $validated['years_of_experience'],
                     ]);
 
                     foreach ($uploads as $upload) {

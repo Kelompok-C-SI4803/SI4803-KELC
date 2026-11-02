@@ -15,7 +15,6 @@ use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\Therapist\VerificationStatusController;
 use App\Http\Controllers\TherapistProfileController;
 use App\Http\Controllers\TherapistSearchController;
-use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureTherapistApproved;
 use Illuminate\Support\Facades\Route;
 
@@ -65,13 +64,12 @@ Route::middleware('auth')->group(function () {
 // ==========================================
 // PBI 3: Verifikasi Berkas Terapis oleh Admin (Irfani Zahra)
 // ==========================================
-Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/therapists/verification', [TherapistVerificationController::class, 'index'])->name('therapists.verification');
     Route::get('/therapists/{id}/verification', [TherapistVerificationController::class, 'show'])->name('therapists.show');
     Route::patch('/therapists/{id}/approve', [TherapistVerificationController::class, 'approve'])->name('therapists.approve');
     Route::patch('/therapists/{id}/reject', [TherapistVerificationController::class, 'reject'])->name('therapists.reject');
-    Route::get('/therapists/{therapistProfile}/documents/{document}/download', [TherapistVerificationController::class, 'downloadDocument'])
-        ->scopeBindings()
+    Route::get('/therapists/documents/{document}/download', [TherapistVerificationController::class, 'download'])
         ->name('therapists.documents.download');
 });
 

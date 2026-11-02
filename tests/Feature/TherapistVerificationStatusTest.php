@@ -37,7 +37,7 @@ class TherapistVerificationStatusTest extends TestCase
             ->assertSee('Sertifikat keahlian tidak terbaca. Silakan unggah ulang.');
     }
 
-    public function test_pending_therapist_is_redirected_to_status_after_login(): void
+    public function test_pending_therapist_login_uses_the_therapist_home_url(): void
     {
         $therapist = $this->createTherapistProfile('pending');
 
@@ -46,7 +46,7 @@ class TherapistVerificationStatusTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('therapist.verification-status'));
+        $response->assertRedirect(route('terapis.jadwal.index'));
     }
 
     public function test_unapproved_therapist_is_redirected_from_schedule_pricing_and_area_features(): void
@@ -96,6 +96,35 @@ class TherapistVerificationStatusTest extends TestCase
             'id' => $therapist->id,
             'status' => 'rejected',
             'rejection_reason' => 'Identitas tidak terbaca.',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'action' => 'therapist.rejected',
+            'entity_type' => 'therapist_profile',
+            'entity_id' => $therapist->id,
+        ]);
+    }
+
+    public function test_admin_approval_updates_status_and_records_an_audit_entry(): void
+    {
+        $therapist = $this->createTherapistProfile('pending');
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->patch(
+            route('admin.therapists.approve', $therapist->id),
+        );
+
+        $response->assertRedirect(route('admin.therapists.verification'));
+        $this->assertDatabaseHas('therapist_profiles', [
+            'id' => $therapist->id,
+            'status' => 'approved',
+            'verified_by' => $admin->id,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'action' => 'therapist.approved',
+            'entity_type' => 'therapist_profile',
+            'entity_id' => $therapist->id,
         ]);
     }
 

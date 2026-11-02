@@ -38,6 +38,18 @@ class AuditLogTest extends TestCase
         $this->get(route('admin.audit-log.index'))->assertOk()->assertSee('slot.blocked');
     }
 
+    public function test_tamu_diarahkan_ke_login(): void
+    {
+        $this->get(route('admin.audit-log.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_therapist_ditolak(): void
+    {
+        $therapist = User::factory()->create(['role' => 'therapist']);
+
+        $this->actingAs($therapist)->get(route('admin.audit-log.index'))->assertForbidden();
+    }
+
     public function test_non_admin_ditolak(): void
     {
         $customer = User::factory()->create(['role' => 'customer']);

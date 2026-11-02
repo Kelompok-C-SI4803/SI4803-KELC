@@ -10,8 +10,6 @@ class AuditLogController extends Controller
 {
     public function index(Request $request)
     {
-        abort_unless($request->user() && $request->user()->isAdmin(), 403);
-
         $request->validate([
             'action' => ['nullable', 'string', 'max:64'],
             'from' => ['nullable', 'date'],

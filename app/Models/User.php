@@ -54,6 +54,15 @@ class User extends Authenticatable
         return $this->role === 'customer';
     }
 
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar) {
+            return asset('storage/'.$this->avatar);
+        }
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background=1d4ed8&color=ffffff&bold=true';
+    }
+
     public function therapistProfile(): HasOne
     {
         return $this->hasOne(TherapistProfile::class);

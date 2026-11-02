@@ -147,4 +147,33 @@ class TherapistProfilePageTest extends TestCase
             ->assertDontSee('15:00 - 16:00')
             ->assertDontSee('17:00 - 18:00');
     }
+
+    public function test_profil_menampilkan_slot_hari_ini_yang_belum_lewat(): void
+    {
+        $this->travelTo(today()->setTime(8, 0));
+        $profile = $this->createTherapist('approved');
+
+        // Sama seperti TimeSlotGenerator: insert massal, tanggal disimpan sebagai Y-m-d.
+        TimeSlot::insert([
+            [
+                'therapist_profile_id' => $profile->id,
+                'slot_date' => today()->toDateString(),
+                'start_time' => '07:00:00',
+                'end_time' => '08:00:00',
+                'status' => 'available',
+            ],
+            [
+                'therapist_profile_id' => $profile->id,
+                'slot_date' => today()->toDateString(),
+                'start_time' => '10:00:00',
+                'end_time' => '11:00:00',
+                'status' => 'available',
+            ],
+        ]);
+
+        $this->get(route('therapists.show', $profile))
+            ->assertOk()
+            ->assertSee('10:00 - 11:00')
+            ->assertDontSee('07:00 - 08:00');
+    }
 }

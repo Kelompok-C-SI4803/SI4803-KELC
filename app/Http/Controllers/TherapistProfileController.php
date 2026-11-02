@@ -31,9 +31,9 @@ class TherapistProfileController extends Controller
         );
 
         $availableSlotsByDate = $therapistProfile->timeSlots()
-            ->where('status', 'available')
+            ->bookable()
             ->whereBetween('slot_date', [
-                today()->addDay()->toDateString(),
+                today()->toDateString(),
                 today()->addDays(self::SCHEDULE_WINDOW_DAYS)->toDateString(),
             ])
             ->orderBy('slot_date')

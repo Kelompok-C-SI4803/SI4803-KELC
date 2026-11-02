@@ -6,7 +6,7 @@ Halo rekan-rekan! 👋 Update terbaru sebelum presentasi. Mohon dibaca 🙏
 =======================================================
 ✅ SUDAH DI-MERGE KE `sprint-1-review`
 =======================================================
-Semua sudah di-review ulang, dites bersama (138 test LOLOS), dan format Pint rapi:
+Semua sudah di-review ulang, dites bersama (140 test LOLOS), dan format Pint rapi:
 - #24 Irfani — PBI 3: rute verifikasi dikunci role:admin, alasan penolakan wajib, verified_at/by, audit log, unduh berkas aman
 - #25 Zahra — PBI 5: EnsureAdmin diganti role:admin
 - #28 Ikhwan — PBI 33-C: satu helper audit (AuditTrail::record)
@@ -15,22 +15,19 @@ Semua sudah di-review ulang, dites bersama (138 test LOLOS), dan format Pint rap
 - #27 Irfani — PBI 10: /cari-terapis (tanggal, jam, wilayah, rekomendasi slot), halaman jadwal lama dihapus
 - #31 Rizky — PBI 1: redirect login sesuai peran
 - #32 Ayya — PBI 2 & 33-A: satu gerbang daftar terapis (bio, pengalaman, NIK, KTP, sertifikat), NIK terenkripsi, hash integritas berkas, halaman status verifikasi, terapis belum approved diblokir dari portal
+- #33 Aditya — PBI 33-B: rute audit-log pakai role:admin + test tamu/terapis/pelanggan
+- #34 Ikhwan — PBI 8: nama test generator slot diperjelas
 
 Terima kasih semua yang sudah memperbaiki PR-nya pagi ini! 🙌
 
 =======================================================
-🛠️ SISA PERBAIKAN (SEBELUM 13.00)
+🛠️ SISA PERBAIKAN
 =======================================================
 
-1. 👤 Muhammad Aditya Wildan — BELUM ADA PR (SATU-SATUNYA SISA WAJIB)
-   - Rute `admin/audit-log` (routes/web.php) masih hanya `auth` + cek manual di controller → pindahkan ke `role:admin`.
-   - Jangan lupa tambah 1 test: admin bisa buka, pelanggan/terapis dapat 403.
-
-2. Semua anggota yang lain: ✅ tidak ada sisa perbaikan wajib. Silakan bantu gladi demo.
+✅ TIDAK ADA SISA PERBAIKAN WAJIB — semua PR Sprint 1 sudah di-merge. Silakan fokus gladi demo.
 
 Catatan kecil (boleh setelah presentasi / retrospektif):
 - Rizaldy: CSS ±200 baris di dalam view profil terapis sebaiknya diganti kelas Tailwind seperti halaman lain.
-- Ikhwan: nama test `test_ganti_jam_kerja_...` di #29 tidak benar-benar mengganti jam kerja.
 - Ayya: unduh berkas sekarang selalu ter-download (bukan pratinjau di browser); hash tidak cocok memberi error 500 — sebaiknya pesan yang lebih jelas.
 - Ayya/Rizky: setelah daftar, pelanggan masih diarahkan ke /profile — samakan dengan `homeUrl()` seperti login.
 
@@ -38,7 +35,7 @@ Catatan kecil (boleh setelah presentasi / retrospektif):
 🎤 CHECKLIST SEBELUM PRESENTASI (13.00–14.00)
 =======================================================
 [x] PR #32 (Ayya) di-merge, PR #30 ditutup
-[ ] Rute audit-log pakai role:admin (Aditya)
+[x] Rute audit-log pakai role:admin (Aditya)
 [ ] `git checkout sprint-1-review && git pull origin sprint-1-review`
 [ ] `composer install` & `npm install && npm run build`
 [ ] `php artisan migrate:fresh --seed`

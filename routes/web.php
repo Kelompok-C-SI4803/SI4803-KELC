@@ -108,9 +108,11 @@ Route::middleware('auth')->prefix('portal-terapis')->name('therapist.')->group(f
 // ==========================================
 // PBI 8 & PBI 33-C: Jam Kerja Mingguan, Slot Waktu & Audit Logging (Ikhwan Nur Hidayat)
 // ==========================================
-Route::middleware('auth')->group(function () {
+Route::middleware('role:admin')->group(function () {
     Route::get('admin/audit-log', [AuditLogController::class, 'index'])->name('admin.audit-log.index');
+});
 
+Route::middleware('auth')->group(function () {
     Route::prefix('portal-terapis/jadwal')->name('terapis.jadwal.')->group(function () {
         Route::get('/', [TherapistScheduleController::class, 'index'])->name('index');
         Route::put('/', [TherapistScheduleController::class, 'update'])->name('update');

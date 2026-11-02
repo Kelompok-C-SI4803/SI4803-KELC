@@ -7,11 +7,11 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ScheduleSearchController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
+use App\Http\Controllers\TherapistAvailabilityController;
 use App\Http\Controllers\TherapistProfileController;
 use App\Http\Controllers\TherapistRegistrationController;
 use App\Http\Controllers\TherapistSearchController;
@@ -120,6 +120,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // ==========================================
-// PBI 10: Pencarian & Filter Jadwal Terapis (Irfani Zahra)
+// PBI 10: Pencarian Terapis Berdasarkan Tanggal, Jam, Wilayah (Irfani Zahra)
 // ==========================================
-Route::get('/schedules/search', [ScheduleSearchController::class, 'index'])->name('schedules.search');
+Route::middleware('role:customer')->get('/cari-terapis', [TherapistAvailabilityController::class, 'index'])
+    ->name('therapists.availability');

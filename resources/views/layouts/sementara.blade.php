@@ -45,7 +45,7 @@
 </head>
 <body>
     <a class="skip-link" href="#konten">Lewati ke konten utama</a>
-    <header><strong>PijatNetra</strong></header>
+    <x-role-nav-bar />
     <main id="konten" tabindex="-1">
         @yield('content')
     </main>

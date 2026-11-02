@@ -64,6 +64,7 @@
 </head>
 <body>
     <a class="skip" href="#hasil">Lewati ke hasil pencarian</a>
+    <x-role-nav-bar />
 
     <header class="site">
         <div class="wrap">
@@ -79,6 +80,7 @@
 
     <main class="wrap">
         <h2 style="margin-top:0">Cari terapis pijat tunanetra</h2>
+        <p><a href="{{ route('therapists.availability') }}">Cari berdasarkan tanggal, jam, dan wilayah &rarr;</a></p>
 
         <div class="layout">
             <x-therapist-filter :services="$services" :districts="$districts" :sorts="$sorts" />

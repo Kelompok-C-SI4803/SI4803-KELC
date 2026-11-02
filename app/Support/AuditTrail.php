@@ -4,12 +4,10 @@ namespace App\Support;
 
 use App\Models\AuditLog;
 
-/**
- * Pencatat riwayat konfigurasi admin ke tabel audit_logs (PBI 5, kriteria #4).
- * Kalau modul audit PBI 33-C sudah jadi, cukup ganti isi method record() ini.
- */
 class AuditTrail
 {
+    private const SENSITIVE_KEYS = ['password', 'remember_token', 'token', 'nik'];
+
     public static function record(
         string $action,
         string $entityType,
@@ -20,15 +18,30 @@ class AuditTrail
         $request = request();
 
         AuditLog::create([
-            'user_id' => $request->user()?->id,
+            'user_id' => auth()->id(),
             'action' => $action,
             'entity_type' => $entityType,
             'entity_id' => $entityId,
-            'old_values' => $old,
-            'new_values' => $new,
+            'old_values' => self::redact($old),
+            'new_values' => self::redact($new),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'created_at' => now(),
         ]);
+    }
+
+    private static function redact(?array $values): ?array
+    {
+        if ($values === null) {
+            return null;
+        }
+
+        foreach (self::SENSITIVE_KEYS as $key) {
+            if (array_key_exists($key, $values)) {
+                $values[$key] = '[disembunyikan]';
+            }
+        }
+
+        return $values;
     }
 }

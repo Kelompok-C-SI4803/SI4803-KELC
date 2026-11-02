@@ -69,7 +69,7 @@ class TherapistScheduleTest extends TestCase
 
         $this->assertSame('blocked', $slot->fresh()->status);
         $this->assertSame(0, TimeSlot::bookable()->whereKey($slot->id)->count());
-        $this->assertDatabaseHas('audit_logs', ['action' => 'slot.blocked', 'entity_type' => 'TimeSlot', 'entity_id' => $slot->id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'slot.blocked', 'entity_type' => 'time_slot', 'entity_id' => $slot->id]);
     }
 
     public function test_slot_yang_sudah_dipesan_tidak_bisa_diubah(): void

@@ -1,0 +1,52 @@
+🚨 [DARURAT SEBELUM PRESENTASI 14.00 — NAVIGASI BELUM ADA] 🚨
+✅ UPDATE: SUDAH SELESAI — PR #35 di-merge ke `sprint-1-review`. Semua fitur kini bisa dibuka lewat menu sesuai peran.
+Kelompok A-C (SI-48-03) — Proyek PijatNetra
+
+Teman-teman, saat gladi ketahuan masalah besar: fitur kita SUDAH JADI tapi TIDAK BISA DICAPAI lewat tombol/menu. Juri harus mengetik URL manual → itu BUKAN MVP. 😭
+
+=======================================================
+❌ MASALAHNYA
+=======================================================
+1. PELANGGAN: tidak ada menu/tombol ke "Cari Terapis" (/terapis) maupun "Cari Jadwal" (/cari-terapis). Halaman PBI 10 sama sekali tidak punya tautan.
+2. TERAPIS: halaman Jadwal (/portal-terapis/jadwal) pakai layout sementara → TIDAK ADA menu dan TIDAK ADA tombol Keluar. Halaman Wilayah & Tarif tidak saling terhubung.
+3. Halaman /terapis dan halaman Status Verifikasi terapis berupa HTML terpisah, tanpa menu (halaman /terapis juga tanpa tombol Keluar).
+4. Header utama hanya punya tombol khusus untuk admin ("Dasbor Admin"). Pelanggan & terapis cuma dapat Profil + Keluar.
+
+=======================================================
+✅ SOLUSI — 1 PR SAJA, BIAR CEPAT & TIDAK KONFLIK
+=======================================================
+Karena waktu tinggal ±20 menit, perbaikan dikerjakan dalam 1 PR oleh RIZKY (pemegang navigasi/akun PBI 1). Yang lain JANGAN push apa pun dulu supaya tidak konflik.
+
+Menu yang ditambahkan di header (sesuai peran):
+- 👤 Pelanggan  : Cari Terapis (/terapis) · Cari Jadwal (/cari-terapis) · Profil · Keluar
+- 🧑‍⚕️ Terapis approved : Jadwal Kerja · Wilayah Layanan · Tarif Layanan · Profil · Keluar
+- 🧑‍⚕️ Terapis pending/ditolak : Status Pendaftaran · Profil · Keluar
+- 🛠️ Admin      : Dasbor Admin (sudah ada, panel admin sudah punya tab)
+
+File yang disentuh:
+- resources/views/layouts/app.blade.php        → menu per peran di header
+- resources/views/welcome.blade.php            → menu per peran di header beranda
+- resources/views/layouts/sementara.blade.php  → menu + tombol Keluar (halaman Jadwal)
+- resources/views/therapists/search.blade.php  → menu + tombol "Cari berdasarkan jadwal" ke /cari-terapis
+- resources/views/therapists/verification-status.blade.php → menu + Keluar
+- + feature test: tiap peran melihat menu yang benar
+
+=======================================================
+⏱️ JADWAL
+=======================================================
+13.45  Rizky selesai PR navigasi + test
+13.48  1 orang review cepat (Aditya — RBAC) → merge
+13.50  SEMUA: git pull origin sprint-1-review && npm run build && php artisan migrate:fresh --seed
+13.50–14.00  Gladi singkat: SEMUA perpindahan halaman wajib lewat menu, tanpa ketik URL
+
+=======================================================
+🆘 KALAU TIDAK SEMPAT
+=======================================================
+Tetap presentasi pakai panduan gladi (sprints/sprint-1/panduan-gladi-sprint-1.md), dan akui dengan jujur:
+"Navigasi antar-halaman per peran adalah perbaikan pertama di Sprint 2."
+Jangan ditutupi — lebih baik kita yang menyebut duluan daripada ditanya juri.
+
+📌 Pelajaran retrospektif: Definition of Done kita perlu ditambah poin
+"fitur dapat dicapai dari menu/tombol tanpa mengetik URL".
+
+Ayo cepat teman-teman, tinggal sedikit lagi! 💪🔥

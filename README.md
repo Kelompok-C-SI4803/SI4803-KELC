@@ -275,8 +275,12 @@ Kelompok-C/
 │   ├── Sebagai admin, ... .txt        # Catatan PBI Verifikasi Admin
 │   └── UploadData.txt                 # Catatan PBI Unggah Dokumen Terapis
 ├── sprints/                           # Perencanaan Sprint Aktif (Agile Scrum)
-│   ├── README.md                      # Prinsip Perencanaan Sprint
-│   └── sprint-1.md                    # Detail Pembagian Tugas PBI Sprint 1 untuk 7 Anggota
+│   ├── README.md                      # Prinsip Perencanaan Sprint & indeks dokumen
+│   └── sprint-1/                      # Seluruh dokumen Sprint 1
+│       ├── sprint-1.md                # Detail Pembagian Tugas PBI Sprint 1 untuk 7 Anggota
+│       ├── sprint-1-review.md         # Sprint Review & usulan lingkup Sprint 2
+│       ├── panduan-gladi-sprint-1.md  # Panduan gladi & naskah demo presentasi
+│       └── jarkoman/                  # Arsip pesan grup tim Sprint 1
 ├── app/
 │   └── Models/                        # 14 Eloquent Models (User, TherapistProfile, Order, dll.)
 ├── database/

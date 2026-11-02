@@ -56,9 +56,10 @@ class TherapistVerificationTest extends TestCase
         $profile = $this->pendingProfile();
         $customer = User::factory()->create(['role' => 'customer', 'is_active' => true]);
 
-        $response = $this->actingAs($customer)->patch("/admin/therapists/{$profile->id}/approve");
+        $this->actingAs($customer)
+            ->patch("/admin/therapists/{$profile->id}/approve")
+            ->assertForbidden();
 
-        $this->assertContains($response->getStatusCode(), [302, 403, 404]);
         $this->assertSame('pending', $profile->fresh()->status);
     }
 
@@ -146,8 +147,9 @@ class TherapistVerificationTest extends TestCase
 
         $this->get(route('admin.therapists.documents.download', $doc))->assertRedirect('/login');
 
-        $response = $this->actingAs($customer)->get(route('admin.therapists.documents.download', $doc));
-        $this->assertContains($response->getStatusCode(), [302, 403, 404]);
+        $this->actingAs($customer)
+            ->get(route('admin.therapists.documents.download', $doc))
+            ->assertForbidden();
     }
 
     public function test_missing_file_returns_404(): void

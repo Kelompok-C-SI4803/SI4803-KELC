@@ -2,7 +2,7 @@
 
 > **Proyek:** PijatNetra — Kelompok A-C (SI-48-03)
 > **Presentasi:** Senin, 2 November 2026, pukul 14.00 WIB
-> **Branch:** `sprint-1-review` (seluruh PR Sprint 1 sudah di-merge, termasuk menu navigasi per peran PR #35; 145 test lolos)
+> **Branch:** `sprint-1-review` (seluruh PR Sprint 1 sudah di-merge, termasuk menu navigasi per peran PR #35; 148 test lolos)
 > **Durasi demo:** ± 15 menit
 
 Seluruh alur di bawah sudah diuji otomatis dari awal sampai akhir pada data hasil `migrate:fresh --seed`, dan seluruh tautan untuk tiap peran sudah ditelusuri: tidak ada tautan rusak, dan setiap halaman memiliki menu sesuai peran.
@@ -27,7 +27,7 @@ composer install
 npm install && npm run build
 php artisan migrate:fresh --seed     # ⚠️ menghapus seluruh isi database lokal
 php artisan storage:link
-php artisan test                     # harus 145 test lolos
+php artisan test                     # harus 148 test lolos
 php artisan serve                    # buka http://localhost:8000
 ```
 
@@ -42,7 +42,7 @@ Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai
 | Peran | Email | Kondisi Awal |
 |:---|:---|:---|
 | Admin | `admin@pijatnetra.id` | Aktif |
-| Terapis | `terapis.ahmad@pijatnetra.id` | `approved`, **belum punya jadwal, wilayah, dan tarif** |
+| Terapis | `terapis.ahmad@pijatnetra.id` | `approved`, **siap dicari**: tarif Pijat Tradisional Kebugaran Rp125.000 & Pijat Refleksi Rp115.000, wilayah Coblong · Dayeuhkolot · Bojongsoang, jam kerja 08:00–17:00 setiap hari (slot 14 hari ke depan) |
 | Terapis | `budi.therapist@gmail.com` | `pending` (tanpa berkas) |
 | Pelanggan | `pelanggan.siti@pijatnetra.id` | Aktif |
 | Pelanggan | `nonaktif@pijatnetra.id` | Dinonaktifkan |
@@ -62,7 +62,7 @@ Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai
 | F. Pencarian Pelanggan & Profil Terapis | Aditya + Irfani + Rizaldy | PBI 6, PBI 10, PBI 7 |
 | Penutup & Rencana Sprint 2 | Rizky | — |
 
-> ⚠️ **Urutan babak tidak boleh ditukar.** Babak E wajib sebelum F: terapis Ahmad baru muncul di pencarian setelah ia mengisi jadwal, wilayah, dan tarif.
+> Ahmad sudah tampil di **Cari Terapis** dan **Cari Jadwal** sejak awal (data seeder). Di babak E, Ahmad cukup **mengubah** data yang sudah ada.
 
 ---
 
@@ -70,7 +70,7 @@ Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai
 
 ### Pembukaan (1 menit) — Rizky
 - Sprint Goal: *fondasi* — autentikasi berbasis peran, registrasi & verifikasi terapis, pencarian, dan manajemen jadwal.
-- 10 PBI, 7 anggota, 145 automated test.
+- 10 PBI, 7 anggota, 148 automated test.
 
 ### A. Keamanan & Login (2 menit) — Rizky + Aditya
 
@@ -117,7 +117,7 @@ Login `admin@pijatnetra.id` → otomatis masuk **Dasbor Admin**.
 | D3 | Tab **Komisi** → ubah persentase → simpan | Tersimpan |
 | D4 | Tab **Riwayat Konfigurasi** | Perubahan D2 & D3 tercatat (nilai lama → baru) |
 
-> ⚠️ Jangan naikkan harga dasar di atas tarif yang akan diisi Ahmad di babak E (tarif terapis tidak boleh di bawah harga dasar).
+> ⚠️ Jangan naikkan harga dasar Pijat Tradisional di atas Rp125.000 atau Pijat Refleksi di atas Rp115.000 (tarif Ahmad tidak boleh di bawah harga dasar).
 
 ### E. Persiapan Terapis (3 menit) — Ikhwan + Rizaldy
 
@@ -125,10 +125,10 @@ Login `terapis.ahmad@pijatnetra.id` → otomatis masuk **Jadwal Kerja**.
 
 | # | Langkah | Hasil yang Diharapkan |
 |:---:|:---|:---|
-| E1 | **Jam kerja mingguan**: isi 08:00–17:00 untuk semua hari → **Simpan jam kerja** | Slot waktu otomatis terbentuk: 60 menit + jeda 15 menit (08:00–09:00, 09:15–10:15, …) |
+| E1 | **Jam kerja mingguan** sudah terisi 08:00–17:00. Ubah satu hari, mis. **Minggu jadi libur**, atau ubah jam Sabtu jadi 09:00–13:00 → **Simpan jam kerja** | Slot waktu otomatis dibuat ulang: 60 menit + jeda 15 menit (08:00–09:00, 09:15–10:15, …); hari libur tanpa slot |
 | E2 | Tekan salah satu slot *"Tersedia. Tekan untuk blokir"* | Berubah jadi *"Diblokir"* (tercatat di Log Audit sebagai `slot.blocked`) |
-| E3 | Klik **Wilayah Layanan** di menu → centang **Coblong** (isi biaya transport, mis. 10000) → **Simpan Wilayah** | Tersimpan |
-| E4 | Klik **Tarif Layanan** di menu → centang satu layanan, isi tarif ≥ harga dasar, durasi 60 → **Simpan Tarif** | Tersimpan; tarif di bawah harga dasar akan ditolak (boleh didemokan) |
+| E3 | Klik **Wilayah Layanan** di menu → tambah centang **Sukajadi** (biaya transport mis. 20000), **Coblong jangan dihapus** → **Simpan Wilayah** | Tersimpan |
+| E4 | Klik **Tarif Layanan** di menu → coba isi tarif Pijat Tradisional **Rp50.000** → **Simpan Tarif**, lalu kembalikan ke **Rp125.000** → simpan | Rp50.000 ditolak (di bawah harga dasar), Rp125.000 tersimpan |
 
 > Semua halaman portal terapis bisa dibuka dari menu atas: **Jadwal Kerja · Wilayah Layanan · Tarif Layanan · Profil · Keluar**.
 
@@ -170,7 +170,7 @@ php artisan migrate:fresh --seed
 |:---|:---|
 | Halaman tanpa gaya / error *Vite manifest* | `npm run build`, lalu muat ulang |
 | Menu tidak muncul / tampilan lama | `git pull origin sprint-1-review` (pastikan PR #35 sudah ada), lalu `npm run build` |
-| Ahmad tidak muncul di pencarian | Babak E belum lengkap — pastikan jadwal, wilayah **Coblong**, dan tarif sudah disimpan |
+| Ahmad tidak muncul di pencarian | Data lama: `git pull origin sprint-1-review` lalu `php artisan migrate:fresh --seed`. Pastikan di babak E wilayah **Coblong** & tarif tidak dihapus |
 | `/cari-terapis` kosong | Pakai tanggal **besok** dan jam di dalam slot (mis. 08:30) |
 | Login terkunci "Terlalu banyak percobaan" | Tunggu ± 1 menit atau pakai akun lain |
 | Upload berkas gagal | File harus PDF/JPG/PNG dan < 5 MB |

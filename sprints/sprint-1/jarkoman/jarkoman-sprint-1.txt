@@ -88,6 +88,6 @@ $ git pull origin sprint-1-review
 2. Setiap perbaikan wajib ada feature test + PR di-review minimal 1 orang.
 3. Setelah itu kita adakan Sprint 2 Planning.
 
-Detail lengkap: 📄 `sprints/sprint-1-review.md`
+Detail lengkap: 📄 `sprints/sprint-1/sprint-1-review.md`
 
 Semangat teman-teman! 💪🔥

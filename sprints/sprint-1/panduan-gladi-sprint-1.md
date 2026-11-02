@@ -2,10 +2,19 @@
 
 > **Proyek:** PijatNetra — Kelompok A-C (SI-48-03)
 > **Presentasi:** Senin, 2 November 2026, pukul 14.00 WIB
-> **Branch:** `sprint-1-review` (seluruh PR Sprint 1 sudah di-merge, 145 test lolos)
+> **Branch:** `sprint-1-review` (seluruh PR Sprint 1 sudah di-merge, termasuk menu navigasi per peran PR #35; 145 test lolos)
 > **Durasi demo:** ± 15 menit
 
-Seluruh alur di bawah sudah diuji otomatis dari awal sampai akhir pada data hasil `migrate:fresh --seed`.
+Seluruh alur di bawah sudah diuji otomatis dari awal sampai akhir pada data hasil `migrate:fresh --seed`, dan seluruh tautan untuk tiap peran sudah ditelusuri: tidak ada tautan rusak, dan setiap halaman memiliki menu sesuai peran.
+
+### Menu per Peran
+
+| Peran | Menu Atas |
+|:---|:---|
+| Pelanggan | Cari Terapis · Cari Jadwal · Profil · Keluar |
+| Terapis *approved* | Jadwal Kerja · Wilayah Layanan · Tarif Layanan · Profil · Keluar |
+| Terapis *pending* / ditolak | Status Pendaftaran · Profil · Keluar |
+| Admin | Dasbor Admin · Profil · Keluar (di panel admin: tab Dasbor, Katalog Layanan, Komisi, Riwayat Konfigurasi, Verifikasi Terapis, Log Audit) |
 
 ---
 
@@ -127,7 +136,7 @@ Login `pelanggan.siti@pijatnetra.id` → otomatis masuk **Cari Terapis** (`/tera
 
 | # | Langkah | Hasil yang Diharapkan |
 |:---:|:---|:---|
-| F1 | Halaman **Cari Terapis** (menu) → filter kecamatan **Coblong** | *Terapis Ahmad Hidayat* muncul (hanya terapis `approved`) |
+| F1 | Halaman **Cari Terapis** (menu) → filter kecamatan **Coblong**; tunjukkan juga tautan *Cari berdasarkan tanggal, jam, dan wilayah →* | *Terapis Ahmad Hidayat* muncul (hanya terapis `approved`) |
 | F2 | Klik **Cari Jadwal** di menu → **Tanggal: BESOK**, **Jam: 08:30**, **Wilayah: Coblong** → **Cari** | *Terapis Ahmad* muncul di **Terapis tersedia** |
 | F3 | Ulangi dengan **Jam: 22:00** | *Tidak ada terapis tersedia* + **Rekomendasi slot terdekat** |
 | F4 | Klik **Cari Terapis** di menu → klik kartu Ahmad → halaman profil | Bio, rating, layanan & tarif, ulasan, dan bagian **Jadwal Tersedia** (7 hari ke depan; slot yang diblokir di E2 tidak tampil) |
@@ -158,6 +167,7 @@ php artisan migrate:fresh --seed
 | Masalah | Solusi |
 |:---|:---|
 | Halaman tanpa gaya / error *Vite manifest* | `npm run build`, lalu muat ulang |
+| Menu tidak muncul / tampilan lama | `git pull origin sprint-1-review` (pastikan PR #35 sudah ada), lalu `npm run build` |
 | Ahmad tidak muncul di pencarian | Babak E belum lengkap — pastikan jadwal, wilayah **Coblong**, dan tarif sudah disimpan |
 | `/cari-terapis` kosong | Pakai tanggal **besok** dan jam di dalam slot (mis. 08:30) |
 | Login terkunci "Terlalu banyak percobaan" | Tunggu ± 1 menit atau pakai akun lain |

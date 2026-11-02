@@ -10,9 +10,15 @@ Sesuai dengan prinsip **Agile Scrum (Just-in-Time Planning & Adaptability)**:
 
 ## 📁 Berkas Perencanaan Aktif
 
-- **[sprint-1.md](file:///home/eka/Documents/GitHub/Kelompok-C/sprints/sprint-1.md):** Perencanaan rinci, tujuan sprint (*sprint goal*), kriteria penerimaan, dan pembagian tugas 10 PBI (116 Jam) secara merata kepada seluruh 7 anggota kelompok.
-- **[sprint-1-review.md](sprint-1-review.md):** Tinjauan hasil Sprint 1, sisa pekerjaan (carry-over) per anggota berdasarkan audit Kriteria Penerimaan, dan usulan lingkup Sprint 2 (MVP end-to-end).
-- **[panduan-gladi-sprint-1.md](panduan-gladi-sprint-1.md):** Panduan gladi dan naskah demo presentasi Sprint 1 (persiapan laptop, pembagian pembawa, langkah demo, rencana cadangan).
+### Sprint 1 — [`sprint-1/`](sprint-1/)
+
+- **[sprint-1.md](sprint-1/sprint-1.md):** Perencanaan rinci, tujuan sprint (*sprint goal*), kriteria penerimaan, dan pembagian tugas 10 PBI (116 Jam) secara merata kepada seluruh 7 anggota kelompok.
+- **[sprint-1-review.md](sprint-1/sprint-1-review.md):** Tinjauan hasil Sprint 1, sisa pekerjaan (carry-over) per anggota berdasarkan audit Kriteria Penerimaan, dan usulan lingkup Sprint 2 (MVP end-to-end).
+- **[panduan-gladi-sprint-1.md](sprint-1/panduan-gladi-sprint-1.md):** Panduan gladi dan naskah demo presentasi Sprint 1 (persiapan laptop, pembagian pembawa, langkah demo, rencana cadangan).
+- **[jarkoman/](sprint-1/jarkoman/):** Arsip pesan grup tim Sprint 1:
+  - [jarkoman-sprint-1.txt](sprint-1/jarkoman/jarkoman-sprint-1.txt) — hasil review Sprint 1 & usulan Sprint 2
+  - [jarkoman-presentasi-sprint-1.txt](sprint-1/jarkoman/jarkoman-presentasi-sprint-1.txt) — status PR & persiapan presentasi
+  - [jarkoman-navigasi-darurat.txt](sprint-1/jarkoman/jarkoman-navigasi-darurat.txt) — perbaikan navigasi per peran sebelum presentasi
 
 ---
 

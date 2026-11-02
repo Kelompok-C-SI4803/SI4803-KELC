@@ -15,6 +15,7 @@ Sesuai dengan prinsip **Agile Scrum (Just-in-Time Planning & Adaptability)**:
 - **[sprint-1.md](sprint-1/sprint-1.md):** Perencanaan rinci, tujuan sprint (*sprint goal*), kriteria penerimaan, dan pembagian tugas 10 PBI (116 Jam) secara merata kepada seluruh 7 anggota kelompok.
 - **[sprint-1-review.md](sprint-1/sprint-1-review.md):** Tinjauan hasil Sprint 1, sisa pekerjaan (carry-over) per anggota berdasarkan audit Kriteria Penerimaan, dan usulan lingkup Sprint 2 (MVP end-to-end).
 - **[panduan-gladi-sprint-1.md](sprint-1/panduan-gladi-sprint-1.md):** Panduan gladi dan naskah demo presentasi Sprint 1 (persiapan laptop, pembagian pembawa, langkah demo, rencana cadangan).
+- **[naskah-presentasi-rizky.txt](sprint-1/naskah-presentasi-rizky.txt):** Naskah presentasi bagian Rizky (pembukaan, babak A, penutup, jawaban pertanyaan).
 - **[jarkoman/](sprint-1/jarkoman/):** Arsip pesan grup tim Sprint 1:
   - [jarkoman-sprint-1.txt](sprint-1/jarkoman/jarkoman-sprint-1.txt) — hasil review Sprint 1 & usulan Sprint 2
   - [jarkoman-presentasi-sprint-1.txt](sprint-1/jarkoman/jarkoman-presentasi-sprint-1.txt) — status PR & persiapan presentasi

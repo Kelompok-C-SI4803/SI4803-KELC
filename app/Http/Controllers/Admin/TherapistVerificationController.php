@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\TherapistDocument;
 use App\Models\TherapistProfile;
+use App\Support\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -33,9 +33,9 @@ class TherapistVerificationController extends Controller
         return view('admin.therapists.verification.show', compact('therapist'));
     }
 
-    public function downloadDocument(TherapistProfile $therapistProfile, TherapistDocument $document): StreamedResponse
+    public function download(TherapistDocument $document): StreamedResponse
     {
-        $expectedDirectory = 'documents/'.$therapistProfile->getKey().'/';
+        $expectedDirectory = 'documents/'.$document->therapist_profile_id.'/';
         $filePath = $document->file_path;
 
         abort_unless(
@@ -57,7 +57,7 @@ class TherapistVerificationController extends Controller
             abort_unless(hash_equals($document->integrity_hash, $actualHash), 500, 'Integritas dokumen tidak valid.');
         }
 
-        AuditLog::record('therapist_document.downloaded', $document);
+        AuditTrail::record('therapist.document_viewed', 'therapist_document', $document->id);
 
         return $disk->download($filePath, $document->document_name, [
             'X-Content-Type-Options' => 'nosniff',
@@ -68,11 +68,17 @@ class TherapistVerificationController extends Controller
     public function approve($id)
     {
         $therapist = TherapistProfile::findOrFail($id);
+        $old = ['status' => $therapist->status];
+
         $therapist->update([
             'status' => 'approved',
             'rejection_reason' => null,
             'verified_at' => now(),
             'verified_by' => auth()->id(),
+        ]);
+
+        AuditTrail::record('therapist.approved', 'therapist_profile', $therapist->id, $old, [
+            'status' => 'approved',
         ]);
 
         return redirect()->route('admin.therapists.verification')
@@ -82,14 +88,26 @@ class TherapistVerificationController extends Controller
     // Aksi menolak terapis
     public function reject(Request $request, $id)
     {
-        $data = $request->validate([
-            'rejection_reason' => ['required', 'string', 'max:2000'],
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+            'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
         $therapist = TherapistProfile::findOrFail($id);
+        $old = ['status' => $therapist->status];
+
         $therapist->update([
             'status' => 'rejected',
-            'rejection_reason' => $data['rejection_reason'],
+            'rejection_reason' => $validated['rejection_reason'],
+            'verified_at' => now(),
+            'verified_by' => auth()->id(),
+        ]);
+
+        AuditTrail::record('therapist.rejected', 'therapist_profile', $therapist->id, $old, [
+            'status' => 'rejected',
+            'rejection_reason' => $validated['rejection_reason'],
         ]);
 
         return redirect()->route('admin.therapists.verification')

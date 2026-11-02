@@ -30,15 +30,15 @@ class AdminTherapistDocumentDownloadTest extends TestCase
             'mime_type' => 'application/pdf',
         ]);
 
-        $response = $this->actingAs($admin)->get(route('admin.therapists.documents.download', [$profile, $document]));
+        $response = $this->actingAs($admin)->get(route('admin.therapists.documents.download', $document));
 
         $response->assertDownload('identity.pdf')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertSame($contents, $response->streamedContent());
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => $admin->id,
-            'action' => 'therapist_document.downloaded',
-            'entity_type' => 'TherapistDocument',
+            'action' => 'therapist.document_viewed',
+            'entity_type' => 'therapist_document',
             'entity_id' => $document->id,
         ]);
     }
@@ -48,7 +48,7 @@ class AdminTherapistDocumentDownloadTest extends TestCase
         $profile = $this->createTherapistProfile();
         $document = $this->createDocument($profile, 'documents/'.$profile->id.'/ktp/identity.pdf');
 
-        $response = $this->get(route('admin.therapists.documents.download', [$profile, $document]));
+        $response = $this->get(route('admin.therapists.documents.download', $document));
 
         $response->assertRedirect(route('login'));
     }
@@ -62,19 +62,19 @@ class AdminTherapistDocumentDownloadTest extends TestCase
             $user = User::factory()->create(['role' => $role]);
 
             $this->actingAs($user)
-                ->get(route('admin.therapists.documents.download', [$profile, $document]))
+                ->get(route('admin.therapists.documents.download', $document))
                 ->assertForbidden();
         }
     }
 
-    public function test_document_must_belong_to_the_requested_therapist(): void
+    public function test_document_path_must_match_its_owning_profile_directory(): void
     {
         $profile = $this->createTherapistProfile();
         $otherProfile = $this->createTherapistProfile();
-        $document = $this->createDocument($otherProfile, 'documents/'.$otherProfile->id.'/ktp/identity.pdf');
+        $document = $this->createDocument($otherProfile, 'documents/'.$profile->id.'/ktp/identity.pdf');
 
         $response = $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.therapists.documents.download', [$profile, $document]));
+            ->get(route('admin.therapists.documents.download', $document));
 
         $response->assertNotFound();
     }
@@ -85,7 +85,7 @@ class AdminTherapistDocumentDownloadTest extends TestCase
         $document = $this->createDocument($profile, 'documents/'.$profile->id.'/ktp/../identity.pdf');
 
         $response = $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.therapists.documents.download', [$profile, $document]));
+            ->get(route('admin.therapists.documents.download', $document));
 
         $response->assertNotFound();
     }
@@ -105,11 +105,11 @@ class AdminTherapistDocumentDownloadTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)
-            ->get(route('admin.therapists.documents.download', [$profile, $document]));
+            ->get(route('admin.therapists.documents.download', $document));
 
         $response->assertInternalServerError();
         $this->assertDatabaseMissing('audit_logs', [
-            'action' => 'therapist_document.downloaded',
+            'action' => 'therapist.document_viewed',
             'entity_id' => $document->id,
         ]);
     }

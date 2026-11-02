@@ -159,7 +159,44 @@
                 {{ old('role', request('role')) === 'therapist' ? '' : 'hidden disabled' }}
             >
                 <legend class="form-label" style="padding: 0 0.5rem;">Dokumen Mitra Terapis</legend>
-                <p class="form-hint" style="margin-bottom: 1rem;">NIK, KTP/identitas, dan sertifikat keahlian diperlukan untuk verifikasi admin. Format dokumen PDF, JPG, JPEG, atau PNG; maksimal 5MB per file.</p>
+                <p class="form-hint" style="margin-bottom: 1rem;">Bio dan keahlian, pengalaman, NIK, KTP/identitas, dan sertifikat keahlian diperlukan untuk verifikasi admin. Format dokumen PDF, JPG, JPEG, atau PNG; maksimal 5MB per file.</p>
+
+                <div class="form-group">
+                    <label for="bio" class="form-label">Bio / Keahlian <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <textarea
+                        id="bio"
+                        name="bio"
+                        class="form-control @error('bio') is-invalid @enderror"
+                        rows="4"
+                        minlength="20"
+                        maxlength="2000"
+                        aria-describedby="bio-hint @error('bio')bio-error @enderror"
+                    >{{ old('bio') }}</textarea>
+                    <div class="form-hint" id="bio-hint">Jelaskan keahlian, jenis terapi, dan pengalaman Anda (20–2000 karakter).</div>
+                    @error('bio')
+                        <div id="bio-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="years_of_experience" class="form-label">Pengalaman (tahun) <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <input
+                        type="number"
+                        id="years_of_experience"
+                        name="years_of_experience"
+                        class="form-control @error('years_of_experience') is-invalid @enderror"
+                        value="{{ old('years_of_experience') }}"
+                        min="0"
+                        max="60"
+                        step="1"
+                        inputmode="numeric"
+                        aria-describedby="experience-hint @error('years_of_experience')experience-error @enderror"
+                    >
+                    <div class="form-hint" id="experience-hint">Masukkan bilangan bulat antara 0 dan 60 tahun.</div>
+                    @error('years_of_experience')
+                        <div id="experience-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
 
                 <div class="form-group">
                     <label for="nik" class="form-label">NIK <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
@@ -289,8 +326,8 @@
 
         therapistFields.hidden = !isTherapist;
         therapistFields.disabled = !isTherapist;
-        therapistFields.querySelectorAll('input').forEach((input) => {
-            input.required = isTherapist;
+        therapistFields.querySelectorAll('input, textarea').forEach((field) => {
+            field.required = isTherapist;
         });
     }
 

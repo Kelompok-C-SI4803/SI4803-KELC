@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Terapis;
 
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\TimeSlot;
+use App\Support\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -32,9 +32,10 @@ class TimeSlotController extends Controller
         $old = $slot->status;
         $slot->update(['status' => $data['status']]);
 
-        AuditLog::record(
+        AuditTrail::record(
             $data['status'] === 'blocked' ? 'slot.blocked' : 'slot.opened',
-            $slot,
+            'time_slot',
+            $slot->id,
             ['status' => $old],
             ['status' => $data['status']]
         );

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Terapis;
 
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\TherapistProfile;
 use App\Services\TimeSlotGenerator;
+use App\Support\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +103,7 @@ class TherapistScheduleController extends Controller
 
             $generator->generate($profile, replaceAvailable: true);
 
-            AuditLog::record('schedule.updated', $profile, $old, $new);
+            AuditTrail::record('schedule.updated', 'therapist_profile', $profile->id, $old, $new);
         });
 
         return back()->with('status', 'Jam kerja berhasil disimpan dan slot waktu diperbarui.');

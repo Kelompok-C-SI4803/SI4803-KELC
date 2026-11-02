@@ -17,9 +17,8 @@ class TherapistVerificationController extends Controller
     // Menampilkan daftar terapis yang menunggu verifikasi
     public function index()
     {
-        // Mengambil profil terapis beserta relasi user dan dokumennya
         $therapists = TherapistProfile::with(['user', 'documents'])
-            ->where('status', 'pending') // Sesuaikan nama kolom status jika di migrasi berbeda (misal: verification_status)
+            ->where('status', 'pending')
             ->get();
 
         return view('admin.therapists.verification.index', compact('therapists'));
@@ -85,7 +84,7 @@ class TherapistVerificationController extends Controller
             ->with('success', 'Berhasil! Terapis telah disetujui.');
     }
 
-    // Aksi menolak terapis
+    // Aksi menolak terapis (alasan wajib)
     public function reject(Request $request, $id)
     {
         $validated = $request->validate([

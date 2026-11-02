@@ -30,7 +30,7 @@ RIZKY:
   pencarian terapis, serta manajemen jadwal.
 
   Sprint ini terdiri dari 10 PBI yang dikerjakan oleh 7 anggota,
-  dan seluruhnya dijaga oleh 145 automated test.
+  dan seluruhnya dijaga oleh 148 automated test.
 
   Saya akan mulai dari keamanan dan akun pengguna.
 

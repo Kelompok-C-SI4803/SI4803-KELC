@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\ServiceArea;
 use App\Models\TherapistProfile;
 use App\Models\User;
+use App\Services\TimeSlotGenerator;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -194,5 +195,38 @@ class DatabaseSeeder extends Seeder
                 'status' => 'pending', // Status pending agar muncul di halaman verifikasi
             ]
         );
+
+        // 6. Terapis Ahmad siap dicari pelanggan: tarif layanan, wilayah, dan jadwal kerja (PBI 6, 8, 9, 10)
+        $this->seedReadyTherapist($therapistAhmad->therapistProfile);
+    }
+
+    /**
+     * Lengkapi tarif, wilayah layanan, dan jam kerja terapis agar langsung tampil di pencarian.
+     */
+    private function seedReadyTherapist(TherapistProfile $profile): void
+    {
+        $services = Service::whereIn('slug', ['pijat-tradisional-kebugaran', 'pijat-refleksi-kaki-relaksasi'])->get();
+        $profile->services()->sync($services->mapWithKeys(fn (Service $service) => [
+            $service->id => [
+                'price' => $service->base_price + 25000,
+                'duration_minutes' => $service->default_duration_minutes,
+                'is_offered' => true,
+            ],
+        ])->all());
+
+        $areaFees = ['Coblong' => 10000, 'Dayeuhkolot' => 15000, 'Bojongsoang' => 15000];
+        $areas = ServiceArea::whereIn('district', array_keys($areaFees))->get();
+        $profile->serviceAreas()->sync($areas->mapWithKeys(fn (ServiceArea $area) => [
+            $area->id => ['transport_fee' => $areaFees[$area->district]],
+        ])->all());
+
+        foreach (range(0, 6) as $dayOfWeek) {
+            $profile->schedules()->updateOrCreate(
+                ['day_of_week' => $dayOfWeek],
+                ['start_time' => '08:00', 'end_time' => '17:00', 'is_day_off' => false],
+            );
+        }
+
+        app(TimeSlotGenerator::class)->generate($profile, replaceAvailable: true);
     }
 }

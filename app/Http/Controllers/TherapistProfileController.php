@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\TherapistProfile;
+use App\Models\TimeSlot;
 use Illuminate\View\View;
 
 class TherapistProfileController extends Controller
 {
+    /** Jumlah hari ke depan yang slot jadwalnya ditampilkan di profil. */
+    private const SCHEDULE_WINDOW_DAYS = 7;
+
     public function show(TherapistProfile $therapistProfile): View
     {
         abort_unless($therapistProfile->status === 'approved', 404);
@@ -26,6 +30,20 @@ class TherapistProfileController extends Controller
             'duration_minutes'
         );
 
-        return view('therapists.show', ['therapist' => $therapistProfile]);
+        $availableSlotsByDate = $therapistProfile->timeSlots()
+            ->bookable()
+            ->whereBetween('slot_date', [
+                today()->toDateString(),
+                today()->addDays(self::SCHEDULE_WINDOW_DAYS)->toDateString(),
+            ])
+            ->orderBy('slot_date')
+            ->orderBy('start_time')
+            ->get()
+            ->groupBy(fn (TimeSlot $slot): string => $slot->slot_date->toDateString());
+
+        return view('therapists.show', [
+            'therapist' => $therapistProfile,
+            'availableSlotsByDate' => $availableSlotsByDate,
+        ]);
     }
 }

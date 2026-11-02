@@ -54,6 +54,18 @@ class User extends Authenticatable
         return $this->role === 'customer';
     }
 
+    /**
+     * Halaman awal pengguna setelah masuk, sesuai perannya.
+     */
+    public function homeUrl(): string
+    {
+        return match ($this->role) {
+            'admin' => route('admin.dashboard'),
+            'therapist' => route('terapis.jadwal.index'),
+            default => route('therapists.search'),
+        };
+    }
+
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {

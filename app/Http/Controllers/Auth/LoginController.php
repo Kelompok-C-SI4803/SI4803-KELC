@@ -66,9 +66,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        $home = Auth::user()->role === 'admin' ? route('admin.dashboard') : route('profile.edit');
-
-        return redirect()->intended($home)
+        return redirect()->intended(Auth::user()->homeUrl())
             ->with('success', 'Berhasil masuk! Selamat datang kembali, '.Auth::user()->name.'.');
     }
 

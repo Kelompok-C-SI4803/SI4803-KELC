@@ -34,6 +34,51 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
+        $response->assertRedirect(route('therapists.search'));
+    }
+
+    public function test_admin_is_redirected_to_admin_dashboard_after_login(): void
+    {
+        User::factory()->admin()->create([
+            'email' => 'admin@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_therapist_is_redirected_to_schedule_portal_after_login(): void
+    {
+        User::factory()->therapist()->create([
+            'email' => 'terapis@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'terapis@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('terapis.jadwal.index'));
+    }
+
+    public function test_login_redirects_to_intended_url_when_present(): void
+    {
+        User::factory()->create([
+            'email' => 'pengguna@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->withSession(['url.intended' => route('profile.edit')])->post('/login', [
+            'email' => 'pengguna@example.com',
+            'password' => 'password123',
+        ]);
+
         $response->assertRedirect(route('profile.edit'));
     }
 

@@ -9,7 +9,7 @@ class ServiceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Akses sudah dijaga middleware EnsureAdmin di routes/admin.php
+        // Akses sudah dijaga middleware role:admin di routes/admin.php
         return true;
     }
 

@@ -11,10 +11,11 @@ use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
+use App\Http\Controllers\Therapist\VerificationStatusController;
 use App\Http\Controllers\TherapistAvailabilityController;
 use App\Http\Controllers\TherapistProfileController;
-use App\Http\Controllers\TherapistRegistrationController;
 use App\Http\Controllers\TherapistSearchController;
+use App\Http\Middleware\EnsureTherapistApproved;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -61,15 +62,6 @@ Route::middleware('auth')->group(function () {
 });
 
 // ==========================================
-// PBI 2: Registrasi Mitra Terapis & Upload Berkas (Ayya Fitriana)
-// ==========================================
-Route::get('/therapist/register', [TherapistRegistrationController::class, 'create'])
-    ->name('therapist.register');
-
-Route::post('/therapist/register', [TherapistRegistrationController::class, 'store'])
-    ->name('therapist.register.store');
-
-// ==========================================
 // PBI 3: Verifikasi Berkas Terapis oleh Admin (Irfani Zahra)
 // ==========================================
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -77,7 +69,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/therapists/{id}/verification', [TherapistVerificationController::class, 'show'])->name('therapists.show');
     Route::patch('/therapists/{id}/approve', [TherapistVerificationController::class, 'approve'])->name('therapists.approve');
     Route::patch('/therapists/{id}/reject', [TherapistVerificationController::class, 'reject'])->name('therapists.reject');
-    Route::get('/therapists/documents/{document}/download', [TherapistVerificationController::class, 'download'])->name('therapists.documents.download');
+    Route::get('/therapists/documents/{document}/download', [TherapistVerificationController::class, 'download'])
+        ->name('therapists.documents.download');
 });
 
 // ==========================================
@@ -98,7 +91,10 @@ Route::middleware('role:customer')->group(function () {
 Route::get('/terapis/{therapistProfile}', [TherapistProfileController::class, 'show'])
     ->whereNumber('therapistProfile')->name('therapists.show');
 
-Route::middleware('auth')->prefix('portal-terapis')->name('therapist.')->group(function () {
+Route::middleware(['auth', 'role:therapist'])->get('/portal-terapis/status', VerificationStatusController::class)
+    ->name('therapist.verification-status');
+
+Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->prefix('portal-terapis')->name('therapist.')->group(function () {
     Route::get('wilayah', [ServiceAreaController::class, 'edit'])->name('areas.edit');
     Route::put('wilayah', [ServiceAreaController::class, 'update'])->name('areas.update');
 
@@ -113,7 +109,7 @@ Route::middleware('role:admin')->group(function () {
     Route::get('admin/audit-log', [AuditLogController::class, 'index'])->name('admin.audit-log.index');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->group(function () {
     Route::prefix('portal-terapis/jadwal')->name('terapis.jadwal.')->group(function () {
         Route::get('/', [TherapistScheduleController::class, 'index'])->name('index');
         Route::put('/', [TherapistScheduleController::class, 'update'])->name('update');

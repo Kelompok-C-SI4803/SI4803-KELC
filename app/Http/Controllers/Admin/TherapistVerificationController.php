@@ -8,6 +8,9 @@ use App\Models\TherapistProfile;
 use App\Support\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TherapistVerificationController extends Controller
 {
@@ -29,20 +32,35 @@ class TherapistVerificationController extends Controller
         return view('admin.therapists.verification.show', compact('therapist'));
     }
 
-    // Unduh/lihat berkas terapis dari disk privat (khusus admin)
-    public function download(TherapistDocument $document)
+    public function download(TherapistDocument $document): StreamedResponse
     {
-        $disk = Storage::disk('local');
+        $expectedDirectory = 'documents/'.$document->therapist_profile_id.'/';
+        $filePath = $document->file_path;
 
-        abort_unless($document->file_path && $disk->exists($document->file_path), 404);
+        abort_unless(
+            Str::startsWith($filePath, $expectedDirectory)
+                && ! Str::contains($filePath, ['..', '\\']),
+            404,
+        );
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($filePath), 404);
+
+        if ($document->integrity_hash !== null) {
+            $actualHash = hash_file('sha256', $disk->path($filePath));
+
+            if ($actualHash === false) {
+                throw new RuntimeException('Gagal memverifikasi integritas dokumen terapis.');
+            }
+
+            abort_unless(hash_equals($document->integrity_hash, $actualHash), 500, 'Integritas dokumen tidak valid.');
+        }
 
         AuditTrail::record('therapist.document_viewed', 'therapist_document', $document->id);
 
-        return $disk->response(
-            $document->file_path,
-            $document->document_name ?: basename($document->file_path),
-            ['Content-Type' => $document->mime_type ?: 'application/octet-stream']
-        );
+        return $disk->download($filePath, $document->document_name, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     // Aksi menyetujui terapis

@@ -66,7 +66,9 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(Auth::user()->homeUrl())
+        $user = Auth::user();
+
+        return redirect()->intended($user->homeUrl())
             ->with('success', 'Berhasil masuk! Selamat datang kembali, '.Auth::user()->name.'.');
     }
 

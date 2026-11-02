@@ -12,6 +12,10 @@ class TherapistProfile extends Model
 {
     use HasFactory;
 
+    protected $hidden = [
+        'nik',
+    ];
+
     protected $fillable = [
         'user_id',
         'nik',
@@ -32,6 +36,7 @@ class TherapistProfile extends Model
     {
         return [
             'years_of_experience' => 'integer',
+            'nik' => 'encrypted',
             'verified_at' => 'datetime',
             'balance' => 'decimal:2',
             'reward_points' => 'integer',

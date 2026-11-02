@@ -60,6 +60,15 @@ class TherapistAvailabilityTest extends TestCase
         $this->get('/cari-terapis')->assertRedirect('/login');
     }
 
+    public function test_therapist_and_admin_cannot_open_page(): void
+    {
+        $therapist = User::factory()->create(['role' => 'therapist', 'is_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($therapist)->get('/cari-terapis')->assertForbidden();
+        $this->actingAs($admin)->get('/cari-terapis')->assertForbidden();
+    }
+
     public function test_shows_approved_therapist_with_available_slot(): void
     {
         $area = $this->area();

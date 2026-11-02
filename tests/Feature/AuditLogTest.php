@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AuditLog;
 use App\Models\TherapistProfile;
 use App\Models\User;
+use App\Support\AuditTrail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,12 +20,13 @@ class AuditLogTest extends TestCase
         $profile = TherapistProfile::create(['user_id' => $terapis->id]);
 
         $this->actingAs($admin);
-        AuditLog::record('therapist.approved', $profile, ['status' => 'pending', 'nik' => '3273000000000001'], ['status' => 'approved']);
+        AuditTrail::record('therapist.approved', 'therapist_profile', $profile->id, ['status' => 'pending', 'nik' => '3273000000000001'], ['status' => 'approved']);
 
         $log = AuditLog::firstOrFail();
 
         $this->assertSame($admin->id, $log->user_id);
-        $this->assertSame('TherapistProfile', $log->entity_type);
+        $this->assertSame('therapist_profile', $log->entity_type);
+        $this->assertSame($profile->id, $log->entity_id);
         $this->assertSame('[disembunyikan]', $log->old_values['nik']);
         $this->assertSame('approved', $log->new_values['status']);
     }
@@ -33,7 +35,7 @@ class AuditLogTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin);
-        AuditLog::record('slot.blocked');
+        AuditTrail::record('slot.blocked', 'time_slot');
 
         $this->get(route('admin.audit-log.index'))->assertOk()->assertSee('slot.blocked');
     }

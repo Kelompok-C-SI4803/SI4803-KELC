@@ -6,7 +6,7 @@ Halo rekan-rekan! 👋 Update terbaru sebelum presentasi. Mohon dibaca 🙏
 =======================================================
 ✅ SUDAH DI-MERGE KE `sprint-1-review`
 =======================================================
-Semua sudah di-review ulang, dites bersama (123 test LOLOS), dan format Pint rapi:
+Semua sudah di-review ulang, dites bersama (138 test LOLOS), dan format Pint rapi:
 - #24 Irfani — PBI 3: rute verifikasi dikunci role:admin, alasan penolakan wajib, verified_at/by, audit log, unduh berkas aman
 - #25 Zahra — PBI 5: EnsureAdmin diganti role:admin
 - #28 Ikhwan — PBI 33-C: satu helper audit (AuditTrail::record)
@@ -14,6 +14,7 @@ Semua sudah di-review ulang, dites bersama (123 test LOLOS), dan format Pint rap
 - #26 Rizaldy — PBI 7 AC4: "Pesan Sekarang" → Jadwal Tersedia (pakai scope bookable, mulai hari ini)
 - #27 Irfani — PBI 10: /cari-terapis (tanggal, jam, wilayah, rekomendasi slot), halaman jadwal lama dihapus
 - #31 Rizky — PBI 1: redirect login sesuai peran
+- #32 Ayya — PBI 2 & 33-A: satu gerbang daftar terapis (bio, pengalaman, NIK, KTP, sertifikat), NIK terenkripsi, hash integritas berkas, halaman status verifikasi, terapis belum approved diblokir dari portal
 
 Terima kasih semua yang sudah memperbaiki PR-nya pagi ini! 🙌
 
@@ -21,32 +22,22 @@ Terima kasih semua yang sudah memperbaiki PR-nya pagi ini! 🙌
 🛠️ SISA PERBAIKAN (SEBELUM 13.00)
 =======================================================
 
-1. 👤 Ayya Fitriana Nafik — PR #32 (KONFLIK, WAJIB DISELESAIKAN)
-   PR #32 bentrok dengan #24 di 3 file. Langkah:
-   $ git checkout Ayya_Branch
-   $ git pull origin sprint-1-review
-   Lalu selesaikan konflik:
-   - TherapistVerificationController.php → pakai method `download()` versi KAMU (ada cek path + hash integritas), tetap pakai `AuditTrail::record`. Approve/reject sudah sama.
-   - routes/web.php → ⚠️ JANGAN ambil versi kamu seluruhnya (rute /cari-terapis milik Irfani bisa hilang). Di bagian `use`, simpan KEDUANYA: `TherapistAvailabilityController` dan `VerificationStatusController`. Di rute download, pilih salah satu (isinya sama).
-   - verification/show.blade.php → pakai versi `sprint-1-review` (layout admin dari #24), pastikan tombol berkas memakai `route('admin.therapists.documents.download', $doc)`.
-   - ⚠️ Test #24 `TherapistVerificationTest::documentFor()` memakai path `therapist-documents/test.pdf`. Karena download versi kamu mengecek path `documents/{id}/`, ubah path di test itu jadi `'documents/'.$profile->id.'/ktp/test.pdf'`, kalau tidak test-nya gagal 404.
-   - Jalankan `php artisan test` (harus 138 test lolos) + `vendor/bin/pint`, lalu push.
-   - Tutup PR #30 (duplikat, salah target ke `main`).
-
-2. 👤 Muhammad Aditya Wildan — BELUM ADA PR
+1. 👤 Muhammad Aditya Wildan — BELUM ADA PR (SATU-SATUNYA SISA WAJIB)
    - Rute `admin/audit-log` (routes/web.php) masih hanya `auth` + cek manual di controller → pindahkan ke `role:admin`.
-   - Bantu cek PR #32 Ayya setelah konflik diselesaikan.
+   - Jangan lupa tambah 1 test: admin bisa buka, pelanggan/terapis dapat 403.
 
-3. Semua anggota yang lain: ✅ tidak ada sisa perbaikan wajib. Silakan bantu gladi demo.
+2. Semua anggota yang lain: ✅ tidak ada sisa perbaikan wajib. Silakan bantu gladi demo.
 
 Catatan kecil (boleh setelah presentasi / retrospektif):
 - Rizaldy: CSS ±200 baris di dalam view profil terapis sebaiknya diganti kelas Tailwind seperti halaman lain.
 - Ikhwan: nama test `test_ganti_jam_kerja_...` di #29 tidak benar-benar mengganti jam kerja.
+- Ayya: unduh berkas sekarang selalu ter-download (bukan pratinjau di browser); hash tidak cocok memberi error 500 — sebaiknya pesan yang lebih jelas.
+- Ayya/Rizky: setelah daftar, pelanggan masih diarahkan ke /profile — samakan dengan `homeUrl()` seperti login.
 
 =======================================================
 🎤 CHECKLIST SEBELUM PRESENTASI (13.00–14.00)
 =======================================================
-[ ] PR #32 (Ayya) di-merge, PR #30 ditutup
+[x] PR #32 (Ayya) di-merge, PR #30 ditutup
 [ ] Rute audit-log pakai role:admin (Aditya)
 [ ] `git checkout sprint-1-review && git pull origin sprint-1-review`
 [ ] `composer install` & `npm install && npm run build`
@@ -55,7 +46,7 @@ Catatan kecil (boleh setelah presentasi / retrospektif):
 [ ] Gladi demo dengan akun dummy (password: `password123`):
     1. Tamu buka /admin/therapists/verification → diarahkan ke login (celah keamanan sudah ditutup)
     2. Daftar sebagai terapis baru (bio, pengalaman, NIK, KTP, sertifikat) → halaman "Menunggu Verifikasi"
-    3. Login `admin@pijatnetra.id` → lihat berkas → tolak dengan alasan / setujui → cek Log Audit
+    3. Login `admin@pijatnetra.id` → buka terapis yang baru daftar di langkah 2 (akun seeder tidak punya berkas) → unduh berkas → tolak dengan alasan / setujui → cek Log Audit
     4. Login `terapis.ahmad@pijatnetra.id` → langsung ke Jadwal → atur jam kerja → slot terbentuk → blokir 1 slot
     5. Login `pelanggan.siti@pijatnetra.id` → langsung ke /terapis (filter) → /cari-terapis (tanggal, jam, wilayah) → buka profil terapis → Jadwal Tersedia
     6. Admin → dasbor, katalog layanan, komisi, riwayat konfigurasi
@@ -63,7 +54,7 @@ Catatan kecil (boleh setelah presentasi / retrospektif):
 =======================================================
 🗣️ POIN UNTUK PRESENTASI
 =======================================================
-- Sprint Goal Sprint 1 = FONDASI (auth, registrasi & verifikasi terapis, pencarian, jadwal) → tercapai setelah #32 di-merge.
+- Sprint Goal Sprint 1 = FONDASI (auth, registrasi & verifikasi terapis, pencarian, jadwal) → TERCAPAI (semua PR Sprint 1 sudah di-merge).
 - Pemesanan, pelacakan pesanan, saldo terapis, dan ulasan = lingkup Sprint 2 (lihat `sprints/sprint-1-review.md` Bagian 3).
 - Pelajaran retrospektif: checklist [x] harus sesuai AC yang benar-benar teruji, dan setiap rute baru wajib dicek middleware-nya saat review.
 

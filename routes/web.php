@@ -1,11 +1,124 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\TherapistVerificationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ScheduleSearchController;
+use App\Http\Controllers\Terapis\TherapistScheduleController;
+use App\Http\Controllers\Terapis\TimeSlotController;
+use App\Http\Controllers\Therapist\PricingController;
+use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\TherapistProfileController;
+use App\Http\Controllers\TherapistRegistrationController;
+use App\Http\Controllers\TherapistSearchController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Web Routes - PijatNetra Application
+|--------------------------------------------------------------------------
+*/
+
+// Landing Page
 Route::get('/', function () {
     return view('welcome');
+})->name('home');
+
+// ==========================================
+// PBI 1: Autentikasi Pengguna & Pengelolaan Profil (Rizky Saputra)
+// ==========================================
+
+// Rute untuk Tamu (Guest Routes)
+Route::middleware('guest')->group(function () {
+    // Registrasi
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register']);
+
+    // Masuk (Login)
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login']);
+
+    // Lupa & Reset Kata Sandi
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
+// Rute untuk Pengguna Terotentikasi (Authenticated Routes)
+Route::middleware('auth')->group(function () {
+    // Keluar (Logout)
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Manajemen Profil Pengguna
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+});
+
+// ==========================================
+// PBI 2: Registrasi Mitra Terapis & Upload Berkas (Ayya Fitriana)
+// ==========================================
+Route::get('/therapist/register', [TherapistRegistrationController::class, 'create'])
+    ->name('therapist.register');
+
+Route::post('/therapist/register', [TherapistRegistrationController::class, 'store'])
+    ->name('therapist.register.store');
+
+// ==========================================
+// PBI 3: Verifikasi Berkas Terapis oleh Admin (Irfani Zahra)
+// ==========================================
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/therapists/verification', [TherapistVerificationController::class, 'index'])->name('therapists.verification');
+    Route::get('/therapists/{id}/verification', [TherapistVerificationController::class, 'show'])->name('therapists.show');
+    Route::patch('/therapists/{id}/approve', [TherapistVerificationController::class, 'approve'])->name('therapists.approve');
+    Route::patch('/therapists/{id}/reject', [TherapistVerificationController::class, 'reject'])->name('therapists.reject');
+});
+
+// ==========================================
+// PBI 5: Dasbor Pemantauan Admin, Katalog Layanan & Komisi (Zahra Daniah)
+// ==========================================
+require __DIR__.'/admin.php';
+
+// ==========================================
+// PBI 6 & PBI 33-B: Pencarian & Filter Terapis Multifaktor (Aditya Wildan)
+// ==========================================
+Route::middleware('role:customer')->group(function () {
+    Route::get('/terapis', [TherapistSearchController::class, 'index'])->name('therapists.search');
+});
+
+// ==========================================
+// PBI 7 & PBI 9: Halaman Profil, Wilayah Layanan & Tarif Terapis (Rizaldy Ramadhan)
+// ==========================================
 Route::get('/terapis/{therapistProfile}', [TherapistProfileController::class, 'show'])
     ->whereNumber('therapistProfile')->name('therapists.show');
+
+Route::middleware('auth')->prefix('portal-terapis')->name('therapist.')->group(function () {
+    Route::get('wilayah', [ServiceAreaController::class, 'edit'])->name('areas.edit');
+    Route::put('wilayah', [ServiceAreaController::class, 'update'])->name('areas.update');
+
+    Route::get('tarif', [PricingController::class, 'edit'])->name('pricing.edit');
+    Route::put('tarif', [PricingController::class, 'update'])->name('pricing.update');
+});
+
+// ==========================================
+// PBI 8 & PBI 33-C: Jam Kerja Mingguan, Slot Waktu & Audit Logging (Ikhwan Nur Hidayat)
+// ==========================================
+Route::middleware('auth')->group(function () {
+    Route::get('admin/audit-log', [AuditLogController::class, 'index'])->name('admin.audit-log.index');
+
+    Route::prefix('portal-terapis/jadwal')->name('terapis.jadwal.')->group(function () {
+        Route::get('/', [TherapistScheduleController::class, 'index'])->name('index');
+        Route::put('/', [TherapistScheduleController::class, 'update'])->name('update');
+        Route::patch('slot/{slot}', [TimeSlotController::class, 'update'])->name('slot.update');
+    });
+});
+
+// ==========================================
+// PBI 10: Pencarian & Filter Jadwal Terapis (Irfani Zahra)
+// ==========================================
+Route::get('/schedules/search', [ScheduleSearchController::class, 'index'])->name('schedules.search');

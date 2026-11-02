@@ -20,7 +20,7 @@ return new class extends Migration
             $table->unsignedInteger('duration_minutes')->default(60);
             $table->text('service_address');
             $table->text('notes')->nullable();
-            
+
             // Financial details
             $table->decimal('total_amount', 10, 2);
             $table->decimal('down_payment_amount', 10, 2)->default(0.00);
@@ -37,7 +37,7 @@ return new class extends Migration
                 'completed',              // Sesi selesai & lunas
                 'cancelled_by_customer',  // Dibatalkan pelanggan
                 'cancelled_by_therapist', // Dibatalkan terapis darurat
-                'customer_no_show'        // Pelanggan tidak hadir di lokasi
+                'customer_no_show',        // Pelanggan tidak hadir di lokasi
             ])->default('pending_approval')->index();
 
             $table->timestamp('started_at')->nullable()->comment('Waktu mulai sesi pijat (Start argo)');

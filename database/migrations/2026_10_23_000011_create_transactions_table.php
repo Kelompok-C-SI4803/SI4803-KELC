@@ -18,7 +18,7 @@ return new class extends Migration
                 'final_payment',
                 'cancellation_compensation',
                 'refund',
-                'withdrawal'
+                'withdrawal',
             ])->index();
             $table->decimal('amount', 10, 2);
             $table->string('payment_method', 32)->comment('qris, bank_transfer, e_wallet');

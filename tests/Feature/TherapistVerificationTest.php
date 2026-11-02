@@ -27,7 +27,7 @@ class TherapistVerificationTest extends TestCase
 
     private function documentFor(TherapistProfile $profile, bool $withFile = true): TherapistDocument
     {
-        $path = 'therapist-documents/test.pdf';
+        $path = 'documents/'.$profile->id.'/ktp/test.pdf';
         if ($withFile) {
             Storage::disk('local')->put($path, 'isi dokumen');
         }

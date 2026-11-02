@@ -53,6 +53,7 @@
     </style>
 </head>
 <body>
+    <x-role-nav-bar />
     <main>
         <h1>Status Pendaftaran Terapis</h1>
 

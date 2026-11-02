@@ -56,6 +56,7 @@
 <div class="auth-header">
     <h1>Cari Terapis Tersedia</h1>
     <p>Pilih tanggal, jam, dan wilayah untuk melihat terapis yang siap melayani.</p>
+    <p><a href="{{ route('therapists.search') }}">&larr; Cari terapis berdasarkan nama, layanan, harga, dan rating</a></p>
 </div>
 
 <div class="auth-card">

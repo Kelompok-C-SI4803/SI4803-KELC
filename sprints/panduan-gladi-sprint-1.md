@@ -2,7 +2,7 @@
 
 > **Proyek:** PijatNetra — Kelompok A-C (SI-48-03)
 > **Presentasi:** Senin, 2 November 2026, pukul 14.00 WIB
-> **Branch:** `sprint-1-review` (seluruh PR Sprint 1 sudah di-merge, 140 test lolos)
+> **Branch:** `sprint-1-review` (seluruh PR Sprint 1 sudah di-merge, 145 test lolos)
 > **Durasi demo:** ± 15 menit
 
 Seluruh alur di bawah sudah diuji otomatis dari awal sampai akhir pada data hasil `migrate:fresh --seed`.
@@ -18,11 +18,13 @@ composer install
 npm install && npm run build
 php artisan migrate:fresh --seed     # ⚠️ menghapus seluruh isi database lokal
 php artisan storage:link
-php artisan test                     # harus 140 test lolos
+php artisan test                     # harus 145 test lolos
 php artisan serve                    # buka http://localhost:8000
 ```
 
 Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai KTP dan sertifikat.
+
+**Aturan demo:** semua perpindahan halaman lewat **menu atas / tombol**, jangan mengetik URL (kecuali A1 dan F6 untuk membuktikan keamanan).
 
 **Tips:** buka 3 jendela browser berbeda (mis. Chrome biasa, Chrome Incognito, Firefox) supaya admin, terapis, dan pelanggan bisa login bersamaan tanpa harus logout.
 
@@ -59,7 +61,7 @@ Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai
 
 ### Pembukaan (1 menit) — Rizky
 - Sprint Goal: *fondasi* — autentikasi berbasis peran, registrasi & verifikasi terapis, pencarian, dan manajemen jadwal.
-- 10 PBI, 7 anggota, 140 automated test.
+- 10 PBI, 7 anggota, 145 automated test.
 
 ### A. Keamanan & Login (2 menit) — Rizky + Aditya
 
@@ -77,7 +79,7 @@ Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai
 | B1 | Beranda → **Daftar Mitra** | Form daftar terbuka dengan peran **Terapis** terpilih |
 | B2 | Isi: nama `Terapis Demo`, email `demo.terapis@pijatnetra.id`, telepon, password `password123`, bio (min. 20 karakter), pengalaman `5`, NIK 16 digit, unggah KTP & sertifikat | — |
 | B3 | Kirim | Masuk ke halaman **Menunggu Verifikasi Admin** |
-| B4 | Ketik `/portal-terapis/jadwal` di address bar | Dikembalikan ke halaman status (terapis belum `approved` diblokir) |
+| B4 | Tunjukkan menu atas: hanya ada **Status Pendaftaran**, **Profil**, **Keluar** | Terapis belum `approved` tidak mendapat menu portal; membuka `/portal-terapis/jadwal` pun dikembalikan ke halaman status |
 | B5 | Sebut keamanan data | NIK disimpan **terenkripsi**, berkas di disk **privat** + **hash SHA-256** untuk cek integritas |
 
 ### C. Verifikasi Admin & Log Audit (3 menit) — Irfani + Ikhwan
@@ -91,7 +93,7 @@ Login `admin@pijatnetra.id` → otomatis masuk **Dasbor Admin**.
 | C3 | Isi alasan `Foto KTP buram, mohon unggah ulang.` → **Tolak (Reject)** → konfirmasi | Kembali ke antrean, *Terapis Demo* hilang dari daftar |
 | C4 | Buka *Terapis Budi Santoso* → **Setujui (Approve)** | Kembali ke antrean, antrean kosong |
 | C5 | Tab **Log Audit** | Tercatat `therapist.document_viewed`, `therapist.rejected`, `therapist.approved` lengkap dengan waktu & admin |
-| C6 | (Jendela terapis) Muat ulang halaman status *Terapis Demo* | Status **Pendaftaran Ditolak** + alasan penolakan |
+| C6 | (Jendela terapis) Klik **Status Pendaftaran** di menu | Status **Pendaftaran Ditolak** + alasan penolakan |
 
 > Catatan: Budi adalah data seeder tanpa berkas, jadi bagian dokumennya kosong — itu normal. Untuk demo berkas selalu pakai *Terapis Demo* dari babak B.
 
@@ -114,10 +116,10 @@ Login `terapis.ahmad@pijatnetra.id` → otomatis masuk **Jadwal Kerja**.
 |:---:|:---|:---|
 | E1 | **Jam kerja mingguan**: isi 08:00–17:00 untuk semua hari → **Simpan jam kerja** | Slot waktu otomatis terbentuk: 60 menit + jeda 15 menit (08:00–09:00, 09:15–10:15, …) |
 | E2 | Tekan salah satu slot *"Tersedia. Tekan untuk blokir"* | Berubah jadi *"Diblokir"* (tercatat di Log Audit sebagai `slot.blocked`) |
-| E3 | Ketik `/portal-terapis/wilayah` → centang **Coblong** (isi biaya transport, mis. 10000) → **Simpan Wilayah** | Tersimpan |
-| E4 | Ketik `/portal-terapis/tarif` → centang satu layanan, isi tarif ≥ harga dasar, durasi 60 → **Simpan Tarif** | Tersimpan; tarif di bawah harga dasar akan ditolak (boleh didemokan) |
+| E3 | Klik **Wilayah Layanan** di menu → centang **Coblong** (isi biaya transport, mis. 10000) → **Simpan Wilayah** | Tersimpan |
+| E4 | Klik **Tarif Layanan** di menu → centang satu layanan, isi tarif ≥ harga dasar, durasi 60 → **Simpan Tarif** | Tersimpan; tarif di bawah harga dasar akan ditolak (boleh didemokan) |
 
-> Portal terapis belum punya menu navigasi — ketik URL langsung di address bar.
+> Semua halaman portal terapis bisa dibuka dari menu atas: **Jadwal Kerja · Wilayah Layanan · Tarif Layanan · Profil · Keluar**.
 
 ### F. Pencarian Pelanggan & Profil Terapis (3 menit) — Aditya + Irfani + Rizaldy
 
@@ -125,12 +127,12 @@ Login `pelanggan.siti@pijatnetra.id` → otomatis masuk **Cari Terapis** (`/tera
 
 | # | Langkah | Hasil yang Diharapkan |
 |:---:|:---|:---|
-| F1 | `/terapis` → filter kecamatan **Coblong** | *Terapis Ahmad Hidayat* muncul (hanya terapis `approved`) |
-| F2 | Ketik `/cari-terapis` → **Tanggal: BESOK**, **Jam: 08:30**, **Wilayah: Coblong** → **Cari** | *Terapis Ahmad* muncul di **Terapis tersedia** |
+| F1 | Halaman **Cari Terapis** (menu) → filter kecamatan **Coblong** | *Terapis Ahmad Hidayat* muncul (hanya terapis `approved`) |
+| F2 | Klik **Cari Jadwal** di menu → **Tanggal: BESOK**, **Jam: 08:30**, **Wilayah: Coblong** → **Cari** | *Terapis Ahmad* muncul di **Terapis tersedia** |
 | F3 | Ulangi dengan **Jam: 22:00** | *Tidak ada terapis tersedia* + **Rekomendasi slot terdekat** |
-| F4 | Klik kartu Ahmad di `/terapis` → halaman profil | Bio, rating, layanan & tarif, ulasan, dan bagian **Jadwal Tersedia** (7 hari ke depan; slot yang diblokir di E2 tidak tampil) |
+| F4 | Klik **Cari Terapis** di menu → klik kartu Ahmad → halaman profil | Bio, rating, layanan & tarif, ulasan, dan bagian **Jadwal Tersedia** (7 hari ke depan; slot yang diblokir di E2 tidak tampil) |
 | F5 | Tekan **Pesan Sekarang** | Melompat ke bagian **Jadwal Tersedia** |
-| F6 | Ketik `/admin` | **403** — pelanggan tidak bisa membuka halaman admin |
+| F6 | Tunjukkan menu: tidak ada **Dasbor Admin**; lalu ketik `/admin` | **403** — pelanggan tidak bisa membuka halaman admin |
 
 > ⚠️ **Selalu pakai tanggal BESOK di `/cari-terapis`.** Aplikasi masih memakai zona waktu UTC (7 jam di belakang WIB), jadi slot pagi hari ini masih dianggap tersedia.
 
@@ -170,4 +172,4 @@ php artisan migrate:fresh --seed
 - **Kenapa belum bisa memesan?** Pemesanan adalah lingkup Sprint 2; Sprint 1 membangun fondasi. Tombol *Pesan Sekarang* saat ini mengarah ke jadwal tersedia sesuai AC PBI 7.
 - **Berkas terunduh, bukan dipratinjau** — perbaikan kecil yang dicatat untuk Sprint 2.
 - **Zona waktu UTC** — akan diubah ke `Asia/Jakarta` di Sprint 2.
-- **Navigasi portal terapis** — masih lewat URL langsung, menu akan ditambahkan di Sprint 2.
+- **Semua fitur dapat dicapai dari menu** sesuai peran — sudah diuji otomatis dengan menelusuri seluruh tautan untuk tiap peran (tamu, pelanggan, terapis approved/pending, admin): tidak ada tautan rusak dan setiap halaman memiliki menu.

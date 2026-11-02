@@ -33,7 +33,7 @@ php artisan serve                    # buka http://localhost:8000
 
 Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai KTP dan sertifikat.
 
-**Aturan demo:** semua perpindahan halaman lewat **menu atas / tombol**, jangan mengetik URL (kecuali A1 dan F6 untuk membuktikan keamanan).
+**Aturan demo:** semua perpindahan halaman lewat **menu atas / tombol**. **Jangan mengetik URL sama sekali.** (Uji ketik URL hanya dilakukan jika juri bertanya soal keamanan — lihat Bagian 6.)
 
 **Tips:** buka 3 jendela browser berbeda (mis. Chrome biasa, Chrome Incognito, Firefox) supaya admin, terapis, dan pelanggan bisa login bersamaan tanpa harus logout.
 
@@ -76,10 +76,12 @@ Siapkan juga **2 file PDF/JPG kecil (< 5 MB)** di Desktop untuk diunggah sebagai
 
 | # | Langkah | Hasil yang Diharapkan |
 |:---:|:---|:---|
-| A1 | Sebagai tamu, buka `http://localhost:8000/admin/therapists/verification` | Diarahkan ke halaman **login** (rute admin terlindungi `role:admin`) |
-| A2 | Login `nonaktif@pijatnetra.id` | Ditolak: *"Akun Anda saat ini dinonaktifkan…"* |
-| A3 | Login password salah 5× dengan email yang sama | Percobaan ke-6 ditolak: *"Terlalu banyak percobaan…"* (rate limit) — **opsional**, lakukan di akhir karena email terkunci ± 1 menit |
-| A4 | Sebut: tiap peran diarahkan ke halaman berbeda setelah login | Ditunjukkan langsung di babak C, E, F |
+| A1 | Buka beranda sebagai tamu, tunjukkan menu atas | Hanya ada **Masuk**, **Daftar Akun**, **Daftar Mitra** — tamu tidak mendapat menu admin/portal |
+| A2 | Klik **Daftar Akun** | Form daftar: nama, email unik, telepon, password min. 8 karakter, pilih peran **Pelanggan / Terapis** (jangan dikirim — Ayya mendaftar di babak B) |
+| A3 | Klik **Masuk** → tunjukkan tautan **Lupa kata sandi** | Halaman reset kata sandi via token email (jangan dikirim) |
+| A4 | Kembali ke **Masuk**, login `nonaktif@pijatnetra.id` / `password123` | Ditolak: *"Akun Anda saat ini dinonaktifkan…"* |
+| A5 | *(opsional)* Login 6× dengan email karangan (mis. `coba@pijatnetra.id`) + password salah | Percobaan ke-6 ditolak: *"Terlalu banyak percobaan…"* (rate limit). **Jangan pakai akun demo** — akunnya terkunci ± 1 menit |
+| A6 | Sebut: tiap peran langsung masuk ke halamannya dan mendapat menu sesuai peran | Ditunjukkan langsung di babak C, E, F |
 
 ### B. Daftar Mitra Terapis (2 menit) — Ayya
 
@@ -141,7 +143,7 @@ Login `pelanggan.siti@pijatnetra.id` → otomatis masuk **Cari Terapis** (`/tera
 | F3 | Ulangi dengan **Jam: 22:00** | *Tidak ada terapis tersedia* + **Rekomendasi slot terdekat** |
 | F4 | Klik **Cari Terapis** di menu → klik kartu Ahmad → halaman profil | Bio, rating, layanan & tarif, ulasan, dan bagian **Jadwal Tersedia** (7 hari ke depan; slot yang diblokir di E2 tidak tampil) |
 | F5 | Tekan **Pesan Sekarang** | Melompat ke bagian **Jadwal Tersedia** |
-| F6 | Tunjukkan menu: tidak ada **Dasbor Admin**; lalu ketik `/admin` | **403** — pelanggan tidak bisa membuka halaman admin |
+| F6 | Tunjukkan menu atas pelanggan | Hanya **Cari Terapis · Cari Jadwal · Profil · Keluar** — tidak ada **Dasbor Admin** maupun menu portal terapis |
 
 > ⚠️ **Selalu pakai tanggal BESOK di `/cari-terapis`.** Aplikasi masih memakai zona waktu UTC (7 jam di belakang WIB), jadi slot pagi hari ini masih dianggap tersedia.
 
@@ -178,6 +180,11 @@ php artisan migrate:fresh --seed
 ---
 
 ## 6. Hal yang Diketahui (jawaban jika ditanya)
+
+- **"Bagaimana kalau orang mengetik alamat halaman admin langsung?"** Baru di sini boleh ketik URL, untuk membuktikan keamanan:
+  - Sebagai tamu, ketik `127.0.0.1:8000/admin` → diarahkan ke halaman **Masuk**.
+  - Sebagai pelanggan, ketik `127.0.0.1:8000/admin` → **403 Akses ditolak**.
+  - Sebagai terapis *pending*, ketik `127.0.0.1:8000/portal-terapis/jadwal` → dikembalikan ke **Status Pendaftaran**.
 
 - **Kenapa belum bisa memesan?** Pemesanan adalah lingkup Sprint 2; Sprint 1 membangun fondasi. Tombol *Pesan Sekarang* saat ini mengarah ke jadwal tersedia sesuai AC PBI 7.
 - **Berkas terunduh, bukan dipratinjau** — perbaikan kecil yang dicatat untuk Sprint 2.

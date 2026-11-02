@@ -28,7 +28,7 @@ class TherapistAvailabilityController extends Controller
 
             $searched = true;
             $date = $data['date'];
-            $time = $data['time'] . ':00';
+            $time = $data['time'].':00';
             $areaId = $data['service_area_id'];
 
             // Slot yang available dan mencakup jam yang diminta

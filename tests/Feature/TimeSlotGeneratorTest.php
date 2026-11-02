@@ -125,7 +125,7 @@ class TimeSlotGeneratorTest extends TestCase
         $this->assertSame([['10:30', '11:30']], $this->slotSenin($profile));
     }
 
-    public function test_ganti_jam_kerja_mempertahankan_slot_blocked_dan_tidak_menumpuk(): void
+    public function test_generate_ulang_mempertahankan_slot_blocked_dan_tidak_menumpuk(): void
     {
         $profile = $this->terapisDenganJamKerja('08:00', '12:00');
         $generator = app(TimeSlotGenerator::class);

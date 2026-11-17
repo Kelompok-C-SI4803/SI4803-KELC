@@ -23,7 +23,7 @@ Alur status memakai enum yang sudah ada di tabel `orders`:
 
 ---
 
-## 🔧 2. Minggu Pertama: Bereskan Fondasi Dulu
+## 🔧 2. Hari 1–3: Bereskan Fondasi Dulu
 
 Fitur pemesanan dibangun di atas slot, pencarian, dan data kesehatan. Empat temuan audit ini harus selesai **sebelum** PR pemesanan di-merge (rincian di [`audit-kode-sprint-1.md`](audit-kode-sprint-1.md)):
 
@@ -105,13 +105,23 @@ Temuan lain (7–13) dikerjakan pemilik modulnya di sela PBI (lihat tabel 3).
 
 ---
 
-## 🔗 5. Urutan & Ketergantungan
+## 🔗 5. Kerja Paralel Tanpa Jalur Kritis (2 Minggu, per 3 Hari)
 
-1. **Minggu 1:** perbaikan audit 1–6 + PBI 11 (Rizaldy) + PBI 12 (Ayya). Ikhwan menyiapkan halaman pesanan terapis dengan data seeder.
-2. **Minggu 2:** PBI 13, 14, 19, 22 (butuh tabel pesanan terisi dari PBI 11).
-3. **Minggu 3:** PBI 23, 24, 26 (butuh status `therapist_arrived` dari PBI 19), uji end-to-end, gladi Sprint Review 2.
+Tidak ada PBI yang menunggu PBI lain. Syaratnya satu **kontrak bersama di hari 1 (±4 jam, Ikhwan + Rizaldy)**:
+- Model `Order` dengan method transisi yang mengecek status asal: `confirm()`, `markArrived()`, `start()`, `finish()`, `cancel()`. Status pesanan **hanya** diubah lewat method ini.
+- `OrderFactory` dengan state untuk tiap status (`pending()`, `confirmed()`, `arrived()`, `inProgress()`), plus seeder pesanan contoh di setiap status.
 
-Satu file dikerjakan banyak orang: `routes/web.php`, `Order` model, dan navigasi. Sepakati di awal: **status pesanan hanya diubah lewat method di model `Order`** (mis. `$order->confirm()`, `$order->markArrived()`) yang mengecek status asal, supaya tujuh orang tidak menulis aturan transisi masing-masing.
+Setelah itu tiap PBI menguji dengan pesanan dari factory pada status yang ia butuhkan. Contoh: PBI 23 memakai `Order::factory()->arrived()` tanpa menunggu tombol "tiba" dari PBI 19. Penyambungan antar-PBI dicek bersama di hari 10–12.
+
+| Hari | Kegiatan |
+|:---|:---|
+| 1–3 | Kontrak `Order` + factory; perbaikan audit 1–6; semua mulai PBI masing-masing |
+| 4–6 | Semua PBI dikerjakan paralel; PR kecil, review harian |
+| 7–9 | Semua PBI selesai + test; audit 7–13; stretch PBI 15 |
+| 10–12 | Merge ke `sprint-2-review`, uji end-to-end alur pesanan |
+| 13–14 | Perbaikan akhir, gladi & Sprint Review 2 |
+
+File yang disentuh banyak orang (`routes/web.php`, navigasi): tiap PBI menambah rute di blok komentarnya sendiri agar konflik merge kecil.
 
 ---
 

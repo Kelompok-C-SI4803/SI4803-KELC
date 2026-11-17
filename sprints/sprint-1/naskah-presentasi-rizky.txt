@@ -1,0 +1,164 @@
+NASKAH PRESENTASI SPRINT 1 — BAGIAN RIZKY
+PijatNetra · Kelompok A-C (SI-48-03) · Senin, 2 November 2026, 14.00 WIB
+Bagian: Pembukaan · Babak A (Keamanan & Login, bersama Aditya) · Penutup
+Total: ± 4 menit
+
+Keterangan:
+  [AKSI]   = yang dilakukan di layar (semua lewat tombol/menu, TANPA ketik URL)
+  [LAYAR]  = yang muncul di layar
+  RIZKY:   = yang diucapkan
+
+PERSIAPAN (sebelum maju)
+  - Server menyala: http://127.0.0.1:8000
+  - Buka jendela browser INCOGNITO (belum login) di beranda.
+  - Akun nonaktif: nonaktif@pijatnetra.id / password123
+
+
+==================================================================
+1. PEMBUKAAN (± 1 menit)
+==================================================================
+
+[LAYAR]  Beranda PijatNetra.
+
+RIZKY:
+  Selamat siang Bapak/Ibu. Kami dari Kelompok A-C dengan proyek
+  PijatNetra — sistem pemesanan layanan terapi pijat oleh terapis
+  tunanetra.
+
+  Sprint Goal kami di Sprint 1 adalah membangun fondasi aplikasi:
+  autentikasi berbasis peran, registrasi dan verifikasi terapis,
+  pencarian terapis, serta manajemen jadwal.
+
+  Sprint ini terdiri dari 10 PBI yang dikerjakan oleh 7 anggota,
+  dan seluruhnya dijaga oleh 148 automated test.
+
+  Saya akan mulai dari keamanan dan akun pengguna.
+
+
+==================================================================
+2. BABAK A — KEAMANAN & LOGIN (± 2 menit)
+==================================================================
+
+--- A1. Menu tamu --------------------------------------------------
+
+[AKSI]   Arahkan kursor ke menu atas beranda.
+[LAYAR]  Hanya ada tombol: Masuk · Daftar Akun · Daftar Mitra.
+
+RIZKY:
+  Sebagai tamu, menu yang tersedia hanya Masuk, Daftar Akun, dan
+  Daftar Mitra. Menu admin dan portal terapis tidak muncul — menu
+  baru tampil sesuai peran setelah pengguna login.
+
+--- A2. Pendaftaran akun ------------------------------------------
+
+[AKSI]   Klik "Daftar Akun".
+[LAYAR]  Form daftar dengan pilihan peran Pelanggan / Terapis.
+
+RIZKY:
+  Pengguna dapat mendaftar dengan nama, email yang unik, nomor
+  telepon, dan password minimal 8 karakter, lalu memilih peran:
+  pelanggan atau terapis. Pendaftaran terapis nanti akan
+  ditunjukkan oleh Ayya.
+
+  (JANGAN klik kirim.)
+
+--- A3. Lupa kata sandi -------------------------------------------
+
+[AKSI]   Klik "Masuk", lalu tunjuk tautan "Lupa kata sandi".
+[LAYAR]  Halaman lupa kata sandi.
+
+RIZKY:
+  Jika lupa kata sandi, pengguna bisa meminta tautan reset yang
+  dikirim melalui token email.
+
+  (JANGAN kirim email. Klik "Kembali ke Halaman Masuk".)
+
+--- A4. Akun dinonaktifkan ----------------------------------------
+
+[AKSI]   Di halaman Masuk, ketik email  nonaktif@pijatnetra.id
+         dan password  password123 , lalu klik Masuk.
+[LAYAR]  "Akun Anda saat ini dinonaktifkan. Silakan hubungi
+         administrator."
+
+RIZKY:
+  Akun yang dinonaktifkan oleh admin tidak dapat masuk ke sistem,
+  walaupun password-nya benar.
+
+--- A5. (OPSIONAL, jika waktu cukup) Pembatasan percobaan login ----
+
+[AKSI]   Login 6 kali dengan email karangan  coba@pijatnetra.id
+         dan password salah.
+         ⚠️ JANGAN pakai akun demo — akunnya terkunci ± 1 menit.
+[LAYAR]  "Terlalu banyak percobaan masuk yang gagal..."
+
+RIZKY:
+  Untuk mencegah tebak-tebakan password, setelah 5 kali gagal login
+  akun dikunci sementara.
+
+--- A6. Pengalihan sesuai peran -----------------------------------
+
+[AKSI]   Tidak ada — cukup diucapkan.
+
+RIZKY:
+  Setelah login, setiap peran langsung diarahkan ke halamannya
+  masing-masing: admin ke dasbor admin, terapis ke jadwal kerja,
+  dan pelanggan ke halaman cari terapis — lengkap dengan menu
+  sesuai perannya. Ini akan terlihat di bagian teman-teman
+  berikutnya.
+
+  Selanjutnya, Ayya akan menunjukkan pendaftaran mitra terapis.
+
+[SERAHKAN KE AYYA → Babak B]
+
+
+==================================================================
+3. PENUTUP (± 1 menit) — setelah babak F selesai
+==================================================================
+
+RIZKY:
+  Demikian demo Sprint 1 kami. Sprint Goal Sprint 1 tercapai:
+  seluruh fitur fondasi berjalan dan dapat diakses melalui menu
+  sesuai peran masing-masing.
+
+  Untuk Sprint 2, kami akan melanjutkan ke alur pemesanan:
+  formulir pemesanan dengan penguncian slot jadwal, portal pesanan
+  masuk untuk terapis, pelacakan status pesanan untuk pelanggan,
+  saldo pendapatan terapis, pemantauan pesanan oleh admin, serta
+  ulasan dan rating.
+
+  Dari retrospektif, ada tiga pelajaran yang kami bawa:
+  pertama, checklist tugas harus sesuai kriteria penerimaan yang
+  benar-benar teruji; kedua, setiap rute baru wajib dicek
+  pembatasan aksesnya saat code review; dan ketiga, setiap fitur
+  harus bisa dicapai dari menu.
+
+  Terima kasih. Kami persilakan jika ada pertanyaan.
+
+
+==================================================================
+JAWABAN JIKA DITANYA
+==================================================================
+
+T: "Kenapa belum bisa memesan?"
+RIZKY:
+  Pemesanan memang lingkup Sprint 2. Di Sprint 1, tombol
+  "Pesan Sekarang" sesuai kriteria PBI 7 mengarah ke daftar
+  jadwal tersedia milik terapis.
+
+T: "Bagaimana kalau orang mengetik alamat halaman admin langsung?"
+[AKSI]   Baru di sini boleh ketik URL:
+         - Tamu: ketik  127.0.0.1:8000/admin  → diarahkan ke Masuk.
+         - Login sebagai pelanggan, ketik  127.0.0.1:8000/admin
+           → halaman 403 "Anda tidak memiliki akses ke halaman ini."
+RIZKY:
+  Setiap halaman dilindungi middleware sesuai peran. Tamu diarahkan
+  ke login, dan peran lain mendapat penolakan akses 403.
+
+T: "Bagaimana data sensitif dilindungi?"
+RIZKY:
+  NIK terapis disimpan terenkripsi di database, dokumen KTP dan
+  sertifikat disimpan di penyimpanan privat yang hanya bisa diunduh
+  admin, dan setiap dokumen punya hash SHA-256 untuk memastikan
+  berkasnya tidak diubah. Semua aksi admin tercatat di log audit.
+
+JIKA ADA MASALAH: lihat Bagian 5 di sprints/sprint-1/panduan-gladi-sprint-1.md

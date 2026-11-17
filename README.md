@@ -190,12 +190,27 @@ erDiagram
 | 14 | `audit_logs` | Jejak audit keamanan mencatat aktivitas kritis admin, IP address, user agent, serta nilai sebelum/sesudah perubahan | PBI 33 |
 | 15 | `platform_settings` | Parameter global platform (persentase komisi platform, batas minimum DP, toleransi waktu pembatalan) | PBI 5 |
 
-### 6.3 Data Awal (*Seed Data*)
-Jalankan seeder bawaan untuk memuat data awal sistem:
-- **Akun Admin:** `admin@pijatnetra.id` (Password: `password123`)
-- **Master Katalog Layanan:** 4 Layanan Terapi Dasar
-- **Master Wilayah:** Wilayah Bandung Raya & Sekitar Kampus
-- **Pengaturan Platform:** Komisi 10%, Minimum DP 30%, Grace Period H-2
+### 6.3 Data Awal (*Seed Data*) & Akun Uji Coba (*Placeholder Users*)
+
+Untuk mempermudah pengujian fitur secara lokal (Sprint 1 Backlog Items), jalankan perintah:
+```bash
+php artisan db:seed
+```
+
+#### 📋 Tabel Akun Pengguna Dummy (*Placeholder Test Credentials*)
+
+| Peran (*Role*) | Nama Pengguna | Alamat Email | Kata Sandi | Status Akun / Profil | Skenario Pengujian (*Testing Purpose*) |
+|:---|:---|:---|:---|:---|:---|
+| **Admin** | Administrator PijatNetra | `admin@pijatnetra.id` | `password123` | `is_active: true`<br>`admin` | Dasbor pemantauan, verifikasi berkas legal terapis (PBI 3), katalog master layanan (PBI 5), konfigurasi platform |
+| **Mitra Terapis** *(Approved)* | Terapis Ahmad Hidayat | `terapis.ahmad@pijatnetra.id` | `password123` | `is_active: true`<br>`status: approved` | Akun terapis resmi yang telah disetujui admin, siap menerima pesanan layanan, rating 4.95 & saldo awal |
+| **Mitra Terapis** *(Pending)* | Terapis Budi Santoso | `budi.therapist@gmail.com` | `password123` | `is_active: true`<br>`status: pending` | Pengujian alur verifikasi berkas oleh admin (PBI 3) & banner status menunggu persetujuan di halaman profil |
+| **Pelanggan** *(Customer)* | Siti Rahmawati | `pelanggan.siti@pijatnetra.id` | `password123` | `is_active: true`<br>`customer` | Pengujian alur pemesanan pijat, pencarian jadwal terapis (PBI 10), ulasan layanan, dan edit profil |
+| **Akun Nonaktif** | Akun Dinonaktifkan | `nonaktif@pijatnetra.id` | `password123` | `is_active: false`<br>`customer` | Pengujian mekanisme keamanan: sistem menolak autentikasi dan menampilkan pesan galat akun dinonaktifkan |
+
+#### ⚙️ Data Master Platform Lainnya
+- **Master Katalog Layanan:** 4 Layanan Terapi Dasar (Pijat Tradisional Kebugaran, Refleksi Kaki, Terapi Cedera Otot, Akupresur)
+- **Master Wilayah Operasional:** 6 Wilayah Bandung Raya (Citeureup, Lengkong, Margasari, Malabar, Dago, Pasteur)
+- **Pengaturan Platform:** Komisi Platform 10%, Minimum Uang Muka (DP) 30%, Grace Period Pembatalan Bebas Pinalti H-2
 
 ---
 
@@ -260,8 +275,12 @@ Kelompok-C/
 │   ├── Sebagai admin, ... .txt        # Catatan PBI Verifikasi Admin
 │   └── UploadData.txt                 # Catatan PBI Unggah Dokumen Terapis
 ├── sprints/                           # Perencanaan Sprint Aktif (Agile Scrum)
-│   ├── README.md                      # Prinsip Perencanaan Sprint
-│   └── sprint-1.md                    # Detail Pembagian Tugas PBI Sprint 1 untuk 7 Anggota
+│   ├── README.md                      # Prinsip Perencanaan Sprint & indeks dokumen
+│   └── sprint-1/                      # Seluruh dokumen Sprint 1
+│       ├── sprint-1.md                # Detail Pembagian Tugas PBI Sprint 1 untuk 7 Anggota
+│       ├── sprint-1-review.md         # Sprint Review & usulan lingkup Sprint 2
+│       ├── panduan-gladi-sprint-1.md  # Panduan gladi & naskah demo presentasi
+│       └── jarkoman/                  # Arsip pesan grup tim Sprint 1
 ├── app/
 │   └── Models/                        # 14 Eloquent Models (User, TherapistProfile, Order, dll.)
 ├── database/

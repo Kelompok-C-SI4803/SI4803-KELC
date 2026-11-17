@@ -15,6 +15,7 @@ class TherapistDocument extends Model
         'document_type',
         'document_name',
         'file_path',
+        'integrity_hash',
         'file_size',
         'mime_type',
         'is_verified',

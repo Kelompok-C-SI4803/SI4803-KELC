@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Models\PlatformSetting;
 use App\Models\Service;
 use App\Models\ServiceArea;
+use App\Models\TherapistProfile;
 use App\Models\User;
+use App\Services\TimeSlotGenerator;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +21,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin Default
+        // 1. Akun Pengguna Contoh (Placeholder & Test Users)
+        // 1a. Akun Admin Default
         User::firstOrCreate(
             ['email' => 'admin@pijatnetra.id'],
             [
@@ -28,6 +31,76 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
                 'password' => Hash::make('password123'),
                 'is_active' => true,
+            ]
+        );
+
+        // 1b. Akun Terapis Terverifikasi (Siap Melayani)
+        $therapistAhmad = User::firstOrCreate(
+            ['email' => 'terapis.ahmad@pijatnetra.id'],
+            [
+                'name' => 'Terapis Ahmad Hidayat',
+                'phone' => '081234567891',
+                'role' => 'therapist',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+        TherapistProfile::firstOrCreate(
+            ['user_id' => $therapistAhmad->id],
+            [
+                'status' => 'approved',
+                'bio' => 'Terapis pijat tunanetra bersertifikasi nasional dengan pengalaman 8 tahun di bidang pijat tradisional kebugaran dan akupresur.',
+                'years_of_experience' => 8,
+                'average_rating' => 4.95,
+                'total_reviews' => 48,
+                'balance' => 2500000.00,
+            ]
+        );
+
+        // 1c. Akun Terapis Baru Menunggu Verifikasi Admin (PBI 3)
+        $therapistBudi = User::firstOrCreate(
+            ['email' => 'budi.therapist@gmail.com'],
+            [
+                'name' => 'Terapis Budi Santoso',
+                'phone' => '088765432109',
+                'role' => 'therapist',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+        TherapistProfile::firstOrCreate(
+            ['user_id' => $therapistBudi->id],
+            [
+                'status' => 'pending',
+                'bio' => 'Calon mitra terapis baru pendaftar program pemberdayaan tunanetra.',
+                'years_of_experience' => 3,
+                'average_rating' => 0.00,
+                'total_reviews' => 0,
+                'balance' => 0.00,
+            ]
+        );
+
+        // 1d. Akun Pelanggan (Customer) Aktif
+        User::firstOrCreate(
+            ['email' => 'pelanggan.siti@pijatnetra.id'],
+            [
+                'name' => 'Siti Rahmawati',
+                'phone' => '081234567892',
+                'role' => 'customer',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        // 1e. Akun Nonaktif (Uji Coba Proteksi Keamanan)
+        User::firstOrCreate(
+            ['email' => 'nonaktif@pijatnetra.id'],
+            [
+                'name' => 'Akun Dinonaktifkan',
+                'phone' => '081234567893',
+                'role' => 'customer',
+                'password' => Hash::make('password123'),
+                'is_active' => false,
             ]
         );
 
@@ -103,5 +176,57 @@ class DatabaseSeeder extends Seeder
                 $area
             );
         }
+
+        // 5. [TAMBAHAN UNTUK PBI 3] Data Dummy Terapis Pending
+        $therapistUser = User::firstOrCreate(
+            ['email' => 'budi.therapist@gmail.com'],
+            [
+                'name' => 'Terapis Budi Santoso',
+                'phone' => '088765432109',
+                'role' => 'therapist',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        TherapistProfile::updateOrCreate(
+            ['user_id' => $therapistUser->id],
+            [
+                'status' => 'pending', // Status pending agar muncul di halaman verifikasi
+            ]
+        );
+
+        // 6. Terapis Ahmad siap dicari pelanggan: tarif layanan, wilayah, dan jadwal kerja (PBI 6, 8, 9, 10)
+        $this->seedReadyTherapist($therapistAhmad->therapistProfile);
+    }
+
+    /**
+     * Lengkapi tarif, wilayah layanan, dan jam kerja terapis agar langsung tampil di pencarian.
+     */
+    private function seedReadyTherapist(TherapistProfile $profile): void
+    {
+        $services = Service::whereIn('slug', ['pijat-tradisional-kebugaran', 'pijat-refleksi-kaki-relaksasi'])->get();
+        $profile->services()->sync($services->mapWithKeys(fn (Service $service) => [
+            $service->id => [
+                'price' => $service->base_price + 25000,
+                'duration_minutes' => $service->default_duration_minutes,
+                'is_offered' => true,
+            ],
+        ])->all());
+
+        $areaFees = ['Coblong' => 10000, 'Dayeuhkolot' => 15000, 'Bojongsoang' => 15000];
+        $areas = ServiceArea::whereIn('district', array_keys($areaFees))->get();
+        $profile->serviceAreas()->sync($areas->mapWithKeys(fn (ServiceArea $area) => [
+            $area->id => ['transport_fee' => $areaFees[$area->district]],
+        ])->all());
+
+        foreach (range(0, 6) as $dayOfWeek) {
+            $profile->schedules()->updateOrCreate(
+                ['day_of_week' => $dayOfWeek],
+                ['start_time' => '08:00', 'end_time' => '17:00', 'is_day_off' => false],
+            );
+        }
+
+        app(TimeSlotGenerator::class)->generate($profile, replaceAvailable: true);
     }
 }

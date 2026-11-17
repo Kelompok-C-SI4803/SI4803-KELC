@@ -15,7 +15,7 @@ class TimeSlotFactory extends Factory
 
     public function definition(): array
     {
-        $n = static::$urutan++;
+       $n = static::$urutan++ % 35; // 5 hari x 7 slot, tetap di dalam jendela jadwal profil
 
         // 7 slot per hari (08:00-20:00, tiap 2 jam), mulai besok, tidak pernah bentrok
         $mulai = Carbon::today()

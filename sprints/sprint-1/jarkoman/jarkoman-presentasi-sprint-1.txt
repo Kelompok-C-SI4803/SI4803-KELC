@@ -1,0 +1,59 @@
+📢 [URGENT — PERSIAPAN PRESENTASI SPRINT 1 HARI INI PUKUL 14.00] 📢
+Kelompok A-C (SI-48-03) — Proyek PijatNetra
+
+Halo rekan-rekan! 👋 Update terbaru sebelum presentasi. Mohon dibaca 🙏
+
+=======================================================
+✅ SUDAH DI-MERGE KE `sprint-1-review`
+=======================================================
+Semua sudah di-review ulang, dites bersama (145 test LOLOS), dan format Pint rapi:
+- #24 Irfani — PBI 3: rute verifikasi dikunci role:admin, alasan penolakan wajib, verified_at/by, audit log, unduh berkas aman
+- #25 Zahra — PBI 5: EnsureAdmin diganti role:admin
+- #28 Ikhwan — PBI 33-C: satu helper audit (AuditTrail::record)
+- #29 Ikhwan — PBI 8 AC2: test slot 60 menit + jeda 15 menit
+- #26 Rizaldy — PBI 7 AC4: "Pesan Sekarang" → Jadwal Tersedia (pakai scope bookable, mulai hari ini)
+- #27 Irfani — PBI 10: /cari-terapis (tanggal, jam, wilayah, rekomendasi slot), halaman jadwal lama dihapus
+- #31 Rizky — PBI 1: redirect login sesuai peran
+- #32 Ayya — PBI 2 & 33-A: satu gerbang daftar terapis (bio, pengalaman, NIK, KTP, sertifikat), NIK terenkripsi, hash integritas berkas, halaman status verifikasi, terapis belum approved diblokir dari portal
+- #33 Aditya — PBI 33-B: rute audit-log pakai role:admin + test tamu/terapis/pelanggan
+- #34 Ikhwan — PBI 8: nama test generator slot diperjelas
+- #35 Rizky — PBI 1: menu navigasi sesuai peran di semua halaman (semua fitur bisa dibuka lewat menu)
+
+Terima kasih semua yang sudah memperbaiki PR-nya pagi ini! 🙌
+
+=======================================================
+🛠️ SISA PERBAIKAN
+=======================================================
+
+✅ TIDAK ADA SISA PERBAIKAN WAJIB — semua PR Sprint 1 sudah di-merge. Silakan fokus gladi demo.
+
+Catatan kecil (boleh setelah presentasi / retrospektif):
+- Rizaldy: CSS ±200 baris di dalam view profil terapis sebaiknya diganti kelas Tailwind seperti halaman lain.
+- Ayya: unduh berkas sekarang selalu ter-download (bukan pratinjau di browser); hash tidak cocok memberi error 500 — sebaiknya pesan yang lebih jelas.
+- Ayya/Rizky: setelah daftar, pelanggan masih diarahkan ke /profile — samakan dengan `homeUrl()` seperti login.
+
+=======================================================
+🎤 CHECKLIST SEBELUM PRESENTASI (13.00–14.00)
+=======================================================
+[x] PR #32 (Ayya) di-merge, PR #30 ditutup
+[x] Rute audit-log pakai role:admin (Aditya)
+[ ] `git checkout sprint-1-review && git pull origin sprint-1-review`
+[ ] `composer install` & `npm install && npm run build`
+[ ] `php artisan migrate:fresh --seed`
+[ ] `php artisan test` → 145 test lolos
+[ ] Gladi demo dengan akun dummy (password: `password123`):
+    1. Tamu buka /admin/therapists/verification → diarahkan ke login (celah keamanan sudah ditutup)
+    2. Daftar sebagai terapis baru (bio, pengalaman, NIK, KTP, sertifikat) → halaman "Menunggu Verifikasi"
+    3. Login `admin@pijatnetra.id` → buka terapis yang baru daftar di langkah 2 (akun seeder tidak punya berkas) → unduh berkas → tolak dengan alasan / setujui → cek Log Audit
+    4. Login `terapis.ahmad@pijatnetra.id` → langsung ke Jadwal → atur jam kerja → slot terbentuk → blokir 1 slot
+    5. Login `pelanggan.siti@pijatnetra.id` → langsung ke /terapis (filter) → /cari-terapis (tanggal, jam, wilayah) → buka profil terapis → Jadwal Tersedia
+    6. Admin → dasbor, katalog layanan, komisi, riwayat konfigurasi
+
+=======================================================
+🗣️ POIN UNTUK PRESENTASI
+=======================================================
+- Sprint Goal Sprint 1 = FONDASI (auth, registrasi & verifikasi terapis, pencarian, jadwal) → TERCAPAI (semua PR Sprint 1 sudah di-merge).
+- Pemesanan, pelacakan pesanan, saldo terapis, dan ulasan = lingkup Sprint 2 (lihat `sprints/sprint-1/sprint-1-review.md` Bagian 3).
+- Pelajaran retrospektif: checklist [x] harus sesuai AC yang benar-benar teruji, dan setiap rute baru wajib dicek middleware-nya saat review.
+
+Kalau ada kendala, langsung kabari di grup ya. Semangat, kita pasti bisa! 💪🔥

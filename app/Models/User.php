@@ -88,6 +88,7 @@ class User extends Authenticatable
 
             return [
                 ['label' => 'Jadwal Kerja', 'route' => 'terapis.jadwal.index'],
+                ['label' => 'Pesanan Masuk', 'route' => 'therapist.orders.index'],
                 ['label' => 'Wilayah Layanan', 'route' => 'therapist.areas.edit'],
                 ['label' => 'Tarif Layanan', 'route' => 'therapist.pricing.edit'],
             ];

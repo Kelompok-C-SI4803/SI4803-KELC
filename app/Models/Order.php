@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\AuditTrail;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class Order extends Model
@@ -22,6 +24,13 @@ class Order extends Model
         'therapist_arrived' => ['in_progress', 'customer_no_show'],
         'in_progress' => ['completed'],
     ];
+
+    // PBI 14: pembatalan pelanggan
+    public const TIMEZONE = 'Asia/Jakarta';
+
+    public const CANCELLATION_DEADLINE_HOURS = 48;
+
+    public const CUSTOMER_CANCELLABLE_STATUSES = ['pending_approval', 'confirmed'];
 
     protected $fillable = [
         'order_number',
@@ -135,6 +144,90 @@ class Order extends Model
 
             return $this;
         });
+    }
+
+    /**
+     * PBI 14 — Waktu mulai sesi. booking_date dan booking_time disimpan sebagai
+     * waktu setempat, jadi dibaca sebagai Asia/Jakarta (bukan UTC bawaan aplikasi).
+     */
+    public function scheduledStart(): Carbon
+    {
+        return Carbon::parse(
+            $this->booking_date->format('Y-m-d').' '.$this->booking_time,
+            self::TIMEZONE,
+        );
+    }
+
+    /** PBI 14 — Batas akhir pembatalan: 48 jam (2 hari) sebelum sesi dimulai. */
+    public function cancellationDeadline(): Carbon
+    {
+        return $this->scheduledStart()->subHours(self::CANCELLATION_DEADLINE_HOURS);
+    }
+
+    public function canBeCancelledByCustomer(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)
+            && $sekarang->lessThanOrEqualTo($this->cancellationDeadline());
+    }
+
+    /**
+     * PBI 14 — Pembatalan oleh pelanggan: cek batas H-2, ubah status, bebaskan slot,
+     * dan kembalikan DP penuh. Semuanya dalam satu transaksi.
+     */
+    public function cancelByCustomer(?string $alasan = null, ?Carbon $sekarang = null): static
+    {
+        if (! in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)) {
+            throw new DomainException('Pesanan dengan status ini tidak dapat dibatalkan oleh pelanggan.');
+        }
+
+        if (! $this->canBeCancelledByCustomer($sekarang)) {
+            throw new DomainException(
+                'Pesanan tidak dapat dibatalkan karena jadwal kurang dari 2 hari lagi.'
+            );
+        }
+
+        return DB::transaction(function () use ($alasan) {
+            $this->cancel('customer', filled($alasan) ? $alasan : 'Dibatalkan oleh pelanggan');
+            $this->refundDownPayment();
+
+            return $this;
+        });
+    }
+
+    /** DP yang sudah lunas dikembalikan penuh; DP asli ditandai refunded. */
+    private function refundDownPayment(): void
+    {
+        $uangMuka = $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($uangMuka as $dp) {
+            $refund = Transaction::create([
+                'transaction_number' => 'REF-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6)),
+                'order_id' => $this->id,
+                'user_id' => $dp->user_id,
+                'type' => 'refund',
+                'amount' => $dp->amount,
+                'payment_method' => $dp->payment_method,
+                'status' => 'settled',
+                'settled_at' => now(),
+                'notes' => 'Pengembalian DP penuh: pembatalan oleh pelanggan',
+            ]);
+
+            $dp->update(['status' => 'refunded']);
+
+            AuditTrail::record(
+                'order.refunded',
+                'order',
+                $this->id,
+                ['dp_status' => 'settled'],
+                ['dp_status' => 'refunded', 'refund_transaction_id' => $refund->id, 'amount' => $refund->amount],
+            );
+        }
     }
 
     private function transitionTo(string $to, string $action, array $extra = []): static

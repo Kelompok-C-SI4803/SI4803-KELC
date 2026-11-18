@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
@@ -122,3 +123,11 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->g
 // ==========================================
 Route::middleware('role:customer')->get('/cari-terapis', [TherapistAvailabilityController::class, 'index'])
     ->name('therapists.availability');
+
+// ==========================================
+// PBI 14: Pembatalan Pesanan oleh Pelanggan, maks. H-2 (Irfani Zahra)
+// ==========================================
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::post('/pesanan/{order}/batal', [OrderCancellationController::class, 'store'])
+        ->whereNumber('order')->name('orders.cancel');
+});

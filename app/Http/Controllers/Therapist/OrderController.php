@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Therapist;
 use App\Models\Order;
 use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends TherapistPortalController
 {
@@ -48,8 +49,22 @@ class OrderController extends TherapistPortalController
         ]);
 
         try {
-            $order->cancel('therapist', $data['reason']);
+            $rejected = DB::transaction(function () use ($order, $data) {
+                $current = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+                if ($current->status !== 'pending_approval') {
+                    return false;
+                }
+
+                $current->cancel('therapist', $data['reason']);
+
+                return true;
+            });
         } catch (DomainException) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        if (! $rejected) {
             return back()->with('error', 'Pesanan ini sudah diproses.');
         }
 

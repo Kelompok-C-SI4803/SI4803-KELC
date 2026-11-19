@@ -109,4 +109,33 @@ class OrderApprovalTest extends TestCase
             ->get(route('therapist.orders.index'))
             ->assertRedirect(route('therapist.verification-status'));
     }
+
+    public function test_pesanan_confirmed_tidak_dapat_ditolak(): void
+    {
+        $profile = $this->createTherapist();
+        $order = Order::factory()->confirmed()->create(['therapist_profile_id' => $profile->id]);
+
+        $this->actingAs($profile->user)
+            ->patch(route('therapist.orders.reject', $order), ['reason' => 'Tombol dari tab lama.'])
+            ->assertSessionHas('error', 'Pesanan ini sudah diproses.')
+            ->assertSessionMissing('success');
+
+        $fresh = $order->fresh();
+
+        $this->assertSame('confirmed', $fresh->status);
+        $this->assertNull($fresh->cancellation_reason);
+        $this->assertSame('booked', $fresh->timeSlot->status);
+    }
+
+    public function test_pesanan_yang_sudah_dibatalkan_tidak_dapat_ditolak_lagi(): void
+    {
+        $profile = $this->createTherapist();
+        $order = Order::factory()->cancelled('therapist')->create(['therapist_profile_id' => $profile->id]);
+
+        $this->actingAs($profile->user)
+            ->patch(route('therapist.orders.reject', $order), ['reason' => 'Coba tolak lagi.'])
+            ->assertSessionHas('error', 'Pesanan ini sudah diproses.');
+
+        $this->assertSame('cancelled_by_therapist', $order->fresh()->status);
+    }
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
 use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
+use App\Http\Controllers\Customer\OrderSettlementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
@@ -149,6 +150,15 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->whereNumber('order')->name('orders.cancel');
 });
 
+// ==========================================
+// PBI 26: Pelunasan & Pembagian Komisi (Zahra Daniah)
+// ==========================================
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/pesanan/{order}/pelunasan', [OrderSettlementController::class, 'show'])
+        ->whereNumber('order')->name('orders.settlement.show');
+    Route::post('/pesanan/{order}/pelunasan', [OrderSettlementController::class, 'store'])
+        ->whereNumber('order')->name('orders.settlement.store');
+});
 
 // ==========================================
 // PBI 11: Formulir Pemesanan + kunci slot (Rizaldy Ramadhan)

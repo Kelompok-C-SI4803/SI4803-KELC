@@ -10,6 +10,7 @@ use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
+use App\Http\Controllers\Therapist\OrderController;
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\Therapist\VerificationStatusController;
@@ -101,6 +102,13 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
 
     Route::get('tarif', [PricingController::class, 'edit'])->name('pricing.edit');
     Route::put('tarif', [PricingController::class, 'update'])->name('pricing.update');
+
+    // PBI 13: terapis menerima atau menolak pesanan masuk
+    Route::get('pesanan', [OrderController::class, 'index'])->name('orders.index');
+    Route::patch('pesanan/{order}/terima', [OrderController::class, 'accept'])
+        ->whereNumber('order')->name('orders.accept');
+    Route::patch('pesanan/{order}/tolak', [OrderController::class, 'reject'])
+        ->whereNumber('order')->name('orders.reject');
 });
 
 // ==========================================

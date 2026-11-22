@@ -6,10 +6,12 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
+use App\Http\Controllers\Therapist\NotificationController;
 use App\Http\Controllers\Therapist\OrderController;
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
@@ -109,6 +111,11 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
         ->whereNumber('order')->name('orders.accept');
     Route::patch('pesanan/{order}/tolak', [OrderController::class, 'reject'])
         ->whereNumber('order')->name('orders.reject');
+
+    // PBI 19: terapis tiba di lokasi · PBI 22: notifikasi terapis
+    Route::patch('pesanan/{order}/tiba', [OrderController::class, 'arrive'])
+        ->whereNumber('order')->name('orders.arrive');
+    Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
 });
 
 // ==========================================
@@ -136,6 +143,7 @@ Route::middleware('role:customer')->get('/cari-terapis', [TherapistAvailabilityC
 // PBI 14: Pembatalan Pesanan oleh Pelanggan, maks. H-2 (Irfani Zahra)
 // ==========================================
 Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/pesanan-saya', [MyOrderController::class, 'index'])->name('orders.mine'); // PBI 19
     Route::post('/pesanan/{order}/batal', [OrderCancellationController::class, 'store'])
         ->whereNumber('order')->name('orders.cancel');
 });

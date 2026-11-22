@@ -30,6 +30,33 @@
         </div>
     @endif
 
+    {{-- PBI 19: pesanan hari ini --}}
+    <h2>Pesanan hari ini</h2>
+    @forelse ($todayOrders as $order)
+        <article class="order-card" aria-labelledby="hari-ini-{{ $order->id }}">
+            <h3 id="hari-ini-{{ $order->id }}">Pesanan {{ $order->order_number }}, pukul {{ substr($order->booking_time, 0, 5) }}</h3>
+            <dl class="order-meta">
+                <dt>Pelanggan</dt>
+                <dd>{{ $order->customer->name }}</dd>
+                <dt>Alamat</dt>
+                <dd>{{ $order->service_address }}</dd>
+            </dl>
+
+            @if ($order->status === 'confirmed')
+                <form method="POST" action="{{ route('therapist.orders.arrive', $order) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-primary" aria-label="Saya sudah tiba untuk pesanan {{ $order->order_number }}">Saya sudah tiba</button>
+                </form>
+            @else
+                <p role="status"><strong>Anda sudah menandai tiba.</strong> Menunggu sesi dimulai.</p>
+            @endif
+        </article>
+    @empty
+        <p>Tidak ada pesanan terkonfirmasi untuk hari ini.</p>
+    @endforelse
+
+    <h2>Menunggu persetujuan</h2>
     @forelse ($orders as $order)
         <article class="order-card" aria-labelledby="pesanan-{{ $order->id }}">
             <h2 id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h2>

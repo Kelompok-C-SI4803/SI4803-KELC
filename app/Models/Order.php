@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\NewOrderNotification;
+use App\Notifications\OrderCancelledNotification;
 use App\Support\AuditTrail;
 use Carbon\Carbon;
 use DomainException;
@@ -54,6 +56,16 @@ class Order extends Model
         'cancellation_reason',
         'driver_tracking_url',
     ];
+
+    /** PBI 22 — Terapis diberi tahu setiap ada pesanan baru, dari mana pun pesanan dibuat. */
+    protected static function booted(): void
+    {
+        static::created(function (Order $order) {
+            if ($order->status === 'pending_approval') {
+                $order->therapistProfile?->user?->notify(new NewOrderNotification($order));
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -164,6 +176,15 @@ class Order extends Model
         return $this->scheduledStart()->subHours(self::CANCELLATION_DEADLINE_HOURS);
     }
 
+    /** PBI 19 AC1 — Tombol "sudah tiba" hanya untuk pesanan confirmed di hari-H (WIB). */
+    public function canBeMarkedArrived(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return $this->status === 'confirmed'
+            && $this->booking_date->toDateString() === $sekarang->copy()->setTimezone(self::TIMEZONE)->toDateString();
+    }
+
     public function canBeCancelledByCustomer(?Carbon $sekarang = null): bool
     {
         $sekarang ??= now();
@@ -188,12 +209,15 @@ class Order extends Model
             );
         }
 
-        return DB::transaction(function () use ($alasan) {
+        DB::transaction(function () use ($alasan) {
             $this->cancel('customer', filled($alasan) ? $alasan : 'Dibatalkan oleh pelanggan');
             $this->refundDownPayment();
-
-            return $this;
         });
+
+        // PBI 22 — dikirim setelah commit agar tidak ada notifikasi untuk pembatalan yang gagal.
+        $this->therapistProfile?->user?->notify(new OrderCancelledNotification($this));
+
+        return $this;
     }
 
     /** DP yang sudah lunas dikembalikan penuh; DP asli ditandai refunded. */

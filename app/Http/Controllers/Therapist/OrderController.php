@@ -95,7 +95,7 @@ class OrderController extends TherapistPortalController
             return back()->with('error', 'Pesanan ini sudah diproses.');
         }
 
-        return back()->with('success', "Pelanggan pesanan {$order->order_number} diberi tahu bahwa Anda sudah tiba.");
+        return back()->with('success', "Pesanan {$order->order_number} ditandai sudah tiba. Pelanggan melihatnya di halaman Pesanan Saya.");
     }
 
     private function ensureOwnOrder(Request $request, Order $order): void

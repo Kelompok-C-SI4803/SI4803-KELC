@@ -21,7 +21,16 @@ class OrderController extends TherapistPortalController
             ->orderBy('booking_time')
             ->get();
 
-        return view('therapists.orders.index', compact('orders'));
+        // PBI 19: pesanan terkonfirmasi hari ini, untuk tombol "Saya sudah tiba".
+        $todayOrders = Order::query()
+            ->with(['customer', 'service'])
+            ->where('therapist_profile_id', $profile->id)
+            ->whereIn('status', ['confirmed', 'therapist_arrived'])
+            ->whereDate('booking_date', now(Order::TIMEZONE)->toDateString())
+            ->orderBy('booking_time')
+            ->get();
+
+        return view('therapists.orders.index', compact('orders', 'todayOrders'));
     }
 
     public function accept(Request $request, Order $order)
@@ -69,6 +78,24 @@ class OrderController extends TherapistPortalController
         }
 
         return back()->with('success', "Pesanan {$order->order_number} ditolak.");
+    }
+
+    /** PBI 19 AC1 — Terapis menandai sudah tiba di lokasi pelanggan. */
+    public function arrive(Request $request, Order $order)
+    {
+        $this->ensureOwnOrder($request, $order);
+
+        if (! $order->canBeMarkedArrived()) {
+            return back()->with('error', 'Tanda tiba hanya bisa dikirim untuk pesanan terkonfirmasi pada hari jadwalnya.');
+        }
+
+        try {
+            $order->markArrived();
+        } catch (DomainException) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        return back()->with('success', "Pelanggan pesanan {$order->order_number} diberi tahu bahwa Anda sudah tiba.");
     }
 
     private function ensureOwnOrder(Request $request, Order $order): void

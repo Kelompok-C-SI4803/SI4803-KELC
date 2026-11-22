@@ -97,6 +97,7 @@ class User extends Authenticatable
         return [
             ['label' => 'Cari Terapis', 'route' => 'therapists.search'],
             ['label' => 'Cari Jadwal', 'route' => 'therapists.availability'],
+            ['label' => 'Pesanan Saya', 'route' => 'orders.mine'],
         ];
     }
 

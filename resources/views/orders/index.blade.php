@@ -66,6 +66,12 @@
             </dl>
 
             @include('orders._cancel', ['order' => $order])
+
+            @if ($order->status === 'completed')
+                <p>
+                    <a class="btn btn-primary" href="{{ route('orders.settlement.show', $order) }}">Pembayaran &amp; pelunasan</a>
+                </p>
+            @endif
         </article>
     @empty
         <p>Anda belum memiliki pesanan. <a href="{{ route('therapists.search') }}">Cari terapis</a> untuk mulai memesan.</p>

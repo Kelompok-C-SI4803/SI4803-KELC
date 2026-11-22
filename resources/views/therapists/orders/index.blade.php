@@ -1,0 +1,100 @@
+@extends('layouts.app')
+
+@section('title', 'Pesanan Masuk')
+
+@section('styles')
+<style>
+    .order-card { background: var(--color-white); border: 2px solid var(--color-black); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .order-card h2 { font-size: 1.15rem; font-weight: 800; color: var(--color-blue-dark); }
+    .order-meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
+    .order-meta dt { font-weight: 700; }
+    .order-actions { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-top: 1rem; }
+    .order-actions textarea { width: 100%; min-width: 16rem; min-height: 4.5rem; margin-bottom: 0.5rem; }
+</style>
+@endsection
+
+@section('content')
+    <h1>Pesanan Masuk</h1>
+    <p class="form-hint">Pesanan yang menunggu persetujuan Anda, diurutkan dari jadwal terdekat.</p>
+
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <div>
+                <strong>Galat:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
+    {{-- PBI 19: pesanan hari ini --}}
+    <h2>Pesanan hari ini</h2>
+    @forelse ($todayOrders as $order)
+        <article class="order-card" aria-labelledby="hari-ini-{{ $order->id }}">
+            <h3 id="hari-ini-{{ $order->id }}">Pesanan {{ $order->order_number }}, pukul {{ substr($order->booking_time, 0, 5) }}</h3>
+            <dl class="order-meta">
+                <dt>Pelanggan</dt>
+                <dd>{{ $order->customer->name }}</dd>
+                <dt>Alamat</dt>
+                <dd>{{ $order->service_address }}</dd>
+            </dl>
+
+            @if ($order->status === 'confirmed')
+                <form method="POST" action="{{ route('therapist.orders.arrive', $order) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-primary" aria-label="Saya sudah tiba untuk pesanan {{ $order->order_number }}">Saya sudah tiba</button>
+                </form>
+            @else
+                <p role="status"><strong>Anda sudah menandai tiba.</strong> Menunggu sesi dimulai.</p>
+            @endif
+        </article>
+    @empty
+        <p>Tidak ada pesanan terkonfirmasi untuk hari ini.</p>
+    @endforelse
+
+    <h2>Menunggu persetujuan</h2>
+    @forelse ($orders as $order)
+        <article class="order-card" aria-labelledby="pesanan-{{ $order->id }}">
+            <h2 id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h2>
+
+            <dl class="order-meta">
+                <dt>Pelanggan</dt>
+                <dd>{{ $order->customer->name }}</dd>
+                <dt>Layanan</dt>
+                <dd>{{ $order->service->name }} ({{ $order->duration_minutes }} menit)</dd>
+                <dt>Jadwal</dt>
+                <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</dd>
+                <dt>Alamat</dt>
+                <dd>{{ $order->service_address }}</dd>
+                @if ($order->notes)
+                    <dt>Catatan</dt>
+                    <dd>{{ $order->notes }}</dd>
+                @endif
+                <dt>Total</dt>
+                <dd>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</dd>
+            </dl>
+
+            <div class="order-actions">
+                <form method="POST" action="{{ route('therapist.orders.accept', $order) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-primary" aria-label="Terima pesanan {{ $order->order_number }}">Terima pesanan</button>
+                </form>
+
+                <form method="POST" action="{{ route('therapist.orders.reject', $order) }}">
+                    @csrf
+                    @method('PATCH')
+                    <label for="alasan-{{ $order->id }}" class="form-label">Alasan penolakan</label>
+                    <textarea id="alasan-{{ $order->id }}" name="reason" class="form-control" required minlength="5" maxlength="500"></textarea>
+                    <button type="submit" class="btn btn-danger" aria-label="Tolak pesanan {{ $order->order_number }}">Tolak pesanan</button>
+                </form>
+            </div>
+        </article>
+    @empty
+        <p>Belum ada pesanan yang menunggu persetujuan.</p>
+    @endforelse
+@endsection

@@ -15,6 +15,9 @@ class OrderController extends TherapistPortalController
 
         $orders = Order::query()
             ->with(['customer', 'service'])
+            ->withExists(['transactions as dp_paid' => fn ($query) => $query
+                ->where('type', 'down_payment')
+                ->where('status', 'settled')])
             ->where('therapist_profile_id', $profile->id)
             ->where('status', 'pending_approval')
             ->orderBy('booking_date')
@@ -36,6 +39,10 @@ class OrderController extends TherapistPortalController
     public function accept(Request $request, Order $order)
     {
         $this->ensureOwnOrder($request, $order);
+
+        if ($order->status === 'pending_approval' && ! $order->hasPaidDownPayment()) {
+            return back()->with('error', 'Pesanan belum bisa diterima karena pelanggan belum membayar DP.');
+        }
 
         try {
             $order->confirm();

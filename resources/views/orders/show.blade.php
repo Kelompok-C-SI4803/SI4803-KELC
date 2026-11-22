@@ -46,13 +46,20 @@
         </dl>
     </section>
 
-    <section class="od-card" aria-labelledby="biaya">
+        <section class="od-card" aria-labelledby="biaya">
         <h2 id="biaya">Rincian Biaya</h2>
         <dl class="od-dl">
             <dt>Total</dt><dd>{{ $rp($order->total_amount) }}</dd>
             <dt>Uang muka (DP)</dt><dd>{{ $rp($order->down_payment_amount) }}</dd>
+            <dt>Status DP</dt><dd>{{ $order->hasPaidDownPayment() ? 'Sudah dibayar' : 'Belum dibayar' }}</dd>
             <dt>Sisa setelah sesi</dt><dd>{{ $rp($order->remaining_amount) }}</dd>
         </dl>
+
+        @if ($order->status === 'pending_approval' && ! $order->hasPaidDownPayment())
+            <p style="margin-top:1rem;">
+                <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP {{ $rp($order->down_payment_amount) }}</a>
+            </p>
+        @endif
     </section>
 
     <p style="margin-top:1.25rem;"><a href="{{ route('orders.mine') }}">Lihat semua pesanan saya</a></p>

@@ -79,6 +79,7 @@ class Order extends Model
             'therapist_earning' => 'decimal:2',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'notes' => 'encrypted',
         ];
     }
 
@@ -191,6 +192,15 @@ class Order extends Model
 
         return in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)
             && $sekarang->lessThanOrEqualTo($this->cancellationDeadline());
+    }
+
+    /** PBI 12 — DP sudah dibayar (transaksi down_payment berstatus settled). */
+    public function hasPaidDownPayment(): bool
+    {
+        return $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')
+            ->exists();
     }
 
     /**

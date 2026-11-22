@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Service;
 use App\Models\TherapistProfile;
 use App\Models\TimeSlot;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ class OrderFactory extends Factory
         );
 
         return [
-            'order_number' => 'ORD-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
+            'order_number' => 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
 
             'customer_id' => User::factory(),
             'therapist_profile_id' => TherapistProfile::factory(),
@@ -104,5 +105,24 @@ class OrderFactory extends Factory
             'status' => $oleh === 'therapist' ? 'cancelled_by_therapist' : 'cancelled_by_customer',
             'cancellation_reason' => 'Dibatalkan (data contoh)',
         ]);
+    }
+
+    /** PBI 12 — pesanan yang DP-nya sudah dibayar (transaksi down_payment settled). */
+    public function dpPaid(): static
+    {
+        return $this->afterCreating(function (Order $order) {
+            Transaction::create([
+                'transaction_number' => 'DP-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6)),
+                'order_id' => $order->id,
+                'user_id' => $order->customer_id,
+                'type' => 'down_payment',
+                'amount' => $order->down_payment_amount,
+                'payment_method' => 'qris',
+                'status' => 'settled',
+                'payment_reference' => 'SIM-'.Str::upper(Str::random(10)),
+                'settled_at' => now(),
+                'notes' => 'Uang muka (data contoh)',
+            ]);
+        });
     }
 }

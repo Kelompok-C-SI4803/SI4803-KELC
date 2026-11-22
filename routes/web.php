@@ -8,7 +8,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
-use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
+use App\Http\Controllers\Customer\OrderCancellationController;
+use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 14
 use App\Http\Controllers\Customer\OrderSettlementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
@@ -148,6 +149,16 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/pesanan-saya', [MyOrderController::class, 'index'])->name('orders.mine'); // PBI 19
     Route::post('/pesanan/{order}/batal', [OrderCancellationController::class, 'store'])
         ->whereNumber('order')->name('orders.cancel');
+});
+
+// ==========================================
+// PBI 12: Uang Muka / DP (Ayya Fitriana Nafik)
+// ==========================================
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/pesanan/{order}/dp', [OrderDownPaymentController::class, 'show'])
+        ->whereNumber('order')->name('orders.down-payment.show');
+    Route::post('/pesanan/{order}/dp', [OrderDownPaymentController::class, 'store'])
+        ->whereNumber('order')->name('orders.down-payment.store');
 });
 
 // ==========================================

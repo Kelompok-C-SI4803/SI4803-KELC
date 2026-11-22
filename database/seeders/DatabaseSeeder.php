@@ -263,13 +263,19 @@ class DatabaseSeeder extends Seeder
         foreach ($states as $i => $state) {
             $slot = $slots[$i];
 
-            Order::factory()->{$state}()->denganTarif($tarif, $transport)->create([
+            $factory = Order::factory()->{$state}()->denganTarif($tarif, $transport);
+
+            if ($state !== 'cancelled') {
+                $factory = $factory->dpPaid();
+            }
+
+            $factory->create([
                 'customer_id' => $pelanggan->id,
                 'therapist_profile_id' => $profile->id,
                 'service_id' => $layanan->id,
                 'time_slot_id' => $slot->id,
                 'duration_minutes' => $layanan->pivot->duration_minutes,
-                'service_address' => 'Jl. Contoh No. 1, ' . $area->district . ', ' . $area->city,
+                'service_address' => 'Jl. Contoh No. 1, '.$area->district.', '.$area->city,
             ]);
 
             // slot pesanan yang dibatalkan dibiarkan tersedia

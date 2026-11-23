@@ -79,11 +79,15 @@
             </dl>
 
             <div class="order-actions">
-                <form method="POST" action="{{ route('therapist.orders.accept', $order) }}">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="btn btn-primary" aria-label="Terima pesanan {{ $order->order_number }}">Terima pesanan</button>
-                </form>
+                @if ($order->dp_paid)
+                    <form method="POST" action="{{ route('therapist.orders.accept', $order) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-primary" aria-label="Terima pesanan {{ $order->order_number }}">Terima pesanan</button>
+                    </form>
+                @else
+                    <p role="note"><strong>Menunggu DP dari pelanggan.</strong> Pesanan baru bisa diterima setelah DP dibayar.</p>
+                @endif
 
                 <form method="POST" action="{{ route('therapist.orders.reject', $order) }}">
                     @csrf

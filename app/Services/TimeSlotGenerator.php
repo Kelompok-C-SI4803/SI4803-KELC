@@ -71,7 +71,7 @@ class TimeSlotGenerator
             }
 
             if ($rows !== []) {
-                TimeSlot::insertOrIgnore($rows);
+                TimeSlot::insert($rows);
             }
         });
     }

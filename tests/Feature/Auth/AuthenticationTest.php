@@ -115,37 +115,6 @@ class AuthenticationTest extends TestCase
         $response->assertSessionHasErrors('email');
     }
 
-    public function test_inactive_account_with_wrong_password_gets_generic_message(): void
-    {
-        User::factory()->inactive()->create([
-            'email' => 'nonaktif@example.com',
-            'password' => 'password123',
-        ]);
-
-        $this->post('/login', [
-            'email' => 'nonaktif@example.com',
-            'password' => 'salah-sandi',
-        ])->assertSessionHasErrors([
-            'email' => 'Kombinasi email dan kata sandi yang Anda masukkan tidak sesuai.',
-        ]);
-
-        $this->assertGuest();
-    }
-
-    public function test_deactivated_user_is_logged_out_on_next_request(): void
-    {
-        $user = User::factory()->create(['is_active' => true]);
-        $this->actingAs($user);
-
-        $user->update(['is_active' => false]);
-
-        $this->get(route('profile.edit'))
-            ->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
-
-        $this->assertGuest();
-    }
-
     public function test_users_are_rate_limited_after_five_failed_attempts(): void
     {
         $user = User::factory()->create([

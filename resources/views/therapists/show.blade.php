@@ -181,10 +181,6 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .tp-slot a { display: block; margin: -0.45rem -0.95rem; padding: 0.45rem 0.95rem; border-radius: 999px; color: inherit; text-decoration: none; }
-    .tp-slot:hover { background: var(--tp-blue-subtle); }
-    .tp-slot a:focus-visible { outline: 4px solid var(--tp-black); outline-offset: 4px; }
-
     /* Tombol */
     .tp-cta {
         display: inline-flex;
@@ -213,9 +209,6 @@
 </style>
 
 <article class="tp" aria-labelledby="nama-terapis">
-        @if (session('error'))
-        <div role="alert" style="margin-bottom:1rem;padding:1rem 1.1rem;border:2px solid #b91c1c;border-radius:8px;background:#fef2f2;color:#7f1d1d;font-weight:700;">{{ session('error') }}</div>
-    @endif
     <header class="tp-hero">
         <div class="tp-avatar" aria-hidden="true">{{ $initials }}</div>
         <div>
@@ -308,18 +301,13 @@
 
     <section id="jadwal" aria-labelledby="jadwal-judul" class="tp-section tp-schedule">
         <h2 id="jadwal-judul">Jadwal Tersedia</h2>
-        @php $bisaPesan = ! auth()->check() || auth()->user()->isCustomer(); @endphp
         @forelse ($availableSlotsByDate as $date => $slots)
             <div class="tp-day">
                 <h3>{{ \Illuminate\Support\Carbon::parse($date)->locale('id')->isoFormat('dddd, D MMMM Y') }}</h3>
                 <ul class="tp-slots">
                     @foreach ($slots as $slot)
-                            <li class="tp-slot">
-                            @if ($bisaPesan)
-                                <a href="{{ route('orders.create', $slot) }}">{{ substr($slot->start_time, 0, 5) }} - {{ substr($slot->end_time, 0, 5) }}</a>
-                            @else
-                                {{ substr($slot->start_time, 0, 5) }} - {{ substr($slot->end_time, 0, 5) }}
-                            @endif
+                        <li class="tp-slot">
+                            {{ substr($slot->start_time, 0, 5) }} - {{ substr($slot->end_time, 0, 5) }}
                         </li>
                     @endforeach
                 </ul>

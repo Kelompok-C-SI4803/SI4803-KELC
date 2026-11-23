@@ -32,16 +32,6 @@
             </dd>
         </div>
         <div class="stat-card">
-            <dt>Pendapatan Platform (Komisi)</dt>
-            <dd>
-                Rp {{ number_format($stats['commission_total'], 0, ',', '.') }}
-                <span class="stat-note">
-                    Pendapatan terapis: Rp {{ number_format($stats['earning_total'], 0, ',', '.') }}
-                    dari {{ number_format($stats['settled_orders'], 0, ',', '.') }} pesanan lunas
-                </span>
-            </dd>
-        </div>
-        <div class="stat-card">
             <dt>Total Pesanan</dt>
             <dd>{{ number_format($stats['orders'], 0, ',', '.') }}</dd>
         </div>

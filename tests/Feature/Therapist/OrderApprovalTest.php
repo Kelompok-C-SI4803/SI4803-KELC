@@ -28,7 +28,7 @@ class OrderApprovalTest extends TestCase
     public function test_terapis_menerima_pesanan_dan_tercatat_di_audit_log(): void
     {
         $profile = $this->createTherapist();
-        $order = Order::factory()->pending()->create(['therapist_profile_id' => $profile->id]);
+        $order = Order::factory()->pending()->dpPaid()->create(['therapist_profile_id' => $profile->id]);
 
         $this->actingAs($profile->user)
             ->patch(route('therapist.orders.accept', $order))

@@ -78,4 +78,16 @@ class OrderArrivalTest extends TestCase
 
         $this->assertSame('confirmed', $order->fresh()->status);
     }
+
+    public function test_pesanan_tanpa_dp_tidak_dapat_diterima(): void
+    {
+        $profile = $this->createTherapist();
+        $order = Order::factory()->pending()->create(['therapist_profile_id' => $profile->id]);
+
+        $this->actingAs($profile->user)
+            ->patch(route('therapist.orders.accept', $order))
+            ->assertSessionHas('error');
+
+        $this->assertSame('pending_approval', $order->fresh()->status);
+    }
 }

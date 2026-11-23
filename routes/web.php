@@ -8,8 +8,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
-use App\Http\Controllers\Customer\OrderCancellationController;
-use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 14
+use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
+use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 12
 use App\Http\Controllers\Customer\OrderSettlementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;

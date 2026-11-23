@@ -16,6 +16,8 @@ class DashboardController extends Controller
     {
         $settled = Transaction::where('status', 'settled');
 
+        $completed = Order::where('status', 'completed');
+
         $stats = [
             'users' => User::count(),
             'therapists_approved' => TherapistProfile::where('status', 'approved')->count(),
@@ -25,6 +27,9 @@ class DashboardController extends Controller
             'payments_total' => (float) (clone $settled)
                 ->whereIn('type', ['down_payment', 'final_payment'])
                 ->sum('amount'),
+            'commission_total' => (float) (clone $completed)->sum('platform_commission'),
+            'earning_total' => (float) (clone $completed)->sum('therapist_earning'),
+            'settled_orders' => Order::whereHas('transactions', fn ($q) => $q->where('type', 'final_payment')->where('status', 'settled'))->count(),
             'orders' => Order::count(),
             'services_active' => Service::where('is_active', true)->count(),
         ];

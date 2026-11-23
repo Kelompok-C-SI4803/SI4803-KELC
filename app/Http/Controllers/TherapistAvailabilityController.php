@@ -39,6 +39,8 @@ class TherapistAvailabilityController extends Controller
 
             $therapists = TherapistProfile::with(['user', 'timeSlots' => $matchingSlot])
                 ->where('status', 'approved')
+                // AUDIT 4: akun terapis nonaktif tidak boleh tampil
+                ->whereHas('user', fn ($q) => $q->where('is_active', true))
                 ->whereHas('serviceAreas', fn ($q) => $q->where('service_areas.id', $areaId))
                 ->whereHas('timeSlots', $matchingSlot)
                 ->get();
@@ -49,6 +51,8 @@ class TherapistAvailabilityController extends Controller
                     ->with('therapistProfile.user')
                     ->whereHas('therapistProfile', function ($q) use ($areaId) {
                         $q->where('status', 'approved')
+                            // AUDIT 4: rekomendasi juga tidak boleh memuat terapis nonaktif
+                            ->whereHas('user', fn ($u) => $u->where('is_active', true))
                             ->whereHas('serviceAreas', fn ($q2) => $q2->where('service_areas.id', $areaId));
                     })
                     ->where(function ($q) use ($date, $time) {

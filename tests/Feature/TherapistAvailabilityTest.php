@@ -89,6 +89,32 @@ class TherapistAvailabilityTest extends TestCase
         $this->search($area, $date)->assertOk()->assertDontSee('Terapis Pending');
     }
 
+    // AUDIT 4: terapis dengan akun nonaktif tidak boleh muncul di hasil pencarian
+    public function test_excludes_inactive_therapist_account(): void
+    {
+        $area = $this->area();
+        $date = now()->addDays(2)->toDateString();
+        $profile = $this->therapist('Terapis Nonaktif', $area);
+        $profile->user->update(['is_active' => false]);
+        $this->slot($profile, $date, '09:00:00', '11:00:00');
+
+        $this->search($area, $date)->assertOk()->assertDontSee('Terapis Nonaktif');
+    }
+
+    // AUDIT 4: terapis nonaktif juga tidak boleh muncul di rekomendasi slot terdekat
+    public function test_inactive_therapist_is_not_in_slot_recommendations(): void
+    {
+        $area = $this->area();
+        $profile = $this->therapist('Terapis Nonaktif Sore', $area);
+        $profile->user->update(['is_active' => false]);
+        $this->slot($profile, now()->addDays(3)->toDateString(), '14:00:00', '16:00:00');
+
+        $this->search($area, now()->addDays(2)->toDateString())
+            ->assertOk()
+            ->assertSee('Tidak ada terapis tersedia')
+            ->assertDontSee('Terapis Nonaktif Sore');
+    }
+
     public function test_excludes_therapist_from_other_area(): void
     {
         $area = $this->area('Coblong');

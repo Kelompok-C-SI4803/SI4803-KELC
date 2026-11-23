@@ -37,7 +37,10 @@ class AuditLogTest extends TestCase
         $this->actingAs($admin);
         AuditTrail::record('slot.blocked', 'time_slot');
 
-        $this->get(route('admin.audit-log.index'))->assertOk()->assertSee('slot.blocked');
+        $this->get(route('admin.audit-log.index'))
+            ->assertOk()
+            ->assertSee('slot.blocked')
+            ->assertSee('Navigasi admin');
     }
 
     public function test_tamu_diarahkan_ke_login(): void

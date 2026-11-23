@@ -48,6 +48,7 @@ class Order extends Model
         'total_amount',
         'down_payment_amount',
         'remaining_amount',
+        'commission_percent',
         'platform_commission',
         'therapist_earning',
         'status',

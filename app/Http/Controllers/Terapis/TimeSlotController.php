@@ -2,20 +2,19 @@
 
 namespace App\Http\Controllers\Terapis;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Therapist\TherapistPortalController;
 use App\Models\TimeSlot;
 use App\Support\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-class TimeSlotController extends Controller
+class TimeSlotController extends TherapistPortalController
 {
     public function update(Request $request, TimeSlot $slot)
     {
-        $user = $request->user();
+        $profile = $this->profile($request);
 
-        abort_unless($user && $user->isTherapist(), 403);
-        abort_unless((int) $user->therapistProfile?->id === (int) $slot->therapist_profile_id, 403);
+        abort_unless((int) $profile->id === (int) $slot->therapist_profile_id, 403);
 
         $data = $request->validate([
             'status' => ['required', Rule::in(['available', 'blocked'])],

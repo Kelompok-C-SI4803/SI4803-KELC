@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\Therapist;
+
+use App\Models\Order;
+use DomainException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class OrderController extends TherapistPortalController
+{
+    public function index(Request $request)
+    {
+        $profile = $this->profile($request);
+
+        $orders = Order::query()
+            ->with(['customer', 'service'])
+            ->withExists(['transactions as dp_paid' => fn ($query) => $query
+                ->where('type', 'down_payment')
+                ->where('status', 'settled')])
+            ->where('therapist_profile_id', $profile->id)
+            ->where('status', 'pending_approval')
+            ->orderBy('booking_date')
+            ->orderBy('booking_time')
+            ->get();
+
+        // PBI 19: pesanan terkonfirmasi hari ini, untuk tombol "Saya sudah tiba".
+        $todayOrders = Order::query()
+            ->with(['customer', 'service'])
+            ->where('therapist_profile_id', $profile->id)
+            ->whereIn('status', ['confirmed', 'therapist_arrived'])
+            ->whereDate('booking_date', now(Order::TIMEZONE)->toDateString())
+            ->orderBy('booking_time')
+            ->get();
+
+        return view('therapists.orders.index', compact('orders', 'todayOrders'));
+    }
+
+    public function accept(Request $request, Order $order)
+    {
+        $this->ensureOwnOrder($request, $order);
+
+        if ($order->status === 'pending_approval' && ! $order->hasPaidDownPayment()) {
+            return back()->with('error', 'Pesanan belum bisa diterima karena pelanggan belum membayar DP.');
+        }
+
+        try {
+            $order->confirm();
+        } catch (DomainException) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        return back()->with('success', "Pesanan {$order->order_number} diterima.");
+    }
+
+    public function reject(Request $request, Order $order)
+    {
+        $this->ensureOwnOrder($request, $order);
+
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'reason.required' => 'Alasan penolakan wajib diisi.',
+            'reason.min' => 'Alasan penolakan minimal 5 karakter.',
+        ]);
+
+        try {
+            $rejected = DB::transaction(function () use ($order, $data) {
+                $current = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+                if ($current->status !== 'pending_approval') {
+                    return false;
+                }
+
+                $current->cancel('therapist', $data['reason']);
+
+                return true;
+            });
+        } catch (DomainException) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        if (! $rejected) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        return back()->with('success', "Pesanan {$order->order_number} ditolak.");
+    }
+
+    /** PBI 19 AC1 — Terapis menandai sudah tiba di lokasi pelanggan. */
+    public function arrive(Request $request, Order $order)
+    {
+        $this->ensureOwnOrder($request, $order);
+
+        if (! $order->canBeMarkedArrived()) {
+            return back()->with('error', 'Tanda tiba hanya bisa dikirim untuk pesanan terkonfirmasi pada hari jadwalnya.');
+        }
+
+        try {
+            $order->markArrived();
+        } catch (DomainException) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        return back()->with('success', "Pesanan {$order->order_number} ditandai sudah tiba. Pelanggan melihatnya di halaman Pesanan Saya.");
+    }
+
+    private function ensureOwnOrder(Request $request, Order $order): void
+    {
+        abort_unless(
+            (int) $order->therapist_profile_id === (int) $this->profile($request)->id,
+            403
+        );
+    }
+}

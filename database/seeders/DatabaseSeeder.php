@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Order;
 use App\Models\PlatformSetting;
 use App\Models\Service;
 use App\Models\ServiceArea;
@@ -199,9 +198,6 @@ class DatabaseSeeder extends Seeder
 
         // 6. Terapis Ahmad siap dicari pelanggan: tarif layanan, wilayah, dan jadwal kerja (PBI 6, 8, 9, 10)
         $this->seedReadyTherapist($therapistAhmad->therapistProfile);
-
-        // 7. Satu pesanan per status untuk Terapis Ahmad (kontrak hari 1 Sprint 2)
-        $this->seedSampleOrders($therapistAhmad->therapistProfile);
     }
 
     /**
@@ -232,56 +228,5 @@ class DatabaseSeeder extends Seeder
         }
 
         app(TimeSlotGenerator::class)->generate($profile, replaceAvailable: true);
-    }
-
-    /**
-     * Satu pesanan per status untuk Terapis Ahmad, agar bisa didemokan.
-     */
-    private function seedSampleOrders(TherapistProfile $profile): void
-    {
-        $pelanggan = User::where('email', 'pelanggan.siti@pijatnetra.id')->firstOrFail();
-
-        $layanan = $profile->services()->firstOrFail();
-        $tarif = (int) $layanan->pivot->price;
-
-        $area = $profile->serviceAreas()->firstOrFail();
-        $transport = (int) $area->pivot->transport_fee;
-
-        $states = ['pending', 'confirmed', 'arrived', 'inProgress', 'completed', 'cancelled'];
-
-        // pakai slot yang sudah dibuat TimeSlotGenerator, satu slot per pesanan
-        $slots = $profile->timeSlots()
-            ->where('status', 'available')
-            ->orderBy('slot_date')->orderBy('start_time')
-            ->take(count($states))
-            ->get();
-
-        if ($slots->count() < count($states)) {
-            throw new \RuntimeException('Slot tersedia kurang dari jumlah status pesanan contoh.');
-        }
-
-        foreach ($states as $i => $state) {
-            $slot = $slots[$i];
-
-            $factory = Order::factory()->{$state}()->denganTarif($tarif, $transport);
-
-            if ($state !== 'cancelled') {
-                $factory = $factory->dpPaid();
-            }
-
-            $factory->create([
-                'customer_id' => $pelanggan->id,
-                'therapist_profile_id' => $profile->id,
-                'service_id' => $layanan->id,
-                'time_slot_id' => $slot->id,
-                'duration_minutes' => $layanan->pivot->duration_minutes,
-                'service_address' => 'Jl. Contoh No. 1, '.$area->district.', '.$area->city,
-            ]);
-
-            // slot pesanan yang dibatalkan dibiarkan tersedia
-            if ($state !== 'cancelled') {
-                $slot->update(['status' => 'booked']);
-            }
-        }
     }
 }

@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Terapis;
 
-use App\Http\Controllers\Therapist\TherapistPortalController;
+use App\Http\Controllers\Controller;
+use App\Models\TherapistProfile;
 use App\Services\TimeSlotGenerator;
 use App\Support\AuditTrail;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class TherapistScheduleController extends TherapistPortalController
+class TherapistScheduleController extends Controller
 {
     public const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -26,7 +27,7 @@ class TherapistScheduleController extends TherapistPortalController
 
     public function index(Request $request, TimeSlotGenerator $generator)
     {
-        $profile = $this->profile($request);
+        $profile = $this->therapistProfile($request);
 
         $request->validate(['minggu' => ['nullable', 'date_format:Y-m-d']]);
 
@@ -55,7 +56,7 @@ class TherapistScheduleController extends TherapistPortalController
 
     public function update(Request $request, TimeSlotGenerator $generator)
     {
-        $profile = $this->profile($request);
+        $profile = $this->therapistProfile($request);
 
         $rules = [];
         foreach (self::DAY_ORDER as $day) {
@@ -106,5 +107,14 @@ class TherapistScheduleController extends TherapistPortalController
         });
 
         return back()->with('status', 'Jam kerja berhasil disimpan dan slot waktu diperbarui.');
+    }
+
+    private function therapistProfile(Request $request): TherapistProfile
+    {
+        $user = $request->user();
+
+        abort_unless($user && $user->isTherapist(), 403);
+
+        return $user->therapistProfile ?? abort(403, 'Profil terapis belum dibuat.');
     }
 }

@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 Schedule::command('slots:generate')->dailyAt('00:05');
 Schedule::command('orders:remind')->dailyAt('07:00')->timezone('Asia/Jakarta');
+
+// PBI 24 AC2: konfirmasi otomatis selesai sesi bila pelanggan tidak merespons
+Schedule::command('orders:auto-confirm-end')->everyFiveMinutes();

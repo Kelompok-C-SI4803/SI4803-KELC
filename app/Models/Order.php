@@ -53,7 +53,10 @@ class Order extends Model
         'therapist_earning',
         'status',
         'started_at',
+        'start_requested_at',
+        'end_requested_at',
         'completed_at',
+        'completed_automatically',
         'cancellation_reason',
         'driver_tracking_url',
     ];
@@ -80,6 +83,9 @@ class Order extends Model
             'therapist_earning' => 'decimal:2',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'start_requested_at' => 'datetime',
+            'end_requested_at' => 'datetime',
+            'completed_automatically' => 'boolean',
             'notes' => 'encrypted',
         ];
     }

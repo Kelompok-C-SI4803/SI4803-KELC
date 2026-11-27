@@ -56,9 +56,14 @@
         </dl>
 
         @if ($order->status === 'pending_approval' && ! $order->hasPaidDownPayment())
-            <p style="margin-top:1rem;">
-                <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP {{ $rp($order->down_payment_amount) }}</a>
-            </p>
+            @if ($order->isDownPaymentExpired())
+                <p role="alert" style="margin-top:1rem;"><strong>Batas waktu pembayaran DP sudah lewat.</strong> Pesanan ini akan dibatalkan otomatis.</p>
+            @else
+                <p style="margin-top:1rem;">Bayar sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>, atau pesanan dibatalkan otomatis.</p>
+                <p style="margin-top:0.75rem;">
+                    <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP {{ $rp($order->down_payment_amount) }}</a>
+                </p>
+            @endif
         @endif
     </section>
 

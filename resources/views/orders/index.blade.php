@@ -67,6 +67,23 @@
 
             @include('orders._cancel', ['order' => $order])
 
+            @if ($order->status === 'pending_approval')
+                @if ($order->dp_paid)
+                    <p role="status"><strong>DP sudah dibayar.</strong> Menunggu persetujuan terapis.</p>
+                @elseif ($order->isDownPaymentExpired())
+                    <p role="alert"><strong>Batas waktu pembayaran DP sudah lewat.</strong> Pesanan ini akan dibatalkan otomatis.</p>
+                @else
+                    <p>Bayar DP sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>.</p>
+                    <p>
+                        <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</a>
+                    </p>
+                @endif
+            @endif
+
+            <p>
+                <a href="{{ route('orders.show', $order) }}" aria-label="Lihat detail pesanan {{ $order->order_number }}">Lihat detail pesanan</a>
+            </p>
+
             @if ($order->status === 'completed')
                 <p>
                     <a class="btn btn-primary" href="{{ route('orders.settlement.show', $order) }}">Pembayaran &amp; pelunasan</a>

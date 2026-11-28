@@ -31,6 +31,9 @@ class MyOrderController extends Controller
     {
         $orders = Order::query()
             ->with(['therapistProfile.user', 'service'])
+            ->withExists(['transactions as dp_paid' => fn ($query) => $query
+                ->where('type', 'down_payment')
+                ->where('status', 'settled')])
             ->where('customer_id', $request->user()->id)
             ->orderByDesc('booking_date')
             ->orderByDesc('booking_time')

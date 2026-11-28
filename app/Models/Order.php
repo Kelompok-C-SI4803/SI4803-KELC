@@ -32,6 +32,9 @@ class Order extends Model
 
     public const CANCELLATION_DEADLINE_HOURS = 48;
 
+    // PBI 12: batas waktu pembayaran DP
+    public const DP_PAYMENT_WINDOW_MINUTES = 60;
+
     public const CUSTOMER_CANCELLABLE_STATUSES = ['pending_approval', 'confirmed'];
 
     protected $fillable = [
@@ -48,11 +51,15 @@ class Order extends Model
         'total_amount',
         'down_payment_amount',
         'remaining_amount',
+        'commission_percent',
         'platform_commission',
         'therapist_earning',
         'status',
         'started_at',
+        'start_requested_at',
+        'end_requested_at',
         'completed_at',
+        'completed_automatically',
         'cancellation_reason',
         'driver_tracking_url',
     ];
@@ -79,6 +86,9 @@ class Order extends Model
             'therapist_earning' => 'decimal:2',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'start_requested_at' => 'datetime',
+            'end_requested_at' => 'datetime',
+            'completed_automatically' => 'boolean',
             'notes' => 'encrypted',
         ];
     }
@@ -201,6 +211,24 @@ class Order extends Model
             ->where('type', 'down_payment')
             ->where('status', 'settled')
             ->exists();
+    }
+
+    /** PBI 12 — Batas bayar DP: 60 menit sejak pesanan dibuat (ditampilkan dalam WIB). */
+    public function dpPaymentDeadline(): Carbon
+    {
+        return $this->created_at->copy()
+            ->addMinutes(self::DP_PAYMENT_WINDOW_MINUTES)
+            ->setTimezone(self::TIMEZONE);
+    }
+
+    /** PBI 12 — DP belum dibayar dan batas waktunya sudah lewat. */
+    public function isDownPaymentExpired(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return $this->status === 'pending_approval'
+            && ! $this->hasPaidDownPayment()
+            && $sekarang->greaterThan($this->dpPaymentDeadline());
     }
 
     /**

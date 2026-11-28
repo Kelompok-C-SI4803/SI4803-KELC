@@ -22,12 +22,15 @@ class OrderCancellationController extends Controller
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
+        // Dicek sebelum batal, karena pembatalan menandai DP sebagai refunded.
+        $dpPaid = $order->hasPaidDownPayment();
+
         try {
             $order->cancelByCustomer($data['reason'] ?? null);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('status', 'Pesanan dibatalkan. DP akan dikembalikan penuh.');
+        return back()->with('status', $dpPaid ? 'Pesanan dibatalkan. DP akan dikembalikan penuh.' : 'Pesanan dibatalkan.');
     }
 }

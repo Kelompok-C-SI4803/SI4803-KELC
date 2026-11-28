@@ -28,8 +28,12 @@ class OrderController extends TherapistPortalController
         $todayOrders = Order::query()
             ->with(['customer', 'service'])
             ->where('therapist_profile_id', $profile->id)
-            ->whereIn('status', ['confirmed', 'therapist_arrived'])
-            ->whereDate('booking_date', now(Order::TIMEZONE)->toDateString())
+            ->where(function ($query) {
+                $query->where(function ($hariIni) {
+                    $hariIni->where('status', 'confirmed')
+                        ->whereDate('booking_date', now(Order::TIMEZONE)->toDateString());
+                })->orWhereIn('status', ['therapist_arrived', 'in_progress']); // PBI 23 & 24: sesi yang belum selesai tetap tampil walau hari berganti
+            })
             ->orderBy('booking_time')
             ->get();
 

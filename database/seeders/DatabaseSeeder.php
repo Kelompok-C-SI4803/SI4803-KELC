@@ -269,14 +269,21 @@ class DatabaseSeeder extends Seeder
                 $factory = $factory->dpPaid();
             }
 
-            $factory->create([
+            $atribut = [
                 'customer_id' => $pelanggan->id,
                 'therapist_profile_id' => $profile->id,
                 'service_id' => $layanan->id,
                 'time_slot_id' => $slot->id,
                 'duration_minutes' => $layanan->pivot->duration_minutes,
                 'service_address' => 'Jl. Contoh No. 1, '.$area->district.', '.$area->city,
-            ]);
+            ];
+
+            // PBI 24: tombol "Selesai" baru aktif setelah durasi pesanan habis, jadi sesi contoh dibuat sudah melewatinya.
+            if ($state === 'inProgress') {
+                $atribut['started_at'] = now()->subMinutes((int) $layanan->pivot->duration_minutes + 5);
+            }
+
+            $factory->create($atribut);
 
             // slot pesanan yang dibatalkan dibiarkan tersedia
             if ($state !== 'cancelled') {

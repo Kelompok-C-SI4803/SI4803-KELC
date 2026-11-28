@@ -10,12 +10,14 @@ use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
 use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 12
-use App\Http\Controllers\Customer\OrderSettlementController;
+use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSessionController; // PBI 23 & 24
+use App\Http\Controllers\Customer\OrderSettlementController; // PBI 26
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\NotificationController;
 use App\Http\Controllers\Therapist\OrderController;
+use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController; // PBI 23 & 24
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\Therapist\VerificationStatusController;
@@ -180,4 +182,21 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/pesan', [OrderBookingController::class, 'store'])->name('orders.store');
     Route::get('/pesanan/{order}', [OrderBookingController::class, 'show'])
         ->whereNumber('order')->name('orders.show');
+});
+
+// ==========================================
+// PBI 23 & PBI 24: Start Sesi & End Sesi (Muhammad Aditya Wildan)
+// ==========================================
+Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->prefix('portal-terapis')->name('therapist.')->group(function () {
+    Route::patch('pesanan/{order}/mulai', [TherapistOrderSessionController::class, 'start'])
+        ->whereNumber('order')->name('orders.start');
+    Route::patch('pesanan/{order}/selesai', [TherapistOrderSessionController::class, 'end'])
+        ->whereNumber('order')->name('orders.end');
+});
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::patch('/pesanan/{order}/konfirmasi-mulai', [CustomerOrderSessionController::class, 'confirmStart'])
+        ->whereNumber('order')->name('orders.confirm-start');
+    Route::patch('/pesanan/{order}/konfirmasi-selesai', [CustomerOrderSessionController::class, 'confirmEnd'])
+        ->whereNumber('order')->name('orders.confirm-end');
 });

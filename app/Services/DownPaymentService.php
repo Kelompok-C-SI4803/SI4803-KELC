@@ -28,6 +28,10 @@ class DownPaymentService
                 throw new DomainException('DP pesanan ini sudah dibayar.');
             }
 
+            if ($order->isDownPaymentExpired()) {
+                throw new DomainException('Batas waktu pembayaran DP sudah lewat. Pesanan ini akan dibatalkan otomatis.');
+            }
+
             // AC3: dibulatkan ke rupiah, DP + sisa selalu sama dengan total.
             $total = (int) round((float) $order->total_amount);
             $dp = (int) round((float) $order->down_payment_amount);

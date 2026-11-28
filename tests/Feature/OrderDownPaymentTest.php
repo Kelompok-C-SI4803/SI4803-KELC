@@ -131,4 +131,16 @@ class OrderDownPaymentTest extends TestCase
         $this->assertStringNotContainsString('Nyeri punggung', $mentah);
         $this->assertSame('Nyeri punggung bawah sejak seminggu', $order->fresh()->notes);
     }
+
+    public function test_dp_tidak_bisa_dibayar_setelah_batas_waktu(): void
+    {
+        $pelanggan = $this->pelanggan();
+        $order = $this->pesanan($pelanggan);
+
+        $this->travel(Order::DP_PAYMENT_WINDOW_MINUTES + 1)->minutes();
+
+        $this->bayarDp($pelanggan, $order)->assertSessionHas('error');
+
+        $this->assertSame(0, Transaction::where('order_id', $order->id)->count());
+    }
 }

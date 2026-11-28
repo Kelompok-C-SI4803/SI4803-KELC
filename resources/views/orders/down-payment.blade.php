@@ -39,7 +39,16 @@
             <div class="alert alert-status" role="note">
                 DP tidak dapat dibayar untuk pesanan dengan status saat ini: {{ $order->status }}.
             </div>
+        @elseif($order->isDownPaymentExpired())
+            <div class="alert alert-danger" role="alert">
+                Batas waktu pembayaran DP sudah lewat. Pesanan ini akan dibatalkan otomatis.
+            </div>
         @else
+            <div class="alert alert-status" role="note">
+                Bayar DP sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>.
+                Jika tidak, pesanan dibatalkan otomatis dan slot dilepas.
+            </div>
+
             <form method="POST" action="{{ route('orders.down-payment.store', $order) }}" novalidate
                   onsubmit="const b = this.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Memproses...';">
                 @csrf

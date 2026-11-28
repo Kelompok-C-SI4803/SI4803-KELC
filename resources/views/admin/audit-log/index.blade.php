@@ -60,7 +60,7 @@
                 <tbody>
                     @forelse ($logs as $log)
                         <tr>
-                            <td>{{ $log->created_at->format('d/m/Y H:i') }}</td>
+                            <td>{{ $log->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</td>
                             <td>{{ $log->user?->name ?? 'Sistem' }}</td>
                             <td>{{ $log->action }}</td>
                             <td>{{ $log->entity_type }} {{ $log->entity_id }}</td>

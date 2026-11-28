@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Customer;
 
-use App\Http\Controllers\Customer\OrderBookingController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
@@ -75,6 +74,8 @@ class OrderBookingController extends Controller
             // total = tarif + transport, DP sesuai pengaturan platform, sisa = total - DP
             $total = (float) $service->pivot->price + (float) $area->pivot->transport_fee;
             $dp = round($total * $this->dpPercent() / 100, 2);
+            // Komisi dikunci saat pesan, supaya perubahan pengaturan nanti tidak memengaruhi pesanan ini.
+            $commissionPercent = (float) PlatformSetting::get('platform_commission_percent', 10);
 
             $order = Order::create([
                 'order_number' => $this->newOrderNumber(),
@@ -90,6 +91,7 @@ class OrderBookingController extends Controller
                 'total_amount' => $total,
                 'down_payment_amount' => $dp,
                 'remaining_amount' => $total - $dp,
+                'commission_percent' => $commissionPercent,
                 'status' => 'pending_approval',
             ]);
 

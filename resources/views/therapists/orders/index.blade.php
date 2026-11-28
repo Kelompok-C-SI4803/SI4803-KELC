@@ -31,10 +31,10 @@
     @endif
 
     {{-- PBI 19: pesanan hari ini --}}
-    <h2>Pesanan hari ini</h2>
+    <h2>Pesanan hari ini dan sesi berjalan</h2>
     @forelse ($todayOrders as $order)
         <article class="order-card" aria-labelledby="hari-ini-{{ $order->id }}">
-            <h3 id="hari-ini-{{ $order->id }}">Pesanan {{ $order->order_number }}, pukul {{ substr($order->booking_time, 0, 5) }}</h3>
+            <h3 id="hari-ini-{{ $order->id }}">Pesanan {{ $order->order_number }}, {{ $order->booking_date->format('d/m/Y') }} pukul {{ substr($order->booking_time, 0, 5) }}</h3>
             <dl class="order-meta">
                 <dt>Pelanggan</dt>
                 <dd>{{ $order->customer->name }}</dd>
@@ -49,7 +49,7 @@
                     <button type="submit" class="btn btn-primary" aria-label="Saya sudah tiba untuk pesanan {{ $order->order_number }}">Saya sudah tiba</button>
                 </form>
             @else
-                <p role="status"><strong>Anda sudah menandai tiba.</strong> Menunggu sesi dimulai.</p>
+                @include('therapists.orders._session', ['order' => $order])
             @endif
         </article>
     @empty

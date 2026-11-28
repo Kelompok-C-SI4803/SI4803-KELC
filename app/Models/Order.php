@@ -2,15 +2,37 @@
 
 namespace App\Models;
 
+use App\Notifications\NewOrderNotification;
+use App\Notifications\OrderCancelledNotification;
+use App\Support\AuditTrail;
+use Carbon\Carbon;
+use DomainException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class Order extends Model
 {
     use HasFactory;
+
+    public const TRANSITIONS = [
+        'pending_approval' => ['confirmed', 'cancelled_by_customer', 'cancelled_by_therapist'],
+        'confirmed' => ['therapist_arrived', 'cancelled_by_customer', 'cancelled_by_therapist'],
+        'therapist_arrived' => ['in_progress', 'customer_no_show'],
+        'in_progress' => ['completed'],
+    ];
+
+    // PBI 14: pembatalan pelanggan
+    public const TIMEZONE = 'Asia/Jakarta';
+
+    public const CANCELLATION_DEADLINE_HOURS = 48;
+
+    public const CUSTOMER_CANCELLABLE_STATUSES = ['pending_approval', 'confirmed'];
 
     protected $fillable = [
         'order_number',
@@ -35,6 +57,16 @@ class Order extends Model
         'driver_tracking_url',
     ];
 
+    /** PBI 22 — Terapis diberi tahu setiap ada pesanan baru, dari mana pun pesanan dibuat. */
+    protected static function booted(): void
+    {
+        static::created(function (Order $order) {
+            if ($order->status === 'pending_approval') {
+                $order->therapistProfile?->user?->notify(new NewOrderNotification($order));
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -47,6 +79,7 @@ class Order extends Model
             'therapist_earning' => 'decimal:2',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'notes' => 'encrypted',
         ];
     }
 
@@ -78,5 +111,174 @@ class Order extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);
+    }
+
+    public function canTransitionTo(string $status): bool
+    {
+        return in_array($status, self::TRANSITIONS[$this->status] ?? [], true);
+    }
+
+    public function confirm(): static
+    {
+        return $this->transitionTo('confirmed', 'order.confirmed');
+    }
+
+    public function markArrived(): static
+    {
+        return $this->transitionTo('therapist_arrived', 'order.arrived');
+    }
+
+    public function start(): static
+    {
+        return $this->transitionTo('in_progress', 'order.started', ['started_at' => now()]);
+    }
+
+    public function finish(): static
+    {
+        return $this->transitionTo('completed', 'order.completed', ['completed_at' => now()]);
+    }
+
+    public function cancel(string $oleh, string $alasan): static
+    {
+        $status = match ($oleh) {
+            'customer' => 'cancelled_by_customer',
+            'therapist' => 'cancelled_by_therapist',
+            default => throw new InvalidArgumentException('Pembatal harus customer atau therapist.'),
+        };
+
+        return DB::transaction(function () use ($status, $alasan) {
+            $this->transitionTo($status, 'order.cancelled', ['cancellation_reason' => $alasan]);
+
+            $slot = $this->timeSlot;
+
+            if ($slot?->status === 'booked') {
+                $slot->update(['status' => 'available']);
+            }
+
+            return $this;
+        });
+    }
+
+    /**
+     * PBI 14 — Waktu mulai sesi. booking_date dan booking_time disimpan sebagai
+     * waktu setempat, jadi dibaca sebagai Asia/Jakarta (bukan UTC bawaan aplikasi).
+     */
+    public function scheduledStart(): Carbon
+    {
+        return Carbon::parse(
+            $this->booking_date->format('Y-m-d').' '.$this->booking_time,
+            self::TIMEZONE,
+        );
+    }
+
+    /** PBI 14 — Batas akhir pembatalan: 48 jam (2 hari) sebelum sesi dimulai. */
+    public function cancellationDeadline(): Carbon
+    {
+        return $this->scheduledStart()->subHours(self::CANCELLATION_DEADLINE_HOURS);
+    }
+
+    /** PBI 19 AC1 — Tombol "sudah tiba" hanya untuk pesanan confirmed di hari-H (WIB). */
+    public function canBeMarkedArrived(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return $this->status === 'confirmed'
+            && $this->booking_date->toDateString() === $sekarang->copy()->setTimezone(self::TIMEZONE)->toDateString();
+    }
+
+    public function canBeCancelledByCustomer(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)
+            && $sekarang->lessThanOrEqualTo($this->cancellationDeadline());
+    }
+
+    /** PBI 12 — DP sudah dibayar (transaksi down_payment berstatus settled). */
+    public function hasPaidDownPayment(): bool
+    {
+        return $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')
+            ->exists();
+    }
+
+    /**
+     * PBI 14 — Pembatalan oleh pelanggan: cek batas H-2, ubah status, bebaskan slot,
+     * dan kembalikan DP penuh. Semuanya dalam satu transaksi.
+     */
+    public function cancelByCustomer(?string $alasan = null, ?Carbon $sekarang = null): static
+    {
+        if (! in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)) {
+            throw new DomainException('Pesanan dengan status ini tidak dapat dibatalkan oleh pelanggan.');
+        }
+
+        if (! $this->canBeCancelledByCustomer($sekarang)) {
+            throw new DomainException(
+                'Pesanan tidak dapat dibatalkan karena jadwal kurang dari 2 hari lagi.'
+            );
+        }
+
+        DB::transaction(function () use ($alasan) {
+            $this->cancel('customer', filled($alasan) ? $alasan : 'Dibatalkan oleh pelanggan');
+            $this->refundDownPayment();
+        });
+
+        // PBI 22 — dikirim setelah commit agar tidak ada notifikasi untuk pembatalan yang gagal.
+        $this->therapistProfile?->user?->notify(new OrderCancelledNotification($this));
+
+        return $this;
+    }
+
+    /** DP yang sudah lunas dikembalikan penuh; DP asli ditandai refunded. */
+    private function refundDownPayment(): void
+    {
+        $uangMuka = $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($uangMuka as $dp) {
+            $refund = Transaction::create([
+                'transaction_number' => 'REF-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6)),
+                'order_id' => $this->id,
+                'user_id' => $dp->user_id,
+                'type' => 'refund',
+                'amount' => $dp->amount,
+                'payment_method' => $dp->payment_method,
+                'status' => 'settled',
+                'settled_at' => now(),
+                'notes' => 'Pengembalian DP penuh: pembatalan oleh pelanggan',
+            ]);
+
+            $dp->update(['status' => 'refunded']);
+
+            AuditTrail::record(
+                'order.refunded',
+                'order',
+                $this->id,
+                ['dp_status' => 'settled'],
+                ['dp_status' => 'refunded', 'refund_transaction_id' => $refund->id, 'amount' => $refund->amount],
+            );
+        }
+    }
+
+    private function transitionTo(string $to, string $action, array $extra = []): static
+    {
+        DB::transaction(function () use ($to, $action, $extra) {
+            $current = static::query()->lockForUpdate()->findOrFail($this->getKey());
+
+            if (! $current->canTransitionTo($to)) {
+                throw new DomainException("Pesanan berstatus {$current->status} tidak dapat diubah menjadi {$to}.");
+            }
+
+            $from = $current->status;
+            $current->update(['status' => $to] + $extra);
+
+            AuditTrail::record($action, 'order', $current->id, ['status' => $from], ['status' => $to] + $extra);
+        });
+
+        return $this->refresh();
     }
 }

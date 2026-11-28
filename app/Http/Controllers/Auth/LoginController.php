@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,17 +39,6 @@ class LoginController extends Controller
 
         $remember = $request->boolean('remember');
 
-        // Check if user exists and is active before authentication
-        $user = User::where('email', strtolower($credentials['email']))->first();
-
-        if ($user && ! $user->is_active) {
-            RateLimiter::hit($this->throttleKey($request));
-
-            throw ValidationException::withMessages([
-                'email' => 'Akun Anda saat ini dinonaktifkan. Silakan hubungi administrator.',
-            ]);
-        }
-
         if (! Auth::attempt([
             'email' => strtolower($credentials['email']),
             'password' => $credentials['password'],
@@ -59,6 +47,16 @@ class LoginController extends Controller
 
             throw ValidationException::withMessages([
                 'email' => 'Kombinasi email dan kata sandi yang Anda masukkan tidak sesuai.',
+            ]);
+        }
+
+        // Audit 5: cek status akun setelah sandi benar, agar email terdaftar tidak bocor.
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey($request));
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda saat ini dinonaktifkan. Silakan hubungi administrator.',
             ]);
         }
 

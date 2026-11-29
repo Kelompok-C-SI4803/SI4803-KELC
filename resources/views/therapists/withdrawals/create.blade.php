@@ -12,7 +12,7 @@
 
 @section('content')
     <h1>Tarik Saldo</h1>
-    <p class="form-hint">Ajukan penarikan saldo pendapatan ke dompet digital Anda. Saldo langsung dikurangi, lalu pengajuan diproses admin.</p>
+    <p class="form-hint">Ajukan penarikan saldo pendapatan ke dompet digital Anda. Saldo langsung dikurangi dan penarikan otomatis diproses.</p>
 
     @if ($errors->any())
         <div class="alert alert-danger" role="alert">

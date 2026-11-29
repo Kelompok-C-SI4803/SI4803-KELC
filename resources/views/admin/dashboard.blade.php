@@ -56,4 +56,77 @@
         <a class="btn btn-primary" href="{{ route('admin.services.index') }}">Kelola Katalog Layanan</a>
         <a class="btn btn-secondary" href="{{ route('admin.commission.edit') }}">Atur Komisi Platform</a>
     </div>
+
+    <h2 class="section-title" id="judul-pesanan">Pesanan</h2>
+
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <div>
+                <strong>Galat:</strong> periksa pilihan filter.
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
+    <form method="GET" action="{{ route('admin.dashboard') }}" class="form-card">
+        <div class="form-group">
+            <label for="status" class="form-label">Filter status pesanan</label>
+            <select id="status" name="status" class="form-control">
+                <option value="">Semua status</option>
+                @foreach ($statusLabels as $value => $label)
+                    <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Terapkan filter</button>
+        </div>
+    </form>
+
+    <div class="table-card" style="margin-top: 1rem;">
+        <div class="table-scroll">
+            <table class="data-table" aria-labelledby="judul-pesanan">
+                <caption>Daftar pesanan, terbaru di atas</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">No. Pesanan</th>
+                        <th scope="col">Pelanggan</th>
+                        <th scope="col">Terapis</th>
+                        <th scope="col">Layanan</th>
+                        <th scope="col">Jadwal</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $order)
+                        <tr>
+                            <th scope="row">{{ $order->order_number }}</th>
+                            <td>{{ $order->customer?->name ?? '-' }}</td>
+                            <td>{{ $order->therapistProfile?->user?->name ?? '-' }}</td>
+                            <td>{{ $order->service?->name ?? '-' }}</td>
+                            <td>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</td>
+                            <td>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+                            <td>{{ $statusLabels[$order->status] ?? $order->status }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7">Belum ada pesanan{{ request('status') ? ' dengan status ini' : '' }}.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pager">
+        @if ($orders->previousPageUrl())
+            <a class="btn btn-secondary btn-sm" href="{{ $orders->previousPageUrl() }}">Halaman sebelumnya</a>
+        @endif
+        @if ($orders->nextPageUrl())
+            <a class="btn btn-secondary btn-sm" href="{{ $orders->nextPageUrl() }}">Halaman berikutnya</a>
+        @endif
+    </div>
 @endsection

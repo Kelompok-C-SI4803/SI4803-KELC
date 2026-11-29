@@ -50,6 +50,8 @@
             ['Komisi', 'admin.commission.edit', 'admin.commission.*'],
             ['Riwayat Konfigurasi', 'admin.history', 'admin.history'],
             ['Verifikasi Terapis', 'admin.therapists.verification', 'admin.therapists.*'],
+            ['Pengguna', 'admin.users.index', 'admin.users.*'],
+            ['Moderasi Ulasan', 'admin.reviews.index', 'admin.reviews.*'],  
             ['Log Audit', 'admin.audit-log.index', 'admin.audit-log.*'],
         ];
     @endphp

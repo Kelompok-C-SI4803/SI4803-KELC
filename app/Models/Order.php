@@ -170,6 +170,33 @@ class Order extends Model
     }
 
     /**
+     * Kontrak Sprint 3 (PBI 20) — terapis membatalkan pesanan: status, alasan wajib, slot dilepas,
+     * tercatat di audit log. Pengembalian DP penuh ke pelanggan dikerjakan PBI 20.
+     */
+    public function cancelByTherapist(string $alasan): static
+    {
+        if (blank($alasan)) {
+            throw new InvalidArgumentException('Alasan pembatalan oleh terapis wajib diisi.');
+        }
+
+        return $this->cancel('therapist', $alasan);
+    }
+
+    /**
+     * Kontrak Sprint 3 (PBI 17/18) — pelanggan tidak ada di lokasi. Hanya dari status therapist_arrived.
+     * Keterangan disimpan di cancellation_reason; slot tidak dilepas karena jadwalnya sudah terpakai.
+     * Kompensasi (PBI 17) dan batas waktu laporan 15 menit (PBI 18) bukan bagian kontrak ini.
+     */
+    public function markNoShow(string $keterangan): static
+    {
+        if (blank($keterangan)) {
+            throw new InvalidArgumentException('Keterangan pelanggan tidak ada di lokasi wajib diisi.');
+        }
+
+        return $this->transitionTo('customer_no_show', 'order.no_show', ['cancellation_reason' => $keterangan]);
+    }
+
+    /**
      * PBI 14 — Waktu mulai sesi. booking_date dan booking_time disimpan sebagai
      * waktu setempat, jadi dibaca sebagai Asia/Jakarta (bukan UTC bawaan aplikasi).
      */

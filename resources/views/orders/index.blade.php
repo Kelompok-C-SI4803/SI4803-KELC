@@ -88,6 +88,9 @@
             @if ($order->status === 'completed')
                 <p>
                     <a class="btn btn-primary" href="{{ route('orders.settlement.show', $order) }}">Pembayaran &amp; pelunasan</a>
+                    <a class="btn btn-secondary" href="{{ route('reviews.create', $order) }}">
+                        {{ $order->review()->exists() ? 'Lihat ulasan' : 'Beri ulasan' }} pesanan {{ $order->order_number }}
+                    </a>
                 </p>
             @endif
         </article>

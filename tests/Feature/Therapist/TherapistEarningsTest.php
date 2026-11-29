@@ -116,7 +116,7 @@ class TherapistEarningsTest extends TestCase
             'type' => 'withdrawal',
             'amount' => 80000,
             'payment_method' => 'e_wallet',
-            'status' => 'pending',
+            'status' => 'settled',
             'destination_provider' => 'gopay',
             'destination_account' => '081234567890',
         ]);
@@ -127,7 +127,7 @@ class TherapistEarningsTest extends TestCase
             ->assertSee('GoPay')
             ->assertSee('7890')
             ->assertDontSee('081234567890')
-            ->assertSee('Menunggu diproses');
+            ->assertSee('Selesai');
     }
 
     public function test_format_bulan_tidak_valid_tidak_menyebabkan_error(): void

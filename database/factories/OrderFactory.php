@@ -107,6 +107,21 @@ class OrderFactory extends Factory
         ]);
     }
 
+    /** Kontrak Sprint 3 — pesanan yang dibatalkan terapis. */
+    public function cancelledByTherapist(): static
+    {
+        return $this->cancelled('therapist');
+    }
+
+    /** Kontrak Sprint 3 — pelanggan tidak ada di lokasi. */
+    public function noShow(): static
+    {
+        return $this->state(fn () => [
+            'status' => 'customer_no_show',
+            'cancellation_reason' => 'Pelanggan tidak ada di lokasi (data contoh)',
+        ]);
+    }
+
     /** PBI 12 — pesanan yang DP-nya sudah dibayar (transaksi down_payment settled). */
     public function dpPaid(): static
     {

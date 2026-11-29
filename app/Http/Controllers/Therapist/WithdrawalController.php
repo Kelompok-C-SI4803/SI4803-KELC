@@ -55,6 +55,6 @@ class WithdrawalController extends TherapistPortalController
         }
 
         return redirect()->route('therapist.earnings.index')
-            ->with('success', 'Pengajuan penarikan Rp '.number_format((int) $data['amount'], 0, ',', '.').' berhasil dan menunggu diproses admin.');
+            ->with('success', 'Penarikan Rp '.number_format((int) $data['amount'], 0, ',', '.').' ke '.WithdrawalService::PROVIDERS[$data['ewallet_provider']].' berhasil diproses.');
     }
 }

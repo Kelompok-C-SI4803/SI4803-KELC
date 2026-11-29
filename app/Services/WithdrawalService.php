@@ -33,7 +33,7 @@ class WithdrawalService
         }
 
         return DB::transaction(function () use ($therapist, $amount, $provider, $account) {
-            // Memanggil kontrak TherapistWallet::debit() untuk lockForUpdate, pengurangan saldo, dan transaksi awal.
+            // Memanggil kontrak TherapistWallet::debit() (status langsung 'settled' & saldo berkurang).
             $withdrawal = TherapistWallet::debit(
                 therapist: $therapist,
                 amount: $amount,
@@ -42,10 +42,8 @@ class WithdrawalService
                 method: 'e_wallet',
             );
 
-            // Sesuaikan status menjadi pending (menunggu diproses admin) dan simpan tujuan e-wallet terenkripsi.
+            // Simpan tujuan e-wallet terenkripsi (status tetap 'settled' otomatis).
             $withdrawal->update([
-                'status' => 'pending',
-                'settled_at' => null,
                 'destination_provider' => $provider,
                 'destination_account' => $account,
             ]);

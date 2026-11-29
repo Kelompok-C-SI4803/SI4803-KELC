@@ -35,7 +35,7 @@ class WithdrawalTest extends TestCase
         ]);
     }
 
-    public function test_pengajuan_mengurangi_saldo_dan_membuat_transaksi_pending(): void
+    public function test_pengajuan_mengurangi_saldo_dan_membuat_transaksi_settled(): void
     {
         $profile = $this->terapisDenganSaldo(100000);
 
@@ -47,7 +47,7 @@ class WithdrawalTest extends TestCase
         $this->assertDatabaseHas('transactions', [
             'user_id' => $profile->user_id,
             'type' => 'withdrawal',
-            'status' => 'pending',
+            'status' => 'settled',
             'amount' => 80000,
             'payment_method' => 'e_wallet',
             'destination_provider' => 'gopay',

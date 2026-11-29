@@ -91,6 +91,7 @@ class User extends Authenticatable
                 ['label' => 'Pesanan Masuk', 'route' => 'therapist.orders.index'],
                 ['label' => 'Wilayah Layanan', 'route' => 'therapist.areas.edit'],
                 ['label' => 'Tarif Layanan', 'route' => 'therapist.pricing.edit'],
+                ['label' => 'Ulasan Saya', 'route' => 'therapist.reviews.index'],
             ];
         }
 

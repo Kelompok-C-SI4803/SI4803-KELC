@@ -20,6 +20,7 @@ use App\Http\Controllers\Therapist\NotificationController;
 use App\Http\Controllers\Therapist\OrderController;
 use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController; // PBI 23 & 24
 use App\Http\Controllers\Therapist\PricingController;
+use App\Http\Controllers\Therapist\ReviewController as TherapistReviewController; // PBI 31
 use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\Therapist\VerificationStatusController;
 use App\Http\Controllers\TherapistAvailabilityController;
@@ -122,6 +123,9 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
     Route::patch('pesanan/{order}/tiba', [OrderController::class, 'arrive'])
         ->whereNumber('order')->name('orders.arrive');
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+
+    // PBI 31: terapis melihat ulasan
+    Route::get('ulasan', [TherapistReviewController::class, 'index'])->name('reviews.index');
 });
 
 // ==========================================

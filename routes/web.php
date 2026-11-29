@@ -26,6 +26,7 @@ use App\Http\Controllers\Therapist\VerificationStatusController;
 use App\Http\Controllers\TherapistAvailabilityController;
 use App\Http\Controllers\TherapistProfileController;
 use App\Http\Controllers\TherapistSearchController;
+use App\Http\Controllers\Webhook\MidtransWebhookController;
 use App\Http\Middleware\EnsureTherapistApproved;
 use Illuminate\Support\Facades\Route;
 
@@ -118,6 +119,10 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
         ->whereNumber('order')->name('orders.accept');
     Route::patch('pesanan/{order}/tolak', [OrderController::class, 'reject'])
         ->whereNumber('order')->name('orders.reject');
+
+    // PBI 20: terapis batal darurat
+    Route::patch('pesanan/{order}/batal-darurat', [OrderController::class, 'emergencyCancel'])
+        ->whereNumber('order')->name('orders.emergency-cancel');
 
     // PBI 19: terapis tiba di lokasi · PBI 22: notifikasi terapis
     Route::patch('pesanan/{order}/tiba', [OrderController::class, 'arrive'])
@@ -215,3 +220,8 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/pesanan/{order}/ulasan', [ReviewController::class, 'store'])
         ->whereNumber('order')->name('reviews.store');
 });
+
+// R3: notifikasi pembayaran Midtrans (tanpa auth; diamankan signature)
+Route::post('/webhook/midtrans', MidtransWebhookController::class)
+    ->middleware('throttle:60,1')
+    ->name('webhooks.midtrans');

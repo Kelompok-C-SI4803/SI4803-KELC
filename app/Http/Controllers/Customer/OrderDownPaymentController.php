@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\DownPaymentService;
 use App\Services\OrderSettlementService;
+use App\Services\Payment\MidtransGateway;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,14 +29,24 @@ class OrderDownPaymentController extends Controller
         return view('orders.down-payment', [
             'order' => $order,
             'payment' => $order->transactions->where('type', 'down_payment')->where('status', 'settled')->first(),
+            'pendingPayment' => $order->transactions->where('type', 'down_payment')->where('status', 'pending')->first(),
             'methods' => OrderSettlementService::METHODS,
+            'gatewayEnabled' => MidtransGateway::enabled(),
             'dpPercent' => (int) round((float) $order->down_payment_amount / $total * 100),
         ]);
     }
 
-    public function store(Request $request, Order $order, DownPaymentService $service): RedirectResponse
+    public function store(Request $request, Order $order, DownPaymentService $service, MidtransGateway $gateway): RedirectResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 403);
+
+        if (MidtransGateway::enabled()) {
+            try {
+                return redirect()->away($service->mulaiGateway($order, $gateway));
+            } catch (DomainException $e) {
+                return back()->with('error', $e->getMessage());
+            }
+        }
 
         $data = $request->validate([
             'payment_method' => ['required', Rule::in(array_keys(OrderSettlementService::METHODS))],

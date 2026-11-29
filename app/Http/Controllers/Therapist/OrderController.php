@@ -37,7 +37,16 @@ class OrderController extends TherapistPortalController
             ->orderBy('booking_time')
             ->get();
 
-        return view('therapists.orders.index', compact('orders', 'todayOrders'));
+        // PBI 20: semua pesanan terkonfirmasi, untuk pembatalan darurat.
+        $confirmedOrders = Order::query()
+            ->with(['customer', 'service'])
+            ->where('therapist_profile_id', $profile->id)
+            ->where('status', 'confirmed')
+            ->orderBy('booking_date')
+            ->orderBy('booking_time')
+            ->get();
+
+        return view('therapists.orders.index', compact('orders', 'todayOrders', 'confirmedOrders'));
     }
 
     public function accept(Request $request, Order $order)
@@ -76,7 +85,7 @@ class OrderController extends TherapistPortalController
                     return false;
                 }
 
-                $current->cancel('therapist', $data['reason']);
+                $current->cancelByTherapist($data['reason']);
 
                 return true;
             });
@@ -89,6 +98,41 @@ class OrderController extends TherapistPortalController
         }
 
         return back()->with('success', "Pesanan {$order->order_number} ditolak.");
+    }
+
+    /** PBI 20 — Terapis membatalkan pesanan terkonfirmasi secara darurat; DP kembali penuh. */
+    public function emergencyCancel(Request $request, Order $order)
+    {
+        $this->ensureOwnOrder($request, $order);
+
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'reason.required' => 'Alasan pembatalan wajib diisi.',
+            'reason.min' => 'Alasan pembatalan minimal 5 karakter.',
+        ]);
+
+        try {
+            $dibatalkan = DB::transaction(function () use ($order, $data) {
+                $current = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+                if ($current->status !== 'confirmed') {
+                    return false;
+                }
+
+                $current->cancelByTherapist($data['reason']);
+
+                return true;
+            });
+        } catch (DomainException) {
+            return back()->with('error', 'Pesanan ini sudah diproses.');
+        }
+
+        if (! $dibatalkan) {
+            return back()->with('error', 'Pembatalan darurat hanya untuk pesanan yang sudah terkonfirmasi.');
+        }
+
+        return back()->with('success', "Pesanan {$order->order_number} dibatalkan. DP pelanggan dikembalikan penuh dan slot dilepas.");
     }
 
     /** PBI 19 AC1 — Terapis menandai sudah tiba di lokasi pelanggan. */

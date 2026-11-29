@@ -170,8 +170,8 @@ class Order extends Model
     }
 
     /**
-     * Kontrak Sprint 3 (PBI 20) — terapis membatalkan pesanan: status, alasan wajib, slot dilepas,
-     * tercatat di audit log. Pengembalian DP penuh ke pelanggan dikerjakan PBI 20.
+     * PBI 20 — terapis membatalkan pesanan: status, alasan wajib, slot dilepas, DP dikembalikan penuh.
+     * Semuanya dalam satu transaksi DB.
      */
     public function cancelByTherapist(string $alasan): static
     {
@@ -179,7 +179,12 @@ class Order extends Model
             throw new InvalidArgumentException('Alasan pembatalan oleh terapis wajib diisi.');
         }
 
-        return $this->cancel('therapist', $alasan);
+        DB::transaction(function () use ($alasan) {
+            $this->cancel('therapist', $alasan);
+            $this->refundDownPayment('Pengembalian DP penuh: pembatalan oleh terapis');
+        });
+
+        return $this;
     }
 
     /**
@@ -240,6 +245,14 @@ class Order extends Model
             ->exists();
     }
 
+    public function hasPendingDownPayment(): bool
+    {
+        return $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'pending')
+            ->exists();
+    }
+
     /** PBI 12 — Batas bayar DP: 60 menit sejak pesanan dibuat (ditampilkan dalam WIB). */
     public function dpPaymentDeadline(): Carbon
     {
@@ -286,7 +299,7 @@ class Order extends Model
     }
 
     /** DP yang sudah lunas dikembalikan penuh; DP asli ditandai refunded. */
-    private function refundDownPayment(): void
+    public function refundDownPayment(string $catatan = 'Pengembalian DP penuh: pembatalan oleh pelanggan'): void
     {
         $uangMuka = $this->transactions()
             ->where('type', 'down_payment')
@@ -304,7 +317,7 @@ class Order extends Model
                 'payment_method' => $dp->payment_method,
                 'status' => 'settled',
                 'settled_at' => now(),
-                'notes' => 'Pengembalian DP penuh: pembatalan oleh pelanggan',
+                'notes' => $catatan,
             ]);
 
             $dp->update(['status' => 'refunded']);

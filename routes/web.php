@@ -10,8 +10,9 @@ use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
 use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 12
-use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSessionController; // PBI 23 & 24
-use App\Http\Controllers\Customer\OrderSettlementController; // PBI 26
+use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSessionController; // PBI 30
+use App\Http\Controllers\Customer\OrderSettlementController; // PBI 23 & 24
+use App\Http\Controllers\Customer\ReviewController; // PBI 26
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
@@ -199,4 +200,14 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->whereNumber('order')->name('orders.confirm-start');
     Route::patch('/pesanan/{order}/konfirmasi-selesai', [CustomerOrderSessionController::class, 'confirmEnd'])
         ->whereNumber('order')->name('orders.confirm-end');
+});
+
+// ==========================================
+// PBI 30: Rating & Ulasan (Rizaldy Ramadhan)
+// ==========================================
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/pesanan/{order}/ulasan', [ReviewController::class, 'create'])
+        ->whereNumber('order')->name('reviews.create');
+    Route::post('/pesanan/{order}/ulasan', [ReviewController::class, 'store'])
+        ->whereNumber('order')->name('reviews.store');
 });

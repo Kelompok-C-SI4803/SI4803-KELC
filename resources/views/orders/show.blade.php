@@ -67,6 +67,14 @@
         @endif
     </section>
 
+        @if ($order->status === 'completed')
+        <p style="margin-top:1.25rem;">
+            <a class="btn btn-primary" href="{{ route('reviews.create', $order) }}">
+                {{ $order->review()->exists() ? 'Lihat ulasan' : 'Beri ulasan' }}
+            </a>
+        </p>
+    @endif
+
     <p style="margin-top:1.25rem;"><a href="{{ route('orders.mine') }}">Lihat semua pesanan saya</a></p>
 </div>
 @endsection

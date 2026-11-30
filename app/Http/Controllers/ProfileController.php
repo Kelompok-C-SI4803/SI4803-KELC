@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceArea;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,10 @@ class ProfileController extends Controller
 
         return view('profile.edit', [
             'user' => $user,
+            // R1: pilihan wilayah untuk lokasi tersimpan pelanggan.
+            'areas' => $user->isCustomer()
+                ? ServiceArea::where('is_active', true)->orderBy('city')->orderBy('district')->get()
+                : collect(),
         ]);
     }
 
@@ -41,6 +46,9 @@ class ProfileController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['required', 'string', 'max:20'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            // R1: lokasi tersimpan pelanggan (diabaikan untuk peran lain).
+            'saved_service_area_id' => ['nullable', 'integer', Rule::exists('service_areas', 'id')->where('is_active', true)],
+            'saved_address' => ['nullable', 'string', 'min:10', 'max:500'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -50,6 +58,8 @@ class ProfileController extends Controller
             'avatar.image' => 'Berkas foto profil harus berupa gambar.',
             'avatar.mimes' => 'Format gambar yang diperbolehkan: jpeg, png, jpg, webp.',
             'avatar.max' => 'Ukuran foto maksimal adalah 2MB.',
+            'saved_service_area_id.exists' => 'Wilayah yang dipilih tidak tersedia.',
+            'saved_address.min' => 'Alamat terlalu singkat (minimal 10 karakter).',
         ]);
 
         if ($request->hasFile('avatar')) {
@@ -64,6 +74,13 @@ class ProfileController extends Controller
         $user->name = $validated['name'];
         $user->email = strtolower($validated['email']);
         $user->phone = $validated['phone'];
+
+        // R1: lokasi tersimpan, hanya untuk pelanggan.
+        if ($user->isCustomer()) {
+            $user->saved_service_area_id = $validated['saved_service_area_id'] ?? null;
+            $user->saved_address = $validated['saved_address'] ?? null;
+        }
+
         $user->save();
 
         return back()->with('success', 'Profil Anda berhasil diperbarui.');

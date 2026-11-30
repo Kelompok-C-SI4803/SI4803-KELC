@@ -107,4 +107,91 @@ class SavedLocationTest extends TestCase
             ->assertOk()
             ->assertSee('value="'.$this->wilayah->id.'" selected', false);
     }
+
+    private function profilData(array $override = []): array
+    {
+        return array_merge([
+            'name' => $this->pelanggan->name,
+            'email' => $this->pelanggan->email,
+            'phone' => '081234567890',
+        ], $override);
+    }
+
+    public function test_pelanggan_menyimpan_lokasi_dari_halaman_profil(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->put(route('profile.update'), $this->profilData([
+                'saved_service_area_id' => $this->wilayah->id,
+                'saved_address' => 'Jl. Dipatiukur No. 35, Bandung',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->pelanggan->refresh();
+        $this->assertSame($this->wilayah->id, $this->pelanggan->saved_service_area_id);
+        $this->assertSame('Jl. Dipatiukur No. 35, Bandung', $this->pelanggan->saved_address);
+
+        $this->actingAs($this->pelanggan)
+            ->get(route('orders.create', $this->slotBaru()))
+            ->assertSee('Jl. Dipatiukur No. 35, Bandung');
+    }
+
+    public function test_halaman_profil_menampilkan_lokasi_tersimpan_berlabel(): void
+    {
+        $this->pelanggan->update(['saved_service_area_id' => $this->wilayah->id, 'saved_address' => 'Jl. Dago No. 10, Bandung']);
+
+        $this->actingAs($this->pelanggan)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('<label for="saved_service_area_id"', false)
+            ->assertSee('<label for="saved_address"', false)
+            ->assertSee('Jl. Dago No. 10, Bandung');
+    }
+
+    public function test_lokasi_tersimpan_bisa_dikosongkan(): void
+    {
+        $this->pelanggan->update(['saved_service_area_id' => $this->wilayah->id, 'saved_address' => 'Jl. Dago No. 10, Bandung']);
+
+        $this->actingAs($this->pelanggan)
+            ->put(route('profile.update'), $this->profilData(['saved_service_area_id' => '', 'saved_address' => '']))
+            ->assertSessionHasNoErrors();
+
+        $this->pelanggan->refresh();
+        $this->assertNull($this->pelanggan->saved_service_area_id);
+        $this->assertNull($this->pelanggan->saved_address);
+    }
+
+    public function test_wilayah_nonaktif_atau_alamat_terlalu_singkat_ditolak(): void
+    {
+        $this->wilayah->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($this->pelanggan)
+            ->put(route('profile.update'), $this->profilData([
+                'saved_service_area_id' => $this->wilayah->id,
+                'saved_address' => 'Jl. A',
+            ]))
+            ->assertSessionHasErrors(['saved_service_area_id', 'saved_address']);
+
+        $this->assertNull($this->pelanggan->fresh()->saved_service_area_id);
+    }
+
+    public function test_terapis_tidak_melihat_dan_tidak_bisa_mengubah_lokasi_tersimpan(): void
+    {
+        $terapis = $this->terapis->user;
+
+        $this->actingAs($terapis)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertDontSee('saved_service_area_id');
+
+        $this->actingAs($terapis)
+            ->put(route('profile.update'), [
+                'name' => $terapis->name,
+                'email' => $terapis->email,
+                'phone' => '081234567890',
+                'saved_address' => 'Jl. Dago No. 10, Bandung',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($terapis->fresh()->saved_address);
+    }
 }

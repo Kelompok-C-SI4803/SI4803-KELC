@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Audit 6: sesi akun yang dinonaktifkan admin diputus di permintaan berikutnya.
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
+
+        $middleware->validateCsrfTokens(except: ['webhook/midtrans']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -51,7 +51,7 @@
         <dl class="od-dl">
             <dt>Total</dt><dd>{{ $rp($order->total_amount) }}</dd>
             <dt>Uang muka (DP)</dt><dd>{{ $rp($order->down_payment_amount) }}</dd>
-            <dt>Status DP</dt><dd>{{ $order->hasPaidDownPayment() ? 'Sudah dibayar' : 'Belum dibayar' }}</dd>
+            <dt>Status DP</dt><dd>{{ $order->hasPaidDownPayment() ? 'Sudah dibayar' : ($order->hasPendingDownPayment() ? 'Menunggu konfirmasi pembayaran' : 'Belum dibayar') }}</dd>
             <dt>Sisa setelah sesi</dt><dd>{{ $rp($order->remaining_amount) }}</dd>
         </dl>
 

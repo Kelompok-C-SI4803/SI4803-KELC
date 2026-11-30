@@ -101,4 +101,31 @@
     @empty
         <p>Belum ada pesanan yang menunggu persetujuan.</p>
     @endforelse
+    {{-- PBI 20: batal darurat --}}
+    <h2>Pesanan terkonfirmasi</h2>
+    @forelse ($confirmedOrders as $order)
+        <article class="order-card" aria-labelledby="terkonfirmasi-{{ $order->id }}">
+            <h3 id="terkonfirmasi-{{ $order->id }}">Pesanan {{ $order->order_number }}</h3>
+
+            <dl class="order-meta">
+                <dt>Pelanggan</dt>
+                <dd>{{ $order->customer->name }}</dd>
+                <dt>Jadwal</dt>
+                <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</dd>
+                <dt>DP</dt>
+                <dd>Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</dd>
+            </dl>
+
+            <form method="POST" action="{{ route('therapist.orders.emergency-cancel', $order) }}">
+                @csrf
+                @method('PATCH')
+                <label for="darurat-{{ $order->id }}" class="form-label">Alasan pembatalan darurat</label>
+                <textarea id="darurat-{{ $order->id }}" name="reason" class="form-control" required minlength="5" maxlength="500" aria-describedby="darurat-hint-{{ $order->id }}"></textarea>
+                <p id="darurat-hint-{{ $order->id }}" class="form-hint">DP pelanggan dikembalikan penuh dan slot dilepas kembali.</p>
+                <button type="submit" class="btn btn-danger" aria-label="Batalkan darurat pesanan {{ $order->order_number }}">Batalkan (darurat)</button>
+            </form>
+        </article>
+    @empty
+        <p>Belum ada pesanan terkonfirmasi.</p>
+    @endforelse
 @endsection

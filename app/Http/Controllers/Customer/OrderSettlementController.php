@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderSettlementService;
+use App\Services\Payment\MidtransGateway;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -25,13 +26,23 @@ class OrderSettlementController extends Controller
         return view('orders.settlement', [
             'order' => $order,
             'payment' => $order->transactions->where('type', 'final_payment')->where('status', 'settled')->first(),
+            'pendingPayment' => $order->transactions->where('type', 'final_payment')->where('status', 'pending')->first(),
             'methods' => OrderSettlementService::METHODS,
+            'gatewayEnabled' => MidtransGateway::enabled(),
         ]);
     }
 
-    public function store(Request $request, Order $order, OrderSettlementService $service): RedirectResponse
+    public function store(Request $request, Order $order, OrderSettlementService $service, MidtransGateway $gateway): RedirectResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 403);
+
+        if (MidtransGateway::enabled()) {
+            try {
+                return redirect()->away($service->mulaiGateway($order, $gateway));
+            } catch (DomainException $e) {
+                return back()->with('error', $e->getMessage());
+            }
+        }
 
         $data = $request->validate([
             'payment_method' => ['required', Rule::in(array_keys(OrderSettlementService::METHODS))],

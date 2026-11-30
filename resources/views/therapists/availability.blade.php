@@ -86,7 +86,7 @@
                     class="form-control @error('service_area_id') is-invalid @enderror" required>
                 <option value="">Pilih wilayah</option>
                 @foreach ($areas as $area)
-                    <option value="{{ $area->id }}" @selected(request('service_area_id') == $area->id)>
+                    <option value="{{ $area->id }}" @selected(request('service_area_id', auth()->user()?->saved_service_area_id) == $area->id)>
                         {{ $area->subdistrict }}, {{ $area->district }}, {{ $area->city }}
                     </option>
                 @endforeach

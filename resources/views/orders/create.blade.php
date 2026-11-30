@@ -75,7 +75,7 @@
                     <select id="service_area_id" name="service_area_id" required>
                         <option value="" data-transport="0">-- Pilih wilayah --</option>
                         @foreach ($areas as $area)
-                            <option value="{{ $area->id }}" data-transport="{{ (float) $area->pivot->transport_fee }}" @selected(old('service_area_id') == $area->id)>
+                            <option value="{{ $area->id }}" data-transport="{{ (float) $area->pivot->transport_fee }}" @selected(old('service_area_id', auth()->user()->saved_service_area_id) == $area->id)>
                                 {{ $area->district }}, {{ $area->city }} (transport Rp {{ number_format($area->pivot->transport_fee, 0, ',', '.') }})
                             </option>
                         @endforeach
@@ -85,9 +85,21 @@
 
                 <div class="od-field">
                     <label for="service_address">Alamat Lengkap</label>
-                    <textarea id="service_address" name="service_address" rows="3" required minlength="10" maxlength="500" aria-describedby="alamat-hint">{{ old('service_address') }}</textarea>
-                    <span id="alamat-hint" class="od-hint">Tulis nama jalan, nomor rumah, RT/RW, dan patokan.</span>
+                    <textarea id="service_address" name="service_address" rows="3" required minlength="10" maxlength="500" aria-describedby="alamat-hint">{{ old('service_address', auth()->user()->saved_address) }}</textarea>
+                    <span id="alamat-hint" class="od-hint">
+                        Tulis nama jalan, nomor rumah, RT/RW, dan patokan.
+                        @if (auth()->user()->saved_address) Terisi otomatis dari lokasi tersimpan Anda; ubah bila perlu. @endif
+                    </span>
                     @error('service_address') <span class="od-error">{{ $message }}</span> @enderror
+                </div>
+
+                {{-- R1: lokasi tersimpan --}}
+                <div class="od-field">
+                    <input type="hidden" name="save_location" value="0">
+                    <label for="save_location">
+                        <input type="checkbox" id="save_location" name="save_location" value="1" @checked(old('save_location', '1') == '1')>
+                        Simpan wilayah dan alamat ini untuk pesanan berikutnya
+                    </label>
                 </div>
 
                 <div class="od-field">

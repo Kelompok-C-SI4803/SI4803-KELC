@@ -254,6 +254,37 @@
                     @enderror
                 </div>
 
+                {{-- R1: lokasi tersimpan pelanggan, dipakai otomatis di formulir pesanan --}}
+                @if ($user->isCustomer())
+                    <fieldset class="form-group" style="margin-top: 0.5rem; border: 0; padding: 0;">
+                        <legend class="form-label">Lokasi Tersimpan (opsional)</legend>
+                        <p id="lokasi-hint" class="form-hint">Dipakai otomatis saat Anda memesan, jadi tidak perlu mengisi lokasi lagi.</p>
+
+                        <label for="saved_service_area_id" class="form-label">Wilayah</label>
+                        <select id="saved_service_area_id" name="saved_service_area_id"
+                                class="form-control @error('saved_service_area_id') is-invalid @enderror"
+                                aria-describedby="lokasi-hint @error('saved_service_area_id') area-error @enderror">
+                            <option value="">-- Belum dipilih --</option>
+                            @foreach ($areas as $area)
+                                <option value="{{ $area->id }}" @selected(old('saved_service_area_id', $user->saved_service_area_id) == $area->id)>
+                                    {{ $area->district }}, {{ $area->city }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('saved_service_area_id')
+                            <div id="area-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                        @enderror
+
+                        <label for="saved_address" class="form-label" style="margin-top: 0.75rem;">Alamat lengkap</label>
+                        <textarea id="saved_address" name="saved_address" rows="3" maxlength="500"
+                                  class="form-control @error('saved_address') is-invalid @enderror"
+                                  aria-describedby="lokasi-hint @error('saved_address') address-error @enderror">{{ old('saved_address', $user->saved_address) }}</textarea>
+                        @error('saved_address')
+                            <div id="address-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                        @enderror
+                    </fieldset>
+                @endif
+
                 <div style="margin-top: 1.75rem; text-align: right;">
                     <button type="submit" class="btn btn-primary">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>

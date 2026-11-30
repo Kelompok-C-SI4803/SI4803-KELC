@@ -59,7 +59,7 @@
     <h2>Menunggu persetujuan</h2>
     @forelse ($orders as $order)
         <article class="order-card" aria-labelledby="pesanan-{{ $order->id }}">
-            <h2 id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h2>
+            <h3 id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h3>
 
             <dl class="order-meta">
                 <dt>Pelanggan</dt>

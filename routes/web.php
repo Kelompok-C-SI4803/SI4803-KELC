@@ -10,6 +10,7 @@ use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
 use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 12
+use App\Http\Controllers\Customer\OrderRescheduleController; // PBI 15
 use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSessionController; // PBI 23 & 24
 use App\Http\Controllers\Customer\OrderSettlementController; // PBI 26
 use App\Http\Controllers\Customer\ReviewController; // PBI 30
@@ -225,4 +226,14 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
     Route::get('pendapatan', [EarningsController::class, 'index'])->name('earnings.index');
     Route::get('tarik-saldo', [WithdrawalController::class, 'create'])->name('withdrawals.create');
     Route::post('tarik-saldo', [WithdrawalController::class, 'store'])->name('withdrawals.store');
+});
+
+// ==========================================
+// PBI 15: Jadwal Ulang Pesanan, maks. H-2 (Irfani Zahra)
+// ==========================================
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/pesanan/{order}/jadwal-ulang', [OrderRescheduleController::class, 'create'])
+        ->whereNumber('order')->name('orders.reschedule.create');
+    Route::post('/pesanan/{order}/jadwal-ulang', [OrderRescheduleController::class, 'store'])
+        ->whereNumber('order')->name('orders.reschedule.store');
 });

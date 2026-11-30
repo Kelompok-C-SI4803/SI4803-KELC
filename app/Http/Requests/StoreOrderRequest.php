@@ -19,6 +19,7 @@ class StoreOrderRequest extends FormRequest
             'service_area_id' => ['required', 'integer', 'exists:service_areas,id'],
             'service_address' => ['required', 'string', 'min:10', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'save_location' => ['nullable', 'boolean'],
         ];
     }
 

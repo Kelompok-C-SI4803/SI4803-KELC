@@ -23,6 +23,8 @@ class User extends Authenticatable
         'avatar',
         'is_active',
         'password',
+        'saved_service_area_id',
+        'saved_address',
     ];
 
     protected $hidden = [

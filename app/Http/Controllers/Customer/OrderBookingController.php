@@ -97,6 +97,14 @@ class OrderBookingController extends Controller
 
             $slot->update(['status' => 'booked']);
 
+            // R1: simpan wilayah + alamat supaya pesanan berikutnya tidak perlu diisi ulang.
+            if ($request->boolean('save_location')) {
+                $request->user()->update([
+                    'saved_service_area_id' => $area->id,
+                    'saved_address' => $data['service_address'],
+                ]);
+            }
+
             // Alamat dan catatan sengaja tidak masuk audit log (data pribadi).
             AuditTrail::record('order.created', 'order', $order->id, null, $order->only([
                 'order_number', 'status', 'time_slot_id', 'total_amount', 'down_payment_amount',
@@ -153,4 +161,3 @@ class OrderBookingController extends Controller
         return $number;
     }
 }
-

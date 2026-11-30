@@ -1,12 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Wilayah Layanan | PijatNetra')
 @section('content')
-<main>
+<div>
     <h1 class="text-3xl font-bold">Wilayah Layanan</h1>
-
-    @if (session('status'))
-        <div role="status" class="mt-4 border-2 border-gray-900 bg-white p-3">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div role="alert" class="mt-4 border-2 border-gray-900 bg-white p-3">
@@ -49,5 +45,5 @@
 
         <button type="submit" class="border-2 border-gray-900 bg-blue-700 px-4 py-2 font-bold text-white">Simpan Wilayah</button>
     </form>
-</main>
+</div>
 @endsection

@@ -9,6 +9,7 @@
     .order-meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
     .order-meta dt { font-weight: 700; }
     .order-actions { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-top: 1rem; }
+    .order-filters ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 1.5rem; }
     .order-actions textarea { width: 100%; min-width: 16rem; min-height: 4.5rem; margin-bottom: 0.5rem; }
 </style>
 @endsection
@@ -28,6 +29,46 @@
                 </ul>
             </div>
         </div>
+    @endif
+
+    {{-- R4: filter pesanan --}}
+    <nav aria-label="Filter pesanan" class="order-filters">
+        <ul>
+            @foreach ($filters as $key => $label)
+                <li>
+                    <a href="{{ route('therapist.orders.index', ['filter' => $key]) }}" class="btn {{ $filter === $key ? 'btn-primary' : 'btn-secondary' }}" @if ($filter === $key) aria-current="page" @endif>{{ $label }}</a>
+                </li>
+            @endforeach
+            @if ($filter)
+                <li><a href="{{ route('therapist.orders.index') }}" class="btn btn-secondary">Hapus filter</a></li>
+            @endif
+        </ul>
+    </nav>
+
+    @if ($filter)
+        <section aria-labelledby="hasil-filter">
+            <h2 id="hasil-filter">Filter: {{ $filters[$filter] }}</h2>
+            <p role="status">{{ $filteredOrders->count() }} pesanan ditemukan.</p>
+            @forelse ($filteredOrders as $order)
+                <article class="order-card" aria-labelledby="filter-{{ $order->id }}">
+                    <h3 id="filter-{{ $order->id }}">Pesanan {{ $order->order_number }}, {{ $order->booking_date->format('d/m/Y') }} pukul {{ substr($order->booking_time, 0, 5) }}</h3>
+                    <dl class="order-meta">
+                        <dt>Status</dt>
+                        <dd>{{ $statusLabels[$order->status] ?? $order->status }}</dd>
+                        <dt>Pelanggan</dt>
+                        <dd>{{ $order->customer->name }}</dd>
+                        <dt>Layanan</dt>
+                        <dd>{{ $order->service->name }} ({{ $order->duration_minutes }} menit)</dd>
+                        @if ($order->cancellation_reason)
+                            <dt>Alasan</dt>
+                            <dd>{{ $order->cancellation_reason }}</dd>
+                        @endif
+                    </dl>
+                </article>
+            @empty
+                <p>Tidak ada pesanan untuk filter ini.</p>
+            @endforelse
+        </section>
     @endif
 
     {{-- PBI 19: pesanan hari ini --}}

@@ -10,6 +10,7 @@ use App\Http\Controllers\Customer\MyOrderController;
 use App\Http\Controllers\Customer\OrderBookingController;
 use App\Http\Controllers\Customer\OrderCancellationController; // PBI 14
 use App\Http\Controllers\Customer\OrderDownPaymentController; // PBI 12
+use App\Http\Controllers\Customer\OrderNoShowController as CustomerOrderNoShowController; // PBI 17
 use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSessionController; // PBI 23 & 24
 use App\Http\Controllers\Customer\OrderSettlementController; // PBI 26
 use App\Http\Controllers\Customer\ReviewController; // PBI 30
@@ -18,6 +19,7 @@ use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\NotificationController;
 use App\Http\Controllers\Therapist\OrderController;
+use App\Http\Controllers\Therapist\OrderNoShowController as TherapistOrderNoShowController; // PBI 18
 use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController; // PBI 23 & 24
 use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ReviewController as TherapistReviewController; // PBI 31
@@ -204,6 +206,19 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->whereNumber('order')->name('orders.confirm-start');
     Route::patch('/pesanan/{order}/konfirmasi-selesai', [CustomerOrderSessionController::class, 'confirmEnd'])
         ->whereNumber('order')->name('orders.confirm-end');
+});
+
+// ==========================================
+// PBI 17 & PBI 18: Pelanggan Tidak Ada di Lokasi + Kompensasi (Muhammad Aditya Wildan)
+// ==========================================
+Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->prefix('portal-terapis')->name('therapist.')->group(function () {
+    Route::patch('pesanan/{order}/pelanggan-tidak-ada', [TherapistOrderNoShowController::class, 'store'])
+        ->whereNumber('order')->name('orders.no-show');
+});
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::patch('/pesanan/{order}/saya-di-lokasi', [CustomerOrderNoShowController::class, 'dispute'])
+        ->whereNumber('order')->name('orders.no-show-dispute');
 });
 
 // ==========================================

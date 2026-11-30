@@ -12,6 +12,22 @@
             @method('PATCH')
             <button type="submit" class="btn btn-primary" aria-label="Konfirmasi mulai sesi pesanan {{ $order->order_number }}">Konfirmasi mulai sesi</button>
         </form>
+    @elseif ($order->hasPendingNoShowReport())
+        {{-- PBI 17 AC2: pelanggan boleh membantah laporan tidak ada di lokasi --}}
+        <div class="alert alert-status" role="alert">
+            <div>
+                <strong>Terapis melaporkan Anda tidak ada di lokasi.</strong>
+                Keterangan terapis: {{ $order->no_show_note }}
+                Bila Anda ada di lokasi, tekan tombol di bawah sebelum
+                {{ \App\Services\OrderNoShowService::disputeDeadline($order)->setTimezone(\App\Models\Order::TIMEZONE)->format('H:i') }} WIB.
+                Tanpa bantahan, DP menjadi kompensasi terapis dan pesanan ditutup.
+            </div>
+        </div>
+        <form method="POST" action="{{ route('orders.no-show-dispute', $order) }}">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="btn btn-primary" aria-label="Saya ada di lokasi untuk pesanan {{ $order->order_number }}">Saya ada di lokasi</button>
+        </form>
     @else
         <p class="form-hint" role="status">Terapis sudah tiba. Menunggu terapis memulai sesi.</p>
     @endif

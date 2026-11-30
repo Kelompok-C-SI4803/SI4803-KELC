@@ -37,6 +37,9 @@ class Order extends Model
 
     public const CUSTOMER_CANCELLABLE_STATUSES = ['pending_approval', 'confirmed'];
 
+    // PBI 18: laporan pelanggan tidak ada paling cepat 15 menit setelah jadwal mulai
+    public const NO_SHOW_MINIMUM_WAIT_MINUTES = 15;
+
     protected $fillable = [
         'order_number',
         'customer_id',
@@ -62,6 +65,9 @@ class Order extends Model
         'completed_automatically',
         'cancellation_reason',
         'driver_tracking_url',
+        'no_show_reported_at',
+        'no_show_note',
+        'no_show_disputed_at',
     ];
 
     /** PBI 22 — Terapis diberi tahu setiap ada pesanan baru, dari mana pun pesanan dibuat. */
@@ -89,6 +95,8 @@ class Order extends Model
             'start_requested_at' => 'datetime',
             'end_requested_at' => 'datetime',
             'completed_automatically' => 'boolean',
+            'no_show_reported_at' => 'datetime',
+            'no_show_disputed_at' => 'datetime',
             'notes' => 'encrypted',
         ];
     }
@@ -212,6 +220,31 @@ class Order extends Model
     public function cancellationDeadline(): Carbon
     {
         return $this->scheduledStart()->subHours(self::CANCELLATION_DEADLINE_HOURS);
+    }
+
+    /** PBI 18 AC1 — Waktu paling awal terapis boleh melapor: 15 menit setelah jadwal mulai. */
+    public function noShowReportOpensAt(): Carbon
+    {
+        return $this->scheduledStart()->addMinutes(self::NO_SHOW_MINIMUM_WAIT_MINUTES);
+    }
+
+    /** PBI 18 AC1 — therapist_arrived, belum dilaporkan, belum minta mulai, sudah lewat 15 menit. */
+    public function canReportNoShow(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return $this->status === 'therapist_arrived'
+            && $this->no_show_reported_at === null
+            && $this->start_requested_at === null
+            && $sekarang->greaterThanOrEqualTo($this->noShowReportOpensAt());
+    }
+
+    /** PBI 17 AC2 — Laporan belum dibantah pelanggan dan belum diselesaikan scheduler. */
+    public function hasPendingNoShowReport(): bool
+    {
+        return $this->status === 'therapist_arrived'
+            && $this->no_show_reported_at !== null
+            && $this->no_show_disputed_at === null;
     }
 
     /** PBI 19 AC1 — Tombol "sudah tiba" hanya untuk pesanan confirmed di hari-H (WIB). */

@@ -42,6 +42,10 @@ class OrderSessionService
                 throw new DomainException('Sesi hanya bisa dimulai setelah Anda menandai sudah tiba.');
             }
 
+            if ($current->hasPendingNoShowReport()) {
+                throw new DomainException('Laporan pelanggan tidak ada di lokasi sedang menunggu bantahan pelanggan.');
+            }
+
             if ($current->start_requested_at !== null) {
                 throw new DomainException('Permintaan mulai sudah dikirim. Menunggu konfirmasi pelanggan.');
             }

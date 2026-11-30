@@ -16,6 +16,8 @@ class MidtransPaymentTest extends TestCase
 
     private const SNAP_URL = 'https://app.sandbox.midtrans.com/snap/v4/redirection/tok-123';
 
+    private int $snapStatus = 201;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -23,14 +25,18 @@ class MidtransPaymentTest extends TestCase
         config([
             'services.payment.driver' => 'midtrans',
             'services.midtrans.server_key' => 'SB-Mid-server-TEST',
+            'services.midtrans.signature_key' => 'SB-Mid-signature-TEST',
             'services.midtrans.client_key' => 'SB-Mid-client-TEST',
             'services.midtrans.is_production' => false,
         ]);
 
         Http::preventStrayRequests();
-        Http::fake([
-            'app.sandbox.midtrans.com/*' => Http::response(['token' => 'tok-123', 'redirect_url' => self::SNAP_URL], 201),
-        ]);
+        Http::fake(fn () => Http::response(
+            $this->snapStatus === 201
+                ? ['token' => 'tok-123', 'redirect_url' => self::SNAP_URL]
+                : ['error_messages' => ['gagal']],
+            $this->snapStatus,
+        ));
     }
 
     private function pelanggan(): User
@@ -63,7 +69,8 @@ class MidtransPaymentTest extends TestCase
 
         $payload['signature_key'] = $override['signature_key'] ?? hash(
             'sha512',
-            $payload['order_id'].$payload['status_code'].$payload['gross_amount'].config('services.midtrans.server_key'),
+            $payload['order_id'].$payload['status_code'].$payload['gross_amount']
+                .(config('services.midtrans.signature_key') ?: config('services.midtrans.server_key')),
         );
 
         return $payload;
@@ -181,7 +188,7 @@ class MidtransPaymentTest extends TestCase
 
     public function test_gateway_tidak_bisa_dihubungi_menandai_transaksi_gagal(): void
     {
-        Http::fake(['app.sandbox.midtrans.com/*' => Http::response(['error' => 'x'], 500)]);
+        $this->snapStatus = 500;
 
         $pelanggan = $this->pelanggan();
         $order = $this->pesananDp($pelanggan);
@@ -206,5 +213,19 @@ class MidtransPaymentTest extends TestCase
 
         $this->assertTrue($order->fresh()->hasPaidDownPayment());
         Http::assertNothingSent();
+    }
+
+    public function test_signature_memakai_server_key_bila_signature_key_kosong(): void
+    {
+        config(['services.midtrans.signature_key' => null]);
+
+        $pelanggan = $this->pelanggan();
+        $order = $this->pesananDp($pelanggan);
+        $this->actingAs($pelanggan)->post(route('orders.down-payment.store', $order));
+        $transaksi = Transaction::where('order_id', $order->id)->firstOrFail();
+
+        $this->postJson(route('webhooks.midtrans'), $this->notifikasi($transaksi))->assertOk();
+
+        $this->assertSame('settled', $transaksi->fresh()->status);
     }
 }

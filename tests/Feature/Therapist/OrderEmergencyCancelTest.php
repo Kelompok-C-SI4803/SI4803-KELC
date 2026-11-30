@@ -84,4 +84,16 @@ class OrderEmergencyCancelTest extends TestCase
 
         $this->assertDatabaseHas('transactions', ['order_id' => $order->id, 'type' => 'refund', 'status' => 'settled']);
     }
+
+    public function test_halaman_pesanan_masuk_menampilkan_form_batal_darurat(): void
+    {
+        $profile = $this->createTherapist();
+        Order::factory()->confirmed()->dpPaid()->create(['therapist_profile_id' => $profile->id]);
+
+        $this->actingAs($profile->user)
+            ->get(route('therapist.orders.index'))
+            ->assertOk()
+            ->assertSee('Pesanan terkonfirmasi')
+            ->assertSee('Batalkan (darurat)');
+    }
 }

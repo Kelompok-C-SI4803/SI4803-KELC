@@ -58,7 +58,7 @@ class MidtransGateway
     /** signature_key = sha512(order_id + status_code + gross_amount + server_key). */
     public function validSignature(array $payload): bool
     {
-        $kunci = (string) config('services.midtrans.server_key');
+        $kunci = (string) (config('services.midtrans.signature_key') ?: config('services.midtrans.server_key'));
 
         foreach (['order_id', 'status_code', 'gross_amount', 'signature_key'] as $field) {
             if (! isset($payload[$field]) || ! is_scalar($payload[$field])) {

@@ -17,13 +17,15 @@ use App\Http\Controllers\Customer\ReviewController; // PBI 30
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Terapis\TherapistScheduleController;
 use App\Http\Controllers\Terapis\TimeSlotController;
+use App\Http\Controllers\Therapist\EarningsController;
 use App\Http\Controllers\Therapist\NotificationController;
-use App\Http\Controllers\Therapist\OrderController;
-use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController; // PBI 23 & 24
-use App\Http\Controllers\Therapist\PricingController;
-use App\Http\Controllers\Therapist\ReviewController as TherapistReviewController; // PBI 31
+use App\Http\Controllers\Therapist\OrderController; // PBI 23 & 24
+use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController;
+use App\Http\Controllers\Therapist\PricingController; // PBI 31
+use App\Http\Controllers\Therapist\ReviewController as TherapistReviewController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
-use App\Http\Controllers\Therapist\VerificationStatusController;
+use App\Http\Controllers\Therapist\VerificationStatusController; // PBI 28
+use App\Http\Controllers\Therapist\WithdrawalController; // PBI 27
 use App\Http\Controllers\TherapistAvailabilityController;
 use App\Http\Controllers\TherapistProfileController;
 use App\Http\Controllers\TherapistSearchController;
@@ -215,6 +217,15 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->whereNumber('order')->name('reviews.create');
     Route::post('/pesanan/{order}/ulasan', [ReviewController::class, 'store'])
         ->whereNumber('order')->name('reviews.store');
+});
+
+// ==========================================
+// PBI 27 & PBI 28: Tarik Saldo & Riwayat Pendapatan (Zahra Daniah)
+// ==========================================
+Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->prefix('portal-terapis')->name('therapist.')->group(function () {
+    Route::get('pendapatan', [EarningsController::class, 'index'])->name('earnings.index');
+    Route::get('tarik-saldo', [WithdrawalController::class, 'create'])->name('withdrawals.create');
+    Route::post('tarik-saldo', [WithdrawalController::class, 'store'])->name('withdrawals.store');
 });
 
 // ==========================================

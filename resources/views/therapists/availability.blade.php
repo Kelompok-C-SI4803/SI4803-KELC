@@ -114,7 +114,7 @@
                         <div>
                             @foreach ($therapist->timeSlots as $slot)
                                 <a class="slot-chip" href="{{ route('orders.create', $slot) }}"
-                                   aria-label="Pilih {{ substr($slot->start_time, 0, 5) }} sampai {{ substr($slot->end_time, 0, 5) }}, {{ $slot->slot_date->translatedFormat('d M Y') }}, dengan {{ $therapist->user->name }}">
+                                   aria-label="Pilih {{ substr($slot->start_time, 0, 5) }} sampai {{ substr($slot->end_time, 0, 5) }}, {{ $slot->slot_date->locale('id')->translatedFormat('d M Y') }}, dengan {{ $therapist->user->name }}">
                                     Pilih {{ substr($slot->start_time, 0, 5) }} sampai {{ substr($slot->end_time, 0, 5) }}
                                 </a>
                             @endforeach
@@ -134,10 +134,10 @@
                         <li class="result-card">
                             <div>
                                 <div class="result-name">{{ $slot->therapistProfile->user->name }}</div>
-                                <div class="result-meta">{{ $slot->slot_date->translatedFormat('d M Y') }}</div>
+                                <div class="result-meta">{{ $slot->slot_date->locale('id')->translatedFormat('d M Y') }}</div>
                             </div>
                                 <a class="slot-chip" href="{{ route('orders.create', $slot) }}"
-                                aria-label="Pilih {{ substr($slot->start_time, 0, 5) }} sampai {{ substr($slot->end_time, 0, 5) }}, {{ $slot->slot_date->translatedFormat('d M Y') }}, dengan {{ $slot->therapistProfile->user->name }}">
+                                aria-label="Pilih {{ substr($slot->start_time, 0, 5) }} sampai {{ substr($slot->end_time, 0, 5) }}, {{ $slot->slot_date->locale('id')->translatedFormat('d M Y') }}, dengan {{ $slot->therapistProfile->user->name }}">
                                 Pilih {{ substr($slot->start_time, 0, 5) }} sampai {{ substr($slot->end_time, 0, 5) }}
                             </a>
                         </li>

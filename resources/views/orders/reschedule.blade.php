@@ -42,7 +42,7 @@
             <dt>Jam</dt><dd>{{ substr($order->booking_time, 0, 5) }}</dd>
         </dl>
         <p class="od-hint" style="margin-top:.75rem;">
-            Jadwal ulang bisa dilakukan sampai {{ $order->cancellationDeadline()->translatedFormat('d F Y, H:i') }} WIB.
+            Jadwal ulang bisa dilakukan sampai {{ $order->cancellationDeadline()->locale('id')->translatedFormat('d F Y, H:i') }} WIB.
             Uang muka (DP) tidak berubah.
         </p>
     </section>

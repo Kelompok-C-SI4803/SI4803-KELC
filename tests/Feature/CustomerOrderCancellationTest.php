@@ -89,10 +89,10 @@ class CustomerOrderCancellationTest extends TestCase
         $this->assertSame('cancelled_by_customer', $order->fresh()->status);
     }
 
-    public function test_kurang_dari_48_jam_ditolak_dan_status_tidak_berubah(): void
+    public function test_kurang_dari_24_jam_ditolak_dan_status_tidak_berubah(): void
     {
         $pelanggan = $this->customer();
-        $order = $this->order('confirmed', '2026-11-20', '09:59:00', $pelanggan);
+        $order = $this->order('confirmed', '2026-11-19', '09:59:00', $pelanggan);
 
         $this->batal($pelanggan, $order)->assertSessionHas('error');
 
@@ -102,10 +102,10 @@ class CustomerOrderCancellationTest extends TestCase
 
     public function test_batas_waktu_dihitung_dengan_zona_waktu_asia_jakarta(): void
     {
-        // Sesi Jumat 08.00 WIB = 46 jam dari sekarang -> ditolak.
-        // Kalau jam salah dibaca sebagai UTC (= 15.00 WIB, 53 jam), pesanan malah lolos.
+        // Sesi Kamis 08.00 WIB = 22 jam dari sekarang -> ditolak (di bawah batas tutup 24 jam).
+        // Kalau jam salah dibaca sebagai UTC (= 15.00 WIB, 29 jam), pesanan malah lolos dengan kompensasi.
         $pelanggan = $this->customer();
-        $order = $this->order('confirmed', '2026-11-20', '08:00:00', $pelanggan);
+        $order = $this->order('confirmed', '2026-11-19', '08:00:00', $pelanggan);
 
         $this->batal($pelanggan, $order)->assertSessionHas('error');
 
@@ -220,13 +220,13 @@ class CustomerOrderCancellationTest extends TestCase
             ->assertSee('dikembalikan penuh');
     }
 
-    public function test_tombol_batal_disembunyikan_dengan_penjelasan_kebijakan_bila_kurang_dari_2_hari(): void
+    public function test_tombol_batal_disembunyikan_dengan_penjelasan_kebijakan_bila_kurang_dari_24_jam(): void
     {
-        $order = $this->order('confirmed', '2026-11-19', '10:00:00');
+        $order = $this->order('confirmed', '2026-11-19', '09:00:00');
 
         $this->view('orders._cancel', ['order' => $order])
             ->assertDontSee('Batalkan pesanan')
-            ->assertSee('2 hari');
+            ->assertSee('kurang dari 24 jam');
     }
 
     public function test_tidak_ada_tombol_untuk_pesanan_yang_sudah_berjalan(): void

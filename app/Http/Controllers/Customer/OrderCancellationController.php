@@ -9,7 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * PBI 14 — Pembatalan pesanan oleh pelanggan (maksimal H-2).
+ * PBI 14/16 — Pembatalan pesanan oleh pelanggan: bebas sampai 48 jam, dengan kompensasi terapis
+ * antara 48 dan 24 jam, tidak bisa batal di bawah 24 jam.
  */
 class OrderCancellationController extends Controller
 {
@@ -22,15 +23,33 @@ class OrderCancellationController extends Controller
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        // Dicek sebelum batal, karena pembatalan menandai DP sebagai refunded.
-        $dpPaid = $order->hasPaidDownPayment();
-
         try {
-            $order->cancelByCustomer($data['reason'] ?? null);
+            $order->cancelByCustomer(
+                $data['reason'] ?? null,
+                kompensasiDisetujui: $request->boolean('acknowledge_compensation'),
+            );
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('status', $dpPaid ? 'Pesanan dibatalkan. DP akan dikembalikan penuh.' : 'Pesanan dibatalkan.');
+        return back()->with('status', $this->pesanSukses($order));
+    }
+
+    private function pesanSukses(Order $order): string
+    {
+        $kompensasi = (float) $order->transactions()->where('type', 'cancellation_compensation')->sum('amount');
+        $refund = (float) $order->transactions()->where('type', 'refund')->sum('amount');
+
+        if ($kompensasi > 0) {
+            return 'Pesanan dibatalkan. '.$this->rupiah($kompensasi).' dari DP menjadi kompensasi terapis'
+                .($refund > 0 ? ' dan '.$this->rupiah($refund).' dikembalikan kepada Anda.' : '.');
+        }
+
+        return $refund > 0 ? 'Pesanan dibatalkan. DP akan dikembalikan penuh.' : 'Pesanan dibatalkan.';
+    }
+
+    private function rupiah(float $nilai): string
+    {
+        return 'Rp '.number_format($nilai, 0, ',', '.');
     }
 }

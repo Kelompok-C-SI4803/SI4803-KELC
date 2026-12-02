@@ -23,6 +23,8 @@ class User extends Authenticatable
         'avatar',
         'is_active',
         'password',
+        'saved_service_area_id',
+        'saved_address',
     ];
 
     protected $hidden = [
@@ -91,6 +93,7 @@ class User extends Authenticatable
                 ['label' => 'Pesanan Masuk', 'route' => 'therapist.orders.index'],
                 ['label' => 'Wilayah Layanan', 'route' => 'therapist.areas.edit'],
                 ['label' => 'Tarif Layanan', 'route' => 'therapist.pricing.edit'],
+                ['label' => 'Pendapatan', 'route' => 'therapist.earnings.index'],
                 ['label' => 'Ulasan Saya', 'route' => 'therapist.reviews.index'],
             ];
         }

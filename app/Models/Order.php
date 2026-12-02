@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\NewOrderNotification;
 use App\Notifications\OrderCancelledNotification;
+use App\Notifications\OrderRescheduledNotification;
 use App\Support\AuditTrail;
 use Carbon\Carbon;
 use DomainException;
@@ -178,8 +179,8 @@ class Order extends Model
     }
 
     /**
-     * Kontrak Sprint 3 (PBI 20) — terapis membatalkan pesanan: status, alasan wajib, slot dilepas,
-     * tercatat di audit log. Pengembalian DP penuh ke pelanggan dikerjakan PBI 20.
+     * PBI 20 — terapis membatalkan pesanan: status, alasan wajib, slot dilepas, DP dikembalikan penuh.
+     * Semuanya dalam satu transaksi DB.
      */
     public function cancelByTherapist(string $alasan): static
     {
@@ -187,7 +188,12 @@ class Order extends Model
             throw new InvalidArgumentException('Alasan pembatalan oleh terapis wajib diisi.');
         }
 
-        return $this->cancel('therapist', $alasan);
+        DB::transaction(function () use ($alasan) {
+            $this->cancel('therapist', $alasan);
+            $this->refundDownPayment('Pengembalian DP penuh: pembatalan oleh terapis');
+        });
+
+        return $this;
     }
 
     /**
@@ -264,12 +270,123 @@ class Order extends Model
             && $sekarang->lessThanOrEqualTo($this->cancellationDeadline());
     }
 
+    /**
+     * PBI 15 — Jadwal ulang hanya untuk pesanan pending_approval/confirmed, paling lambat sampai batas
+     * 2 hari sebelum jadwal lama (cancellationDeadline). Sengaja tidak memakai canBeCancelledByCustomer()
+     * karena aturan pembatalan akan berubah di PBI 16, sedangkan aturan jadwal ulang tetap.
+     */
+    public function canBeRescheduledByCustomer(?Carbon $sekarang = null): bool
+    {
+        $sekarang ??= now();
+
+        return in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)
+            && $sekarang->lessThanOrEqualTo($this->cancellationDeadline());
+    }
+
+    /** PBI 15 — Slot cukup panjang untuk durasi layanan pesanan ini. */
+    public function slotFitsDuration(TimeSlot $slot): bool
+    {
+        $menit = (int) Carbon::parse($slot->start_time)->diffInMinutes(Carbon::parse($slot->end_time));
+
+        return $menit >= (int) $this->duration_minutes;
+    }
+
+    /**
+     * PBI 15 — Pindahkan pesanan ke slot baru milik terapis yang sama. Slot lama dilepas, slot baru dikunci,
+     * jadwal pesanan diperbarui, dan audit log dicatat dalam satu transaksi. DP tidak disentuh.
+     * Notifikasi ke terapis dikirim setelah commit.
+     */
+    public function rescheduleTo(TimeSlot $slotBaru, ?Carbon $sekarang = null): static
+    {
+        $sekarang ??= now();
+
+        $jadwalLama = DB::transaction(function () use ($slotBaru, $sekarang) {
+            $pesanan = static::query()->lockForUpdate()->findOrFail($this->getKey());
+
+            if (! in_array($pesanan->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)) {
+                throw new DomainException('Pesanan dengan status ini tidak dapat dijadwalkan ulang.');
+            }
+
+            if (! $pesanan->canBeRescheduledByCustomer($sekarang)) {
+                throw new DomainException('Jadwal ulang tidak dapat dilakukan karena jadwal kurang dari 2 hari lagi.');
+            }
+
+            if ((int) $pesanan->time_slot_id === (int) $slotBaru->getKey()) {
+                throw new DomainException('Pilih slot yang berbeda dari jadwal saat ini.');
+            }
+
+            // Kunci slot lama dan baru berurutan menurut id supaya dua permintaan bersamaan tidak saling menunggu.
+            $slots = TimeSlot::query()
+                ->whereIn('id', [$pesanan->time_slot_id, $slotBaru->getKey()])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $lama = $slots->get($pesanan->time_slot_id);
+            $baru = $slots->get($slotBaru->getKey());
+
+            if (! $baru || (int) $baru->therapist_profile_id !== (int) $pesanan->therapist_profile_id) {
+                throw new DomainException('Slot baru harus milik terapis yang sama dengan pesanan.');
+            }
+
+            if (! TimeSlot::bookable()->whereKey($baru->getKey())->exists()) {
+                throw new DomainException('Slot baru sudah tidak tersedia. Silakan pilih slot lain.');
+            }
+
+            if (! $pesanan->slotFitsDuration($baru)) {
+                throw new DomainException('Slot baru terlalu pendek untuk durasi layanan pesanan ini.');
+            }
+
+            $jadwalLama = [
+                'time_slot_id' => $pesanan->time_slot_id,
+                'booking_date' => $pesanan->booking_date->toDateString(),
+                'booking_time' => $pesanan->booking_time,
+            ];
+
+            if ($lama?->status === 'booked') {
+                $lama->update(['status' => 'available']);
+            }
+
+            $baru->update(['status' => 'booked']);
+
+            $jadwalBaru = [
+                'time_slot_id' => $baru->id,
+                'booking_date' => $baru->slot_date->toDateString(),
+                'booking_time' => $baru->start_time,
+            ];
+
+            $pesanan->update($jadwalBaru);
+
+            AuditTrail::record('order.rescheduled', 'order', $pesanan->id, $jadwalLama, $jadwalBaru);
+
+            return $jadwalLama;
+        });
+
+        $this->refresh();
+
+        // PBI 22 — dikirim setelah commit agar tidak ada notifikasi untuk jadwal ulang yang gagal.
+        $this->therapistProfile?->user?->notify(
+            new OrderRescheduledNotification($this, $jadwalLama['booking_date'], $jadwalLama['booking_time'])
+        );
+
+        return $this;
+    }
+
     /** PBI 12 — DP sudah dibayar (transaksi down_payment berstatus settled). */
     public function hasPaidDownPayment(): bool
     {
         return $this->transactions()
             ->where('type', 'down_payment')
             ->where('status', 'settled')
+            ->exists();
+    }
+
+    public function hasPendingDownPayment(): bool
+    {
+        return $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'pending')
             ->exists();
     }
 
@@ -319,7 +436,7 @@ class Order extends Model
     }
 
     /** DP yang sudah lunas dikembalikan penuh; DP asli ditandai refunded. */
-    private function refundDownPayment(): void
+    public function refundDownPayment(string $catatan = 'Pengembalian DP penuh: pembatalan oleh pelanggan'): void
     {
         $uangMuka = $this->transactions()
             ->where('type', 'down_payment')
@@ -337,7 +454,7 @@ class Order extends Model
                 'payment_method' => $dp->payment_method,
                 'status' => 'settled',
                 'settled_at' => now(),
-                'notes' => 'Pengembalian DP penuh: pembatalan oleh pelanggan',
+                'notes' => $catatan,
             ]);
 
             $dp->update(['status' => 'refunded']);

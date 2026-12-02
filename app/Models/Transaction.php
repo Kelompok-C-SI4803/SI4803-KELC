@@ -21,6 +21,8 @@ class Transaction extends Model
         'payment_reference',
         'settled_at',
         'notes',
+        'destination_provider',
+        'destination_account',
     ];
 
     protected function casts(): array
@@ -28,6 +30,7 @@ class Transaction extends Model
         return [
             'amount' => 'decimal:2',
             'settled_at' => 'datetime',
+            'destination_account' => 'encrypted',
         ];
     }
 

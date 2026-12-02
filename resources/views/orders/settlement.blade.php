@@ -40,23 +40,33 @@
                 Pelunasan dibuka setelah sesi pijat selesai. Status pesanan saat ini: {{ $order->status }}.
             </div>
         @else
+            @if($pendingPayment)
+                <div class="alert alert-status" role="status">
+                    Pembayaran sebelumnya belum selesai di Midtrans. Selesaikan pembayaran itu, atau tekan tombol di bawah untuk membuat pembayaran baru.
+                </div>
+            @endif
+            
             <form method="POST" action="{{ route('orders.settlement.store', $order) }}" novalidate
                   onsubmit="const b = this.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Memproses...';">
                 @csrf
 
-                <fieldset class="pay-methods">
-                    <legend>Pilih metode pembayaran (simulasi)</legend>
-                    @foreach($methods as $value => $label)
-                        <label class="pay-option">
-                            <input type="radio" name="payment_method" value="{{ $value }}" required
-                                   @checked(old('payment_method', 'qris') === $value)>
-                            {{ $label }}
-                        </label>
-                    @endforeach
-                    @error('payment_method')
-                        <p class="invalid-feedback" role="alert">{{ $message }}</p>
-                    @enderror
-                </fieldset>
+                @if($gatewayEnabled)
+                    <p class="form-hint">Anda akan diarahkan ke halaman pembayaran Midtrans (mode sandbox) untuk memilih metode pembayaran.</p>
+                @else
+                    <fieldset class="pay-methods">
+                        <legend>Pilih metode pembayaran (simulasi)</legend>
+                        @foreach($methods as $value => $label)
+                            <label class="pay-option">
+                                <input type="radio" name="payment_method" value="{{ $value }}" required
+                                       @checked(old('payment_method', 'qris') === $value)>
+                                {{ $label }}
+                            </label>
+                        @endforeach
+                        @error('payment_method')
+                            <p class="invalid-feedback" role="alert">{{ $message }}</p>
+                        @enderror
+                    </fieldset>
+                @endif
 
                 <button type="submit" class="btn btn-primary">
                     Bayar Rp {{ number_format($order->remaining_amount, 0, ',', '.') }}

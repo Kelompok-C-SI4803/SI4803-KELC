@@ -6,6 +6,7 @@ use App\Models\ServiceArea;
 use App\Models\TherapistProfile;
 use App\Models\TimeSlot;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -147,6 +148,20 @@ class TherapistAvailabilityTest extends TestCase
             ->assertSee('Tidak ada terapis tersedia')
             ->assertSee('Rekomendasi slot terdekat')
             ->assertSee('Terapis Sore');
+    }
+
+    public function test_bulan_pada_kartu_jadwal_memakai_bahasa_indonesia(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-18 10:00:00', 'Asia/Jakarta'));
+
+        $area = $this->area();
+        $profile = $this->therapist('Terapis Desember', $area);
+        $this->slot($profile, '2026-12-01', '09:00:00', '11:00:00');
+
+        $this->search($area, '2026-12-01')
+            ->assertOk()
+            ->assertSee('01 Des 2026')
+            ->assertDontSee('01 Dec 2026');
     }
 
     public function test_validation_requires_all_fields(): void

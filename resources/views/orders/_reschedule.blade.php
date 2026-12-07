@@ -4,7 +4,7 @@
     </p>
     <p class="form-hint">
         Jadwal ulang bisa dilakukan sampai
-        {{ $order->cancellationDeadline()->translatedFormat('d F Y, H:i') }} WIB. DP tidak berubah.
+        {{ $order->cancellationDeadline()->locale('id')->translatedFormat('d F Y, H:i') }} WIB. DP tidak berubah.
     </p>
 @elseif (in_array($order->status, \App\Models\Order::CUSTOMER_CANCELLABLE_STATUSES, true))
     <p class="form-hint" role="note">

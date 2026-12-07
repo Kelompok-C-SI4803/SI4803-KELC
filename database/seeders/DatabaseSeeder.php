@@ -110,6 +110,8 @@ class DatabaseSeeder extends Seeder
             ['key' => 'platform_commission_percent', 'value' => '10', 'description' => 'Persentase komisi bagi hasil platform (%)'],
             ['key' => 'min_down_payment_percent', 'value' => '30', 'description' => 'Persentase uang muka (DP) minimum reservasi (%)'],
             ['key' => 'cancellation_grace_days', 'value' => '2', 'description' => 'Batas maksimal hari pembatalan bebas pinalti (H-2)'],
+            ['key' => 'cancellation_cutoff_hours', 'value' => '24', 'description' => 'Batas tutup pembatalan pelanggan (jam sebelum sesi); di bawahnya tidak bisa batal (PBI 16)'],
+            ['key' => 'cancellation_compensation_percent', 'value' => '50', 'description' => 'Persentase DP yang menjadi kompensasi terapis saat pelanggan batal mendadak (%) (PBI 16)'],
             ['key' => 'auto_close_session_hours', 'value' => '3', 'description' => 'Waktu penutupan otomatis sesi jika tidak dikonfirmasi (jam)'],
         ];
 

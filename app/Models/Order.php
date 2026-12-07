@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\NewOrderNotification;
 use App\Notifications\OrderCancelledNotification;
 use App\Notifications\OrderRescheduledNotification;
+use App\Services\TherapistWallet;
 use App\Support\AuditTrail;
 use Carbon\Carbon;
 use DomainException;
@@ -32,6 +33,12 @@ class Order extends Model
     public const TIMEZONE = 'Asia/Jakarta';
 
     public const CANCELLATION_DEADLINE_HOURS = 48;
+
+    // PBI 16: di bawah batas ini (jam sebelum sesi) pelanggan tidak bisa batal; di atasnya sampai
+    // CANCELLATION_DEADLINE_HOURS pembatalan dikenai kompensasi terapis. Keduanya bisa diatur lewat PlatformSetting.
+    public const CANCELLATION_CUTOFF_HOURS = 24;
+
+    public const CANCELLATION_COMPENSATION_PERCENT = 50;
 
     // PBI 12: batas waktu pembayaran DP
     public const DP_PAYMENT_WINDOW_MINUTES = 60;
@@ -262,12 +269,83 @@ class Order extends Model
             && $this->booking_date->toDateString() === $sekarang->copy()->setTimezone(self::TIMEZONE)->toDateString();
     }
 
-    public function canBeCancelledByCustomer(?Carbon $sekarang = null): bool
+    /**
+     * PBI 16 — Zona pembatalan oleh pelanggan:
+     * free = sampai 48 jam sebelum sesi (DP dikembalikan penuh),
+     * compensation = antara 48 dan 24 jam (sebagian DP menjadi kompensasi terapis),
+     * closed = kurang dari 24 jam (tidak bisa batal), unavailable = status pesanan tidak bisa dibatalkan.
+     */
+    public function cancellationZone(?Carbon $sekarang = null): string
     {
         $sekarang ??= now();
 
-        return in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)
-            && $sekarang->lessThanOrEqualTo($this->cancellationDeadline());
+        if (! in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)) {
+            return 'unavailable';
+        }
+
+        if ($sekarang->lessThanOrEqualTo($this->cancellationDeadline())) {
+            return 'free';
+        }
+
+        if ($sekarang->lessThanOrEqualTo($this->cancellationCutoff())) {
+            return 'compensation';
+        }
+
+        return 'closed';
+    }
+
+    public function canBeCancelledByCustomer(?Carbon $sekarang = null): bool
+    {
+        return in_array($this->cancellationZone($sekarang), ['free', 'compensation'], true);
+    }
+
+    /** PBI 16 — Batas tutup pembatalan (jam sebelum sesi), dari PlatformSetting; tidak pernah melewati batas bebas 48 jam. */
+    public function cancellationCutoffHours(): int
+    {
+        $jam = (int) PlatformSetting::get('cancellation_cutoff_hours', self::CANCELLATION_CUTOFF_HOURS);
+
+        return max(0, min($jam, self::CANCELLATION_DEADLINE_HOURS));
+    }
+
+    public function cancellationCutoff(): Carbon
+    {
+        return $this->scheduledStart()->subHours($this->cancellationCutoffHours());
+    }
+
+    /** PBI 16 — Persentase DP yang menjadi kompensasi terapis (0-100), dari PlatformSetting. */
+    public function cancellationCompensationPercent(): float
+    {
+        $persen = (float) PlatformSetting::get('cancellation_compensation_percent', self::CANCELLATION_COMPENSATION_PERCENT);
+
+        return max(0.0, min(100.0, $persen));
+    }
+
+    public function cancellationCompensationPercentLabel(): string
+    {
+        return rtrim(rtrim(number_format($this->cancellationCompensationPercent(), 2, ',', ''), '0'), ',');
+    }
+
+    /** PBI 16 — Bagian DP (rupiah, dibulatkan) yang menjadi kompensasi terapis. */
+    public function cancellationCompensationFor(float|int|string $dp): int
+    {
+        return (int) round((float) $dp * $this->cancellationCompensationPercent() / 100);
+    }
+
+    /** PBI 16 — Total DP yang sudah dibayar (transaksi down_payment settled). */
+    public function paidDownPaymentAmount(): float
+    {
+        return (float) $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')
+            ->sum('amount');
+    }
+
+    /** PBI 16 — Kompensasi yang akan dikenakan bila pelanggan membatalkan sekarang (0 di luar zona kompensasi). */
+    public function compensationIfCancelledNow(?Carbon $sekarang = null): int
+    {
+        return $this->cancellationZone($sekarang) === 'compensation'
+            ? $this->cancellationCompensationFor($this->paidDownPaymentAmount())
+            : 0;
     }
 
     /**
@@ -409,24 +487,37 @@ class Order extends Model
     }
 
     /**
-     * PBI 14 — Pembatalan oleh pelanggan: cek batas H-2, ubah status, bebaskan slot,
-     * dan kembalikan DP penuh. Semuanya dalam satu transaksi.
+     * PBI 14/16 — Pembatalan oleh pelanggan: cek zona pembatalan, ubah status, bebaskan slot, lalu bagi DP
+     * (refund penuh di zona bebas; sebagian menjadi kompensasi terapis di zona kompensasi).
+     * Semuanya dalam satu transaksi. Di zona kompensasi pelanggan wajib menyetujui kompensasinya.
      */
-    public function cancelByCustomer(?string $alasan = null, ?Carbon $sekarang = null): static
+    public function cancelByCustomer(?string $alasan = null, ?Carbon $sekarang = null, bool $kompensasiDisetujui = false): static
     {
-        if (! in_array($this->status, self::CUSTOMER_CANCELLABLE_STATUSES, true)) {
+        $zona = $this->cancellationZone($sekarang);
+
+        if ($zona === 'unavailable') {
             throw new DomainException('Pesanan dengan status ini tidak dapat dibatalkan oleh pelanggan.');
         }
 
-        if (! $this->canBeCancelledByCustomer($sekarang)) {
+        if ($zona === 'closed') {
             throw new DomainException(
-                'Pesanan tidak dapat dibatalkan karena jadwal kurang dari 2 hari lagi.'
+                'Pesanan tidak dapat dibatalkan karena jadwal kurang dari '.$this->cancellationCutoffHours().' jam lagi.'
             );
         }
 
-        DB::transaction(function () use ($alasan) {
+        if ($zona === 'compensation' && ! $kompensasiDisetujui
+            && $this->cancellationCompensationFor($this->paidDownPaymentAmount()) > 0) {
+            throw new DomainException('Pembatalan ini dikenai kompensasi untuk terapis. Centang persetujuan kompensasi untuk melanjutkan.');
+        }
+
+        DB::transaction(function () use ($alasan, $zona) {
             $this->cancel('customer', filled($alasan) ? $alasan : 'Dibatalkan oleh pelanggan');
-            $this->refundDownPayment();
+
+            if ($zona === 'compensation') {
+                $this->refundDownPaymentWithCompensation();
+            } else {
+                $this->refundDownPayment();
+            }
         });
 
         // PBI 22 — dikirim setelah commit agar tidak ada notifikasi untuk pembatalan yang gagal.
@@ -465,6 +556,67 @@ class Order extends Model
                 $this->id,
                 ['dp_status' => 'settled'],
                 ['dp_status' => 'refunded', 'refund_transaction_id' => $refund->id, 'amount' => $refund->amount],
+            );
+        }
+    }
+
+    /**
+     * PBI 16 — DP yang sudah lunas dibagi: sebagian menjadi kompensasi terapis (TherapistWallet) dan
+     * sisanya dikembalikan ke pelanggan. DP asli ditandai refunded.
+     */
+    private function refundDownPaymentWithCompensation(): void
+    {
+        $uangMuka = $this->transactions()
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($uangMuka as $dp) {
+            $kompensasi = $this->cancellationCompensationFor($dp->amount);
+            $sisa = (float) $dp->amount - $kompensasi;
+
+            if ($kompensasi > 0) {
+                TherapistWallet::credit(
+                    $this->therapistProfile,
+                    $kompensasi,
+                    'cancellation_compensation',
+                    $this,
+                    'Kompensasi pembatalan mendadak oleh pelanggan ('.$this->cancellationCompensationPercentLabel().'% dari DP)',
+                );
+            }
+
+            $refund = null;
+
+            if ($sisa > 0) {
+                $refund = Transaction::create([
+                    'transaction_number' => 'REF-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6)),
+                    'order_id' => $this->id,
+                    'user_id' => $dp->user_id,
+                    'type' => 'refund',
+                    'amount' => $sisa,
+                    'payment_method' => $dp->payment_method,
+                    'status' => 'settled',
+                    'settled_at' => now(),
+                    'notes' => $kompensasi > 0
+                        ? 'Pengembalian sisa DP setelah kompensasi terapis: pembatalan mendadak oleh pelanggan'
+                        : 'Pengembalian DP penuh: pembatalan oleh pelanggan',
+                ]);
+            }
+
+            $dp->update(['status' => 'refunded']);
+
+            AuditTrail::record(
+                'order.refunded',
+                'order',
+                $this->id,
+                ['dp_status' => 'settled'],
+                [
+                    'dp_status' => 'refunded',
+                    'refund_transaction_id' => $refund?->id,
+                    'amount' => $sisa,
+                    'compensation' => $kompensasi,
+                ],
             );
         }
     }

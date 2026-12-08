@@ -285,6 +285,11 @@ class DatabaseSeeder extends Seeder
                 $atribut['started_at'] = now()->subMinutes((int) $layanan->pivot->duration_minutes + 5);
             }
 
+            // PBI 25: tombol "Lacak perjalanan terapis" langsung muncul di demo
+            if ($state === 'confirmed') {
+                $atribut['driver_tracking_url'] = 'https://maps.google.com/?q=-6.9175,107.6191';
+            }
+
             $factory->create($atribut);
 
             // slot pesanan yang dibatalkan dibiarkan tersedia

@@ -209,6 +209,28 @@ class OrderController extends TherapistPortalController
         return back()->with('success', "Pesanan {$order->order_number} ditandai sudah tiba. Pelanggan melihatnya di halaman Pesanan Saya.");
     }
 
+        /** PBI 25 AC2 — Terapis menempelkan link "bagikan perjalanan" Gojek/Grab (wajib https). */
+    public function saveTrackingUrl(Request $request, Order $order)
+    {
+        $this->ensureOwnOrder($request, $order);
+
+        $data = $request->validate([
+            'driver_tracking_url' => ['required', 'url:https', 'max:500'],
+        ], [
+            'driver_tracking_url.required' => 'Link perjalanan wajib diisi.',
+            'driver_tracking_url.url' => 'Link harus berupa URL yang diawali https://.',
+            'driver_tracking_url.max' => 'Link maksimal 500 karakter.',
+        ]);
+
+        if ($order->status !== 'confirmed') {
+            return back()->with('error', 'Link perjalanan hanya bisa diisi untuk pesanan yang sudah terkonfirmasi.');
+        }
+
+        $order->update(['driver_tracking_url' => $data['driver_tracking_url']]);
+
+        return back()->with('success', "Link perjalanan untuk pesanan {$order->order_number} disimpan. Pelanggan sekarang bisa melacak perjalanan Anda.");
+    }
+
     private function ensureOwnOrder(Request $request, Order $order): void
     {
         abort_unless(

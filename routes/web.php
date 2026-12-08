@@ -134,6 +134,10 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
         ->whereNumber('order')->name('orders.arrive');
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
 
+    // PBI 25: terapis menempelkan link bagikan perjalanan ojek online
+    Route::patch('pesanan/{order}/lacak', [OrderController::class, 'saveTrackingUrl'])
+        ->whereNumber('order')->name('orders.tracking');
+
     // PBI 31: terapis melihat ulasan
     Route::get('ulasan', [TherapistReviewController::class, 'index'])->name('reviews.index');
 });

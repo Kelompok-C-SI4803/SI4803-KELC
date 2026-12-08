@@ -49,7 +49,7 @@ class RewardPointPenaltyTest extends TestCase
 
     public function test_besar_potongan_dibaca_dari_platform_setting(): void
     {
-        PlatformSetting::set('reward_points_cancel_penalty', 25);
+        PlatformSetting::set('therapist_cancel_penalty_points', 25);
 
         $profile = $this->createTherapist();
         $profile->update(['reward_points' => 100]);
@@ -63,7 +63,7 @@ class RewardPointPenaltyTest extends TestCase
     public function test_poin_tidak_boleh_minus(): void
     {
         $profile = $this->createTherapist();
-        $profile->update(['reward_points' => 4]);
+        $profile->update(['reward_points' => 5]);
         $order = Order::factory()->confirmed()->dpPaid()->create(['therapist_profile_id' => $profile->id]);
 
         $this->batalDarurat($order, $profile->user);
@@ -73,7 +73,7 @@ class RewardPointPenaltyTest extends TestCase
 
     public function test_potongan_nol_tidak_mengubah_poin(): void
     {
-        PlatformSetting::set('reward_points_cancel_penalty', 0);
+        PlatformSetting::set('therapist_cancel_penalty_points', 0);
 
         $profile = $this->createTherapist();
         $profile->update(['reward_points' => 100]);
@@ -108,5 +108,17 @@ class RewardPointPenaltyTest extends TestCase
         $this->batalDarurat($order, $profile->user)->assertSessionHas('error');
 
         $this->assertSame(100, $profile->fresh()->reward_points);
+    }
+
+    public function test_sisa_poin_tampil_di_halaman_pendapatan(): void
+    {
+        $profile = $this->createTherapist();
+        $profile->update(['reward_points' => 85]);
+
+        $this->actingAs($profile->user)
+            ->get(route('therapist.earnings.index'))
+            ->assertOk()
+            ->assertSee('Poin reward')
+            ->assertSee('85');
     }
 }

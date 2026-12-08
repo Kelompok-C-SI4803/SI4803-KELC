@@ -40,6 +40,10 @@
             <dt>Pendapatan bulan ini</dt>
             <dd>{{ $rupiah($earnedThisMonth) }}</dd>
         </div>
+        <div class="summary-card">
+            <dt>Poin reward</dt>
+            <dd>{{ number_format($rewardPoints, 0, ',', '.') }}</dd>
+        </div>
     </dl>
     <p><a class="btn btn-primary" href="{{ route('therapist.withdrawals.create') }}">Tarik saldo</a></p>
 

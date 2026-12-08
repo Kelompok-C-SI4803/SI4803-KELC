@@ -210,7 +210,7 @@ class Order extends Model
     /** PBI 21 — Besar potongan poin reward saat terapis batal, dari PlatformSetting (default 10, tidak negatif). */
     public function therapistCancelPointPenalty(): int
     {
-        return max(0, (int) PlatformSetting::get('reward_points_cancel_penalty', self::THERAPIST_CANCEL_POINT_PENALTY));
+        return max(0, (int) PlatformSetting::get('therapist_cancel_penalty_points', self::THERAPIST_CANCEL_POINT_PENALTY));
     }
 
     /**

@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Controllers\Terapis;
+namespace App\Http\Controllers\Therapist;
 
-use App\Http\Controllers\Therapist\TherapistPortalController;
 use App\Services\TimeSlotGenerator;
 use App\Support\AuditTrail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class TherapistScheduleController extends TherapistPortalController
 {
@@ -24,7 +25,7 @@ class TherapistScheduleController extends TherapistPortalController
         6 => 'Sabtu',
     ];
 
-    public function index(Request $request, TimeSlotGenerator $generator)
+    public function index(Request $request, TimeSlotGenerator $generator): View
     {
         $profile = $this->profile($request);
 
@@ -42,7 +43,7 @@ class TherapistScheduleController extends TherapistPortalController
             ->get()
             ->groupBy(fn ($slot) => $slot->slot_date->toDateString());
 
-        return view('terapis.jadwal.index', [
+        return view('therapists.schedule.index', [
             'dayOrder' => self::DAY_ORDER,
             'dayNames' => self::DAY_NAMES,
             'schedules' => $profile->schedules()->get()->keyBy('day_of_week'),
@@ -53,7 +54,7 @@ class TherapistScheduleController extends TherapistPortalController
         ]);
     }
 
-    public function update(Request $request, TimeSlotGenerator $generator)
+    public function update(Request $request, TimeSlotGenerator $generator): RedirectResponse
     {
         $profile = $this->profile($request);
 

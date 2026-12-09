@@ -2,17 +2,9 @@
 
 @section('title', 'Pesanan Masuk')
 
-@section('styles')
-<style>
-    .order-card { background: var(--color-white); border: 2px solid var(--color-black); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
-    .order-card h2 { font-size: 1.15rem; font-weight: 800; color: var(--color-blue-dark); }
-    .order-meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
-    .order-meta dt { font-weight: 700; }
-    .order-actions { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-top: 1rem; }
-    .order-filters ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 1.5rem; }
-    .order-actions textarea { width: 100%; min-width: 16rem; min-height: 4.5rem; margin-bottom: 0.5rem; }
-</style>
-@endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/therapist-portal.css') }}">
+@endpush
 
 @section('content')
     <h1>Pesanan Masuk</h1>

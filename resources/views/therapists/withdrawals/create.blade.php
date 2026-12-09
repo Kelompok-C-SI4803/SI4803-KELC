@@ -2,13 +2,9 @@
 
 @section('title', 'Tarik Saldo')
 
-@section('styles')
-<style>
-    .withdraw-card { max-width: 640px; }
-    .balance-box { background: var(--color-white); border: 2px solid var(--color-black); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
-    .balance-box strong { display: block; font-size: 1.75rem; color: var(--color-blue-primary); }
-</style>
-@endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/therapist-portal.css') }}">
+@endpush
 
 @section('content')
     <h1>Tarik Saldo</h1>
@@ -68,7 +64,7 @@
             @error('ewallet_number') <p class="invalid-feedback" id="number-error">{{ $message }}</p> @enderror
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;">
+        <div class="form-actions withdraw-actions">
             <button type="submit" class="btn btn-primary">Ajukan Penarikan</button>
             <a class="btn btn-secondary" href="{{ route('therapist.earnings.index') }}">Batal</a>
         </div>

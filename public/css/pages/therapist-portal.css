@@ -1,0 +1,158 @@
+/* Orders */
+.order-card {
+    background: var(--color-white);
+    border: 2px solid var(--color-black);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+.order-card h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--color-blue-dark);
+}
+.order-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0.75rem 0;
+}
+.order-meta dt {
+    font-weight: 700;
+}
+.order-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-top: 1rem;
+}
+.order-filters ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 1.5rem;
+}
+.order-actions textarea {
+    width: 100%;
+    min-width: 16rem;
+    min-height: 4.5rem;
+    margin-bottom: 0.5rem;
+}
+.tracking-section {
+    margin-top: 1.5rem;
+}
+
+/* Earnings */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 1.5rem;
+}
+.summary-card {
+    background: var(--color-white);
+    border: 2px solid var(--color-black);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+.summary-card dt {
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+.summary-card dd {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--color-blue-primary);
+}
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+}
+.filter-form .form-group {
+    margin: 0;
+}
+.table-wrap {
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+.earn-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-white);
+}
+.earn-table caption {
+    text-align: left;
+    font-weight: 700;
+    padding: 0.5rem 0;
+}
+.earn-table th,
+.earn-table td {
+    border: 2px solid var(--color-black);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+}
+.earn-table thead th {
+    background: var(--color-blue-ice);
+}
+.earn-table .num {
+    text-align: right;
+    white-space: nowrap;
+}
+.earn-table tfoot th,
+.earn-table tfoot td {
+    background: var(--color-blue-ice);
+    font-weight: 800;
+}
+.earnings-pager {
+    margin: 1rem 0 2rem;
+}
+
+/* Withdrawals */
+.withdraw-card {
+    max-width: 640px;
+}
+.balance-box {
+    background: var(--color-white);
+    border: 2px solid var(--color-black);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+.balance-box strong {
+    display: block;
+    font-size: 1.75rem;
+    color: var(--color-blue-primary);
+}
+.withdraw-actions {
+    margin-top: 1.25rem;
+}
+
+/* Reviews */
+.review-list {
+    list-style: none;
+}
+.review-item {
+    margin-top: 1rem;
+}
+
+/* Notifications */
+.notification-list {
+    list-style: none;
+    padding: 0;
+}
+.notification-item {
+    border: 2px solid var(--color-black);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+}
+.notification-item.is-new {
+    border-width: 4px;
+}

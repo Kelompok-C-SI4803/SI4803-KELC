@@ -2,24 +2,9 @@
 
 @section('title', 'Pendapatan')
 
-@section('styles')
-<style>
-    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
-    .summary-card { background: var(--color-white); border: 2px solid var(--color-black); border-radius: 12px; padding: 1rem 1.25rem; }
-    .summary-card dt { font-weight: 600; color: var(--color-text-secondary); }
-    .summary-card dd { font-size: 1.6rem; font-weight: 800; color: var(--color-blue-primary); }
-    .filter-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 1rem; }
-    .filter-form .form-group { margin: 0; }
-    .table-wrap { overflow-x: auto; margin-bottom: 1rem; }
-    .earn-table { width: 100%; border-collapse: collapse; background: var(--color-white); }
-    .earn-table caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
-    .earn-table th, .earn-table td { border: 2px solid var(--color-black); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
-    .earn-table thead th { background: var(--color-blue-ice); }
-    .earn-table .num { text-align: right; white-space: nowrap; }
-    .earn-table tfoot th, .earn-table tfoot td { background: var(--color-blue-ice); font-weight: 800; }
-    .pager { display: flex; gap: 0.5rem; margin: 1rem 0 2rem; }
-</style>
-@endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/therapist-portal.css') }}">
+@endpush
 
 @section('content')
     @php
@@ -116,7 +101,7 @@
         </table>
     </div>
 
-    <nav class="pager" aria-label="Halaman riwayat layanan">
+    <nav class="pager earnings-pager" aria-label="Halaman riwayat layanan">
         @if ($orders->previousPageUrl())
             <a class="btn btn-secondary btn-sm" href="{{ $orders->previousPageUrl() }}">Sebelumnya</a>
         @endif

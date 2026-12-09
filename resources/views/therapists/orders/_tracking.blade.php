@@ -1,5 +1,5 @@
 {{-- PBI 25: pesan ojek online dan bagikan posisi --}}
-<section aria-labelledby="lacak-{{ $order->id }}" style="margin-top: 1.5rem;">
+<section aria-labelledby="lacak-{{ $order->id }}" class="tracking-section">
     <h4 id="lacak-{{ $order->id }}">Pesan ojek online</h4>
     <div class="order-actions">
         <a href="https://www.gojek.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Buka Gojek</a>

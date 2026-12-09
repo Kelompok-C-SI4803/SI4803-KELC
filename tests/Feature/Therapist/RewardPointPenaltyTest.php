@@ -34,7 +34,7 @@ class RewardPointPenaltyTest extends TestCase
         ]);
     }
 
-    public function test_menolak_pesanan_pending_juga_memotong_poin(): void
+    public function test_menolak_pesanan_pending_tidak_memotong_poin(): void
     {
         $profile = $this->createTherapist();
         $profile->update(['reward_points' => 100]);
@@ -44,7 +44,8 @@ class RewardPointPenaltyTest extends TestCase
             ->patch(route('therapist.orders.reject', $order), ['reason' => 'Jadwal saya bentrok.'])
             ->assertSessionHas('success');
 
-        $this->assertSame(90, $profile->fresh()->reward_points);
+        $this->assertSame(100, $profile->fresh()->reward_points);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'therapist.reward_points_deducted']);
     }
 
     public function test_besar_potongan_dibaca_dari_platform_setting(): void

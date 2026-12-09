@@ -189,8 +189,10 @@ class Order extends Model
     }
 
     /**
-     * PBI 20/21 — terapis membatalkan pesanan: status, alasan wajib, slot dilepas, DP dikembalikan penuh,
-     * dan poin reward terapis dipotong. Semuanya dalam satu transaksi DB.
+     * PBI 20/21 — terapis membatalkan pesanan: status, alasan wajib, slot dilepas, DP dikembalikan penuh.
+     * Poin reward terapis dipotong HANYA bila pesanan sudah confirmed (batal darurat); menolak pesanan
+     * pending_approval tidak dipotong. Status dibaca dengan kunci baris di dalam transaksi yang sama,
+     * sebelum status diubah.
      */
     public function cancelByTherapist(string $alasan): static
     {
@@ -199,9 +201,14 @@ class Order extends Model
         }
 
         DB::transaction(function () use ($alasan) {
+            $sudahDikonfirmasi = static::query()->lockForUpdate()->findOrFail($this->getKey())->status === 'confirmed';
+
             $this->cancel('therapist', $alasan);
             $this->refundDownPayment('Pengembalian DP penuh: pembatalan oleh terapis');
-            $this->deductRewardPoints();
+
+            if ($sudahDikonfirmasi) {
+                $this->deductRewardPoints();
+            }
         });
 
         return $this;

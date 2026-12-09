@@ -165,6 +165,8 @@
                 <p id="darurat-hint-{{ $order->id }}" class="form-hint">DP pelanggan dikembalikan penuh dan slot dilepas kembali.</p>
                 <button type="submit" class="btn btn-danger" aria-label="Batalkan darurat pesanan {{ $order->order_number }}">Batalkan (darurat)</button>
             </form>
+            
+            @include('therapists.orders._tracking', ['order' => $order])
         </article>
     @empty
         <p>Belum ada pesanan terkonfirmasi.</p>

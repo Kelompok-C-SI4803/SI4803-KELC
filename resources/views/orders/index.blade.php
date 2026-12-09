@@ -68,6 +68,7 @@
             @include('orders._cancel', ['order' => $order])
             @include('orders._reschedule', ['order' => $order])
             @include('orders._session', ['order' => $order])
+            @include('orders._tracking', ['order' => $order])
 
             @if ($order->status === 'pending_approval')
                 @if ($order->dp_paid)

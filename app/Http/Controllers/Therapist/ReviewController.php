@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Review;
 use App\Models\TherapistProfile;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $profile = TherapistProfile::where('user_id', $request->user()->id)->firstOrFail();
 

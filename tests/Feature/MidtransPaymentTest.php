@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\TherapistProfile;
 use App\Models\Transaction;
@@ -123,7 +124,7 @@ class MidtransPaymentTest extends TestCase
         $this->postJson(route('webhooks.midtrans'), $payload)->assertOk();
 
         $this->assertSame(1, Transaction::where('order_id', $order->id)->where('status', 'settled')->count());
-        $this->assertSame(1, \App\Models\AuditLog::where('action', 'order.down_payment_paid')->where('entity_id', $order->id)->count());
+        $this->assertSame(1, AuditLog::where('action', 'order.down_payment_paid')->where('entity_id', $order->id)->count());
     }
 
     public function test_webhook_dengan_signature_salah_ditolak(): void

@@ -61,6 +61,7 @@ class EarningsController extends TherapistPortalController
 
         return view('therapists.earnings.index', [
             'balance' => (float) $profile->balance,
+            'rewardPoints' => (int) $profile->reward_points,
             'earnedThisMonth' => (float) $earnedThisMonth,
             'orders' => $orders,
             'totals' => $totals,

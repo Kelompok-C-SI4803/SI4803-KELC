@@ -40,6 +40,9 @@ class Order extends Model
 
     public const CANCELLATION_COMPENSATION_PERCENT = 50;
 
+    // PBI 21: poin reward yang dipotong saat terapis membatalkan pesanan (bisa diatur lewat PlatformSetting)
+    public const THERAPIST_CANCEL_POINT_PENALTY = 10;
+
     // PBI 12: batas waktu pembayaran DP
     public const DP_PAYMENT_WINDOW_MINUTES = 60;
 
@@ -186,8 +189,10 @@ class Order extends Model
     }
 
     /**
-     * PBI 20 — terapis membatalkan pesanan: status, alasan wajib, slot dilepas, DP dikembalikan penuh.
-     * Semuanya dalam satu transaksi DB.
+     * PBI 20/21 — terapis membatalkan pesanan: status, alasan wajib, slot dilepas, DP dikembalikan penuh.
+     * Poin reward terapis dipotong HANYA bila pesanan sudah confirmed (batal darurat); menolak pesanan
+     * pending_approval tidak dipotong. Status dibaca dengan kunci baris di dalam transaksi yang sama,
+     * sebelum status diubah.
      */
     public function cancelByTherapist(string $alasan): static
     {
@@ -196,11 +201,55 @@ class Order extends Model
         }
 
         DB::transaction(function () use ($alasan) {
+            $sudahDikonfirmasi = static::query()->lockForUpdate()->findOrFail($this->getKey())->status === 'confirmed';
+
             $this->cancel('therapist', $alasan);
             $this->refundDownPayment('Pengembalian DP penuh: pembatalan oleh terapis');
+
+            if ($sudahDikonfirmasi) {
+                $this->deductRewardPoints();
+            }
         });
 
         return $this;
+    }
+
+    /** PBI 21 — Besar potongan poin reward saat terapis batal, dari PlatformSetting (default 10, tidak negatif). */
+    public function therapistCancelPointPenalty(): int
+    {
+        return max(0, (int) PlatformSetting::get('therapist_cancel_penalty_points', self::THERAPIST_CANCEL_POINT_PENALTY));
+    }
+
+    /**
+     * PBI 21 — Potong poin reward terapis. Baris profil dikunci, poin tidak pernah di bawah 0,
+     * dan perubahan dicatat di audit log.
+     */
+    private function deductRewardPoints(): void
+    {
+        $potongan = $this->therapistCancelPointPenalty();
+
+        if ($potongan === 0) {
+            return;
+        }
+
+        $profil = TherapistProfile::query()->lockForUpdate()->find($this->therapist_profile_id);
+
+        if (! $profil) {
+            return;
+        }
+
+        $lama = (int) $profil->reward_points;
+        $baru = max(0, $lama - $potongan);
+
+        $profil->update(['reward_points' => $baru]);
+
+        AuditTrail::record(
+            'therapist.reward_points_deducted',
+            'therapist_profile',
+            $profil->id,
+            ['reward_points' => $lama],
+            ['reward_points' => $baru, 'deducted' => $lama - $baru, 'order_id' => $this->id],
+        );
     }
 
     /**

@@ -6,17 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\TherapistDocument;
 use App\Models\TherapistProfile;
 use App\Support\AuditTrail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TherapistVerificationController extends Controller
 {
     // Menampilkan daftar terapis yang menunggu verifikasi
-    public function index()
+    public function index(): View
     {
         $therapists = TherapistProfile::with(['user', 'documents'])
             ->where('status', 'pending')
@@ -26,7 +28,7 @@ class TherapistVerificationController extends Controller
     }
 
     // Menampilkan detail dokumen terapis tertentu
-    public function show($id)
+    public function show($id): View
     {
         $therapist = TherapistProfile::with(['user', 'documents'])->findOrFail($id);
 
@@ -65,7 +67,7 @@ class TherapistVerificationController extends Controller
     }
 
     // Aksi menyetujui terapis
-    public function approve($id)
+    public function approve($id): RedirectResponse
     {
         // AUDIT 8: status dicek dan diubah di dalam satu transaksi (baris dikunci),
         // dan pencatatan audit ikut di dalamnya, sehingga tidak ada perubahan tanpa log.
@@ -102,7 +104,7 @@ class TherapistVerificationController extends Controller
     }
 
     // Aksi menolak terapis (alasan wajib)
-    public function reject(Request $request, $id)
+    public function reject(Request $request, $id): RedirectResponse
     {
         $validated = $request->validate([
             'rejection_reason' => ['required', 'string', 'min:5', 'max:1000'],

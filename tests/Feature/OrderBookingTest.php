@@ -18,9 +18,13 @@ class OrderBookingTest extends TestCase
     use RefreshDatabase;
 
     private TherapistProfile $terapis;
+
     private Service $layanan;
+
     private ServiceArea $wilayah;
+
     private TimeSlot $slot;
+
     private User $pelanggan;
 
     protected function setUp(): void

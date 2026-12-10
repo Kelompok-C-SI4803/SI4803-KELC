@@ -5,13 +5,15 @@ namespace App\Http\Controllers\Therapist;
 use App\Models\Order;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class OrderController extends TherapistPortalController
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $profile = $this->profile($request);
 
@@ -105,7 +107,7 @@ class OrderController extends TherapistPortalController
             ->get();
     }
 
-    public function accept(Request $request, Order $order)
+    public function accept(Request $request, Order $order): RedirectResponse
     {
         $this->ensureOwnOrder($request, $order);
 
@@ -122,7 +124,7 @@ class OrderController extends TherapistPortalController
         return back()->with('success', "Pesanan {$order->order_number} diterima.");
     }
 
-    public function reject(Request $request, Order $order)
+    public function reject(Request $request, Order $order): RedirectResponse
     {
         $this->ensureOwnOrder($request, $order);
 
@@ -157,7 +159,7 @@ class OrderController extends TherapistPortalController
     }
 
     /** PBI 20 — Terapis membatalkan pesanan terkonfirmasi secara darurat; DP kembali penuh. */
-    public function emergencyCancel(Request $request, Order $order)
+    public function emergencyCancel(Request $request, Order $order): RedirectResponse
     {
         $this->ensureOwnOrder($request, $order);
 
@@ -192,7 +194,7 @@ class OrderController extends TherapistPortalController
     }
 
     /** PBI 19 AC1 — Terapis menandai sudah tiba di lokasi pelanggan. */
-    public function arrive(Request $request, Order $order)
+    public function arrive(Request $request, Order $order): RedirectResponse
     {
         $this->ensureOwnOrder($request, $order);
 
@@ -209,8 +211,8 @@ class OrderController extends TherapistPortalController
         return back()->with('success', "Pesanan {$order->order_number} ditandai sudah tiba. Pelanggan melihatnya di halaman Pesanan Saya.");
     }
 
-        /** PBI 25 AC2 — Terapis menempelkan link "bagikan perjalanan" Gojek/Grab (wajib https). */
-    public function saveTrackingUrl(Request $request, Order $order)
+    /** PBI 25 AC2 — Terapis menempelkan link "bagikan perjalanan" Gojek/Grab (wajib https). */
+    public function saveTrackingUrl(Request $request, Order $order): RedirectResponse
     {
         $this->ensureOwnOrder($request, $order);
 

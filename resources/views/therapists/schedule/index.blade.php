@@ -2,26 +2,9 @@
 
 @section('title', 'Jadwal Kerja Terapis')
 
-@section('styles')
-<style>
-    .panel { background: var(--color-white); border: 2px solid var(--color-black); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; }
-    .panel h2 { font-size: 1.2rem; font-weight: 800; color: var(--color-blue-dark); margin-bottom: 0.75rem; }
-    .panel h3 { font-size: 1rem; font-weight: 700; margin: 1rem 0 0.5rem; }
-    .panel p { margin-bottom: 0.6rem; }
-    .panel fieldset { border: 2px solid var(--color-black); border-radius: 8px; margin-bottom: 1rem; padding: 0.75rem 1rem; }
-    .panel legend { font-weight: 700; padding: 0 0.5rem; }
-    .panel label { font-weight: 600; margin-right: 0.35rem; }
-    .panel input[type=time] { border: 2px solid var(--color-black); border-radius: 6px; padding: 0.4rem; font: inherit; margin-right: 0.75rem; }
-    .panel button { border: 2px solid var(--color-blue-dark); border-radius: 8px; background: var(--color-blue-primary); color: var(--color-white); padding: 0.5rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
-    .panel button:hover { background: var(--color-blue-dark); }
-    .galat { border: 2px solid var(--color-black); background: var(--color-white); padding: 0.75rem; margin-bottom: 1rem; }
-    .slot-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .slot { border: 2px solid var(--color-blue-primary); background: var(--color-white); padding: 0.5rem; border-radius: 8px; }
-    .slot-blocked { border: 2px dashed var(--color-black); background: var(--color-white-off); }
-    .slot-blocked button { background: var(--color-white); color: var(--color-black); border-color: var(--color-black); }
-    .slot-booked { border: 4px double var(--color-black); }
-</style>
-@endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/schedule.css') }}">
+@endpush
 
 @section('content')
     <h1>Jadwal Kerja</h1>

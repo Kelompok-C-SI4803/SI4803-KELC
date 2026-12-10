@@ -1,30 +1,11 @@
 @extends('layouts.app')
 @section('title', 'Formulir Pemesanan | PijatNetra')
-@section('content')
-<style>
-    .od { max-width:720px; margin:0 auto; padding:2rem 0 4rem; color:#090d16; }
-    .od * { box-sizing:border-box; }
-    .od h1 { font-size:1.8rem; font-weight:800; }
-    .od-card { margin-top:1.25rem; background:#fff; border:2px solid #e2e8f0; border-radius:12px; padding:1.5rem; }
-    .od-card h2 { font-size:1.15rem; font-weight:800; padding-bottom:.6rem; margin-bottom:.9rem; border-bottom:2px solid #e2e8f0; }
-    .od-dl { display:grid; grid-template-columns:max-content 1fr; gap:.4rem 1rem; }
-    .od-dl dt { font-weight:700; color:#475569; }
-    .od-field { margin-top:1rem; display:flex; flex-direction:column; gap:.35rem; }
-    .od-field label { font-weight:700; }
-    .od-field select, .od-field textarea { width:100%; padding:.7rem .8rem; border:2px solid #090d16; border-radius:8px; font:inherit; background:#fff; }
-    .od-field select:focus-visible, .od-field textarea:focus-visible { outline:4px solid #1d4ed8; outline-offset:2px; }
-    .od-hint { font-size:.85rem; color:#475569; }
-    .od-error { font-size:.9rem; font-weight:700; color:#b91c1c; }
-    .od-alert { margin-top:1.25rem; padding:1rem 1.1rem; border:2px solid #b91c1c; border-radius:8px; background:#fef2f2; color:#7f1d1d; }
-    .od-alert ul { margin:.4rem 0 0 1.2rem; list-style:disc; }
-    .od-sum { display:grid; grid-template-columns:1fr auto; gap:.4rem 1rem; }
-    .od-sum dd { text-align:right; font-weight:700; }
-    .od-btn { margin-top:1.5rem; padding:.9rem 2rem; background:#1d4ed8; color:#fff; border:2px solid #090d16; border-radius:8px; box-shadow:4px 4px 0 #090d16; font:inherit; font-weight:800; cursor:pointer; }
-    .od-btn:hover { background:#1e3a8a; }
-    .od-btn:focus-visible { outline:4px solid #090d16; outline-offset:3px; }
-    @media (max-width:640px) { .od-btn { width:100%; } .od-dl { grid-template-columns:1fr; } }
-</style>
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/order-form.css') }}">
+@endpush
+
+@section('content')
 <div class="od">
     <h1>Formulir Pemesanan</h1>
 
@@ -118,7 +99,7 @@
                     <dt>Uang muka (DP {{ $dpPercent }}%)</dt><dd id="sum-dp">Rp 0</dd>
                     <dt>Sisa dibayar setelah sesi</dt><dd id="sum-sisa">Rp 0</dd>
                 </dl>
-                <p class="od-hint" style="margin-top:.6rem;">Angka final dihitung ulang oleh sistem saat pesanan dikirim.</p>
+                <p class="od-hint">Angka final dihitung ulang oleh sistem saat pesanan dikirim.</p>
             </section>
 
             <button type="submit" class="od-btn">Kirim Pesanan</button>

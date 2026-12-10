@@ -21,6 +21,17 @@
     --color-danger: #b91c1c;
     --color-danger-bg: #fef2f2;
     --color-danger-border: #fecaca;
+    --color-warning: #92400e;
+    --color-warning-bg: #fffbeb;
+    --color-warning-border: #fde68a;
+    /* Garis tepi kontrol yang bisa diisi/diklik: kontras minimal 3:1 terhadap putih (WCAG 1.4.11). */
+    --color-border-strong: #64748b;
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+    --focus-ring: 3px solid var(--color-blue-vibrant);
+    --content-narrow: 720px;
     --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --base-font-size: 16px;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -152,9 +163,13 @@ a:hover {
 }
 .nav-links {
     display: flex;
+    flex-wrap: wrap;
     list-style: none;
-    gap: 1.5rem;
+    gap: 0.25rem 0.75rem;
     align-items: center;
+}
+.nav-links a {
+    white-space: nowrap;
 }
 .nav-links a {
     color: var(--color-text-secondary);
@@ -190,6 +205,8 @@ a:hover {
     text-decoration: none;
     border: 2px solid transparent;
     line-height: 1.2;
+    font-family: inherit;
+    white-space: nowrap;
 }
 .btn:focus-visible {
     outline: 3px solid var(--color-blue-vibrant);
@@ -210,7 +227,7 @@ a:hover {
 .btn-secondary {
     background-color: transparent;
     color: var(--color-text-primary);
-    border-color: var(--color-border);
+    border-color: var(--color-border-strong);
 }
 .btn-secondary:hover {
     background-color: var(--color-blue-ice);
@@ -219,13 +236,13 @@ a:hover {
     text-decoration: none;
 }
 .btn-danger {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border-color: #fca5a5;
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
 }
 .btn-danger:hover {
-    background-color: #fecaca;
-    color: #7f1d1d;
+    background-color: var(--color-danger-border);
+    color: var(--color-danger);
     text-decoration: none;
 }
 .btn-sm {
@@ -249,6 +266,7 @@ a:hover {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-black);
+    white-space: nowrap;
 }
 .user-nav-badge img {
     width: 32px;
@@ -340,7 +358,7 @@ main {
 .form-control {
     width: 100%;
     padding: 0.75rem 1rem;
-    border: 1.5px solid var(--color-border);
+    border: 1.5px solid var(--color-border-strong);
     border-radius: 8px;
     font-family: inherit;
     font-size: 0.95rem;
@@ -400,53 +418,197 @@ main {
     color: #94a3b8;
 }
 
+.footer-links {
+    display: flex;
+    gap: 1rem;
+    list-style: none;
+}
+.footer-links a {
+    color: #cbd5e1;
+}
+.top-bar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.top-bar-note {
+    color: #cbd5e1;
+}
+.inline-form {
+    display: inline;
+}
+
 @media (max-width: 768px) {
-    .nav-links {
-        display: none;
+    /* Menu tetap tampil di HP (pengguna TalkBack/VoiceOver butuh), turun ke baris sendiri. */
+    .site-header nav {
+        order: 3;
+        width: 100%;
     }
     .header-container {
         flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .auth-actions {
+        flex-wrap: wrap;
+    }
+    .nav-links a {
+        display: inline-block;
+        padding: 0.5rem 0.6rem;
     }
     .auth-card {
         padding: 1.5rem;
     }
 }
 
-/* Admin */
-.admin-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
-.admin-tabs a { padding: 0.5rem 0.9rem; border-radius: 8px; font-weight: 600; font-size: 0.925rem; color: var(--color-text-secondary); }
-.admin-tabs a:hover { background: var(--color-blue-ice); color: var(--color-blue-primary); text-decoration: none; }
-.admin-tabs a[aria-current="page"] { background: var(--color-blue-primary); color: var(--color-white); }
-.admin-tabs a:focus-visible { outline: 3px solid var(--color-blue-vibrant); outline-offset: 2px; }
+/* =====================================================================
+   KOMPONEN STANDAR
+   Semua halaman WAJIB memakai komponen di bawah ini. Jangan membuat
+   versi sendiri di CSS halaman (mis. .order-card, .panel, .summary-card).
+   Contoh pemakaian lengkap: buka /panduan-ui (hanya di luar production).
+   ===================================================================== */
 
-.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-.page-head h1 { font-size: 1.65rem; font-weight: 800; color: var(--color-black); }
+/* --- Aksesibilitas ------------------------------------------------- */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --- Lebar halaman --------------------------------------------------
+   Default: .content-container (1100px) dari layout.
+   Formulir & detail satu kolom: bungkus isi halaman dengan .page-narrow. */
+.page-narrow { max-width: var(--content-narrow); margin-inline: auto; }
+
+/* --- Judul halaman --------------------------------------------------
+   <div class="page-head">
+       <div><h1>Judul</h1><p class="page-sub">Keterangan singkat.</p></div>
+       <a class="btn btn-secondary btn-sm" href="...">Aksi</a>
+   </div> */
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.page-head h1 { font-size: 1.65rem; font-weight: 800; color: var(--color-black); line-height: 1.25; }
 .page-sub { color: var(--color-text-muted); font-size: 0.95rem; margin-top: 0.25rem; }
-.section-title { font-size: 1.15rem; font-weight: 800; margin: 2rem 0 0.75rem; }
+.section-title { font-size: 1.15rem; font-weight: 800; color: var(--color-black); margin: 2rem 0 0.75rem; }
 
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
-.stat-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow-sm); }
+/* --- Kartu ----------------------------------------------------------
+   <section class="card" aria-labelledby="x">
+       <div class="card-head"><h2 class="card-title" id="x">Judul</h2> <span class="badge">..</span></div>
+       ...isi...
+       <div class="card-actions"><button class="btn btn-primary">..</button></div>
+   </section> */
+.card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); }
+.card + .card { margin-top: 1.25rem; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; padding-bottom: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+.card-title { font-size: 1.15rem; font-weight: 800; color: var(--color-black); line-height: 1.35; }
+.card-title a { color: inherit; }
+.card-title a:hover { color: var(--color-blue-primary); }
+.card-sub { color: var(--color-text-muted); font-size: 0.875rem; margin-top: 0.15rem; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.25rem; }
+.card-actions form { display: inline; }
+
+/* --- Daftar label : nilai (detail pesanan, profil, dll) -------------
+   <dl class="kv"><dt>Terapis</dt><dd>Ahmad</dd> ... </dl> */
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.25rem; }
+.kv dt { font-weight: 700; color: var(--color-text-secondary); }
+.kv dd { color: var(--color-text-primary); }
+
+/* --- Badge status ---------------------------------------------------
+   <span class="badge badge-success">Selesai</span>
+   Varian: badge-info, badge-success, badge-warning, badge-danger, badge-neutral.
+   Teks badge harus tetap jelas tanpa warna (jangan hanya mengandalkan warna). */
+.badge, .chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); font-size: 0.8125rem; font-weight: 700; line-height: 1.4; border: 1px solid var(--color-border); background: var(--color-white-off); color: var(--color-text-secondary); white-space: nowrap; }
+.badge-info { background: var(--color-blue-ice); color: var(--color-blue-dark); border-color: var(--color-blue-subtle); }
+.badge-success, .chip-on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+.badge-warning { background: var(--color-warning-bg); color: var(--color-warning); border-color: var(--color-warning-border); }
+.badge-danger { background: var(--color-danger-bg); color: var(--color-danger); border-color: var(--color-danger-border); }
+.badge-neutral, .chip-off { background: var(--color-white-off); color: var(--color-text-muted); border: 1px solid var(--color-border); }
+
+/* --- Tahapan status (timeline pesanan) ------------------------------
+   <ol class="steps">
+       <li class="done">Dikonfirmasi</li>
+       <li aria-current="step">Berlangsung</li>
+       <li>Selesai</li>
+   </ol>
+   Tahap akhir yang bukan alur normal (dibatalkan, ditolak): li.ended */
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0.75rem 0; }
+.steps li { padding: 0.25rem 0.8rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-border-strong); background: var(--color-white); color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 600; }
+.steps li.done { background: var(--color-blue-ice); border-color: var(--color-blue-primary); color: var(--color-blue-dark); }
+.steps li[aria-current="step"] { background: var(--color-blue-primary); border-color: var(--color-blue-primary); color: var(--color-white); font-weight: 800; }
+.steps li.ended { background: var(--color-danger-bg); border: 1.5px dashed var(--color-danger); color: var(--color-danger); font-weight: 800; }
+
+/* --- Tab / filter ---------------------------------------------------
+   <nav class="tabs" aria-label="Filter pesanan">
+       <a href="?f=hari-ini" aria-current="page">Hari ini</a> <a href="?f=besok">Besok</a>
+   </nav>
+   Boleh juga berisi <ul><li><a>..</a></li></ul>. .admin-tabs = alias lama. */
+.tabs, .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+.tabs ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+.tabs a, .admin-tabs a { display: inline-block; padding: 0.5rem 0.9rem; border-radius: var(--radius); font-weight: 600; font-size: 0.925rem; color: var(--color-text-secondary); }
+.tabs a:hover, .admin-tabs a:hover { background: var(--color-blue-ice); color: var(--color-blue-primary); text-decoration: none; }
+.tabs a[aria-current="page"], .admin-tabs a[aria-current="page"] { background: var(--color-blue-primary); color: var(--color-white); }
+.tabs a:focus-visible, .admin-tabs a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+/* --- Ringkasan angka ------------------------------------------------
+   <dl class="stats-grid"><div class="stat-card"><dt>Saldo</dt><dd>Rp 2.500.000</dd></div></dl> */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem; box-shadow: var(--shadow-sm); }
 .stat-card dt { font-size: 0.875rem; font-weight: 600; color: var(--color-text-muted); }
-.stat-card dd { font-size: 2rem; font-weight: 800; color: var(--color-blue-primary); line-height: 1.25; margin-top: 0.25rem; }
-.stat-card .stat-note { display: block; font-size: 0.8rem; font-weight: 500; color: var(--color-text-muted); }
-.stat-card .stat-link { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 700; }
+.stat-card dd { font-size: 1.75rem; font-weight: 800; color: var(--color-blue-primary); line-height: 1.25; margin-top: 0.25rem; }
+.stat-card .stat-note { display: block; font-size: 0.875rem; font-weight: 500; color: var(--color-text-muted); }
+.stat-card .stat-link { display: inline-block; margin-top: 0.4rem; font-size: 0.875rem; font-weight: 700; }
 
-.table-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
+/* --- Tabel ----------------------------------------------------------
+   <div class="table-card"><div class="table-scroll"><table class="data-table">..</table></div></div>
+   Kolom angka/uang: <td class="num">. */
+.table-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
 .table-scroll { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.925rem; }
 .data-table caption { text-align: left; padding: 1rem 1.25rem; font-weight: 700; color: var(--color-text-secondary); }
 .data-table th, .data-table td { padding: 0.85rem 1.25rem; text-align: left; vertical-align: top; border-top: 1px solid var(--color-border); }
-.data-table thead th { background: var(--color-white-off); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); }
+.data-table thead th { background: var(--color-white-off); font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); }
 .data-table tbody th { font-weight: 700; color: var(--color-black); }
-.data-table .sub { display: block; font-size: 0.8rem; font-weight: 500; color: var(--color-text-muted); }
+.data-table tfoot th, .data-table tfoot td { background: var(--color-white-off); font-weight: 800; border-top: 2px solid var(--color-border-strong); }
+.data-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table .sub { display: block; font-size: 0.875rem; font-weight: 500; color: var(--color-text-muted); }
 .data-table .row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .data-table .row-actions form { display: inline; }
-.chip { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-.chip-on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
-.chip-off { background: var(--color-white-off); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 
+/* --- Formulir -------------------------------------------------------
+   Pakai .form-group > .form-label + .form-control (+ .form-hint / .invalid-feedback).
+   Kelompok isian: <fieldset class="form-fieldset"><legend>Senin</legend>..</fieldset>
+   Isian sebaris (filter, jam mulai-selesai): <div class="form-row">..</div> */
+select.form-control { appearance: auto; }
+textarea.form-control { min-height: 5rem; resize: vertical; }
+.form-fieldset { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem 1.25rem 0.25rem; margin-bottom: 1rem; background: var(--color-white); }
+.form-fieldset legend { font-weight: 800; color: var(--color-black); padding: 0 0.4rem; }
+.form-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: flex-end; }
+.form-row .form-group { flex: 1 1 12rem; }
+.form-row > .btn { margin-bottom: 1.25rem; }
 .form-card { max-width: 680px; }
 .check-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
 .check-row input { width: 1.2rem; height: 1.2rem; accent-color: var(--color-blue-primary); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
-.pager { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+/* --- Pemberitahuan --------------------------------------------------
+   .alert-success / .alert-danger / .alert-status ada di atas; tambahan: */
+.alert-warning { background-color: var(--color-warning-bg); border: 1px solid var(--color-warning-border); color: var(--color-warning); }
+
+/* --- Keadaan kosong -------------------------------------------------
+   <div class="empty-state"><p>Belum ada pesanan.</p><a class="btn btn-primary" href="..">Cari terapis</a></div> */
+.empty-state { text-align: center; padding: 2.5rem 1.5rem; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-white); color: var(--color-text-secondary); }
+.empty-state p { margin-bottom: 1rem; }
+
+/* --- Navigasi halaman ---------------------------------------------- */
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+
+@media (max-width: 640px) {
+    .kv { grid-template-columns: 1fr; gap: 0.1rem; }
+    .kv dd { margin-bottom: 0.5rem; }
+    .card { padding: 1.25rem; }
+    .page-head h1 { font-size: 1.4rem; }
+}

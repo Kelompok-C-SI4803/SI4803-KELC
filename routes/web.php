@@ -46,6 +46,11 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+// Panduan UI: contoh komponen standar di public/css/app.css (tidak tersedia di production)
+if (! app()->isProduction()) {
+    Route::view('/panduan-ui', 'ui-kit')->name('ui-kit');
+}
+
 // ==========================================
 // PBI 1: Autentikasi Pengguna & Pengelolaan Profil (Rizky Saputra)
 // ==========================================

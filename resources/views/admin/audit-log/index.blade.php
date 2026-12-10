@@ -69,7 +69,7 @@
                                 @if ($log->old_values || $log->new_values)
                                     <details>
                                         <summary>Lihat perubahan</summary>
-                                        <pre style="white-space: pre-wrap;">Sebelum: {{ json_encode($log->old_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}
+                                        <pre class="audit-values">Sebelum: {{ json_encode($log->old_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}
 Sesudah: {{ json_encode($log->new_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
                                     </details>
                                 @endif

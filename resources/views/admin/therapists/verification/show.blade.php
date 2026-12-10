@@ -3,29 +3,6 @@
 @section('title', 'Detail Verifikasi Terapis')
 
 @section('admin_content')
-<style>
-    .verif-card {
-        background: var(--color-white);
-        border: 1px solid var(--color-border);
-        border-radius: 12px;
-        padding: 1.5rem;
-        box-shadow: var(--shadow-sm);
-        margin-bottom: 1.5rem;
-    }
-    .verif-card h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; }
-    .verif-card p { margin-bottom: 0.4rem; }
-    .doc-list { list-style: disc; padding-left: 1.25rem; }
-    .doc-list li { margin-bottom: 0.5rem; }
-    .action-row { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
-    .btn-success {
-        background-color: var(--color-success);
-        color: var(--color-white);
-        border-color: var(--color-success);
-    }
-    .btn-success:hover { background-color: #166534; color: var(--color-white); text-decoration: none; }
-    @media (max-width: 768px) { .action-row { grid-template-columns: 1fr; } }
-</style>
-
 <div class="page-head">
     <div>
         <h1>Detail Berkas Terapis</h1>
@@ -59,7 +36,7 @@
             @endforeach
         </ul>
     @else
-        <p style="color: var(--color-text-muted);">Belum ada dokumen yang diunggah.</p>
+        <p class="verif-muted">Belum ada dokumen yang diunggah.</p>
     @endif
 </div>
 

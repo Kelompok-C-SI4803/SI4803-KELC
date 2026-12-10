@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <div class="form-actions" style="margin-top: 0;">
+        <div class="form-actions admin-actions-flush">
             <button type="submit" class="btn btn-primary">Simpan Komisi</button>
             <a class="btn btn-secondary" href="{{ route('admin.dashboard') }}">Batal</a>
         </div>
@@ -65,5 +65,5 @@
         </div>
     </div>
 
-    <p style="margin-top: 1rem;"><a href="{{ route('admin.history') }}">Lihat riwayat perubahan konfigurasi</a></p>
+    <p class="admin-spaced-sm"><a href="{{ route('admin.history') }}">Lihat riwayat perubahan konfigurasi</a></p>
 @endsection

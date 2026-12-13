@@ -3,22 +3,27 @@
 @section('title', 'Ulasan Pelanggan')
 
 @section('content')
-    <h1>Ulasan pelanggan</h1>
+    <div class="page-head">
+        <div>
+            <h1>Ulasan pelanggan</h1>
+            @if ($total > 0)
+                <p class="page-sub">Rata-rata {{ number_format($average, 1, ',', '.') }} dari 5, berdasarkan {{ $total }} ulasan.</p>
+            @endif
+        </div>
+    </div>
 
     @if ($total > 0)
-        <p>Rata-rata {{ number_format($average, 1, ',', '.') }} dari 5, berdasarkan {{ $total }} ulasan.</p>
+        @foreach ($reviews as $review)
+            <article class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Rating {{ $review->rating }} dari 5</h2>
+                    <span class="card-sub">{{ $review->created_at->format('d/m/Y') }}</span>
+                </div>
+                <p>{{ $review->comment ?: 'Tanpa komentar.' }}</p>
+            </article>
+        @endforeach
 
-        <ul style="list-style: none;">
-            @foreach ($reviews as $review)
-                <li class="auth-card" style="margin-top: 1rem;">
-                    <h2>Rating {{ $review->rating }} dari 5</h2>
-                    <p>{{ $review->comment ?: 'Tanpa komentar.' }}</p>
-                    <p class="form-hint">{{ $review->created_at->format('d/m/Y') }}</p>
-                </li>
-            @endforeach
-        </ul>
-
-        <nav aria-label="Halaman ulasan" style="margin-top: 1rem;">
+        <nav class="pager" aria-label="Halaman ulasan">
             @if ($reviews->previousPageUrl())
                 <a class="btn btn-secondary" href="{{ $reviews->previousPageUrl() }}">Sebelumnya</a>
             @endif
@@ -27,6 +32,8 @@
             @endif
         </nav>
     @else
-        <p role="status">Belum ada ulasan.</p>
+        <div class="empty-state">
+            <p role="status">Belum ada ulasan.</p>
+        </div>
     @endif
 @endsection

@@ -3,26 +3,30 @@
 @section('title', 'Notifikasi')
 
 @section('content')
-    <h1>Notifikasi</h1>
-    <p class="form-hint">Pesanan baru, pembatalan, dan pengingat H-1. Notifikasi ditandai terbaca saat halaman ini dibuka.</p>
+    <div class="page-head">
+        <div>
+            <h1>Notifikasi</h1>
+            <p class="page-sub">Pesanan baru, pembatalan, dan pengingat H-1. Notifikasi ditandai terbaca saat halaman ini dibuka.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ route('therapist.orders.index') }}">Ke Pesanan Masuk</a>
+    </div>
 
     @if ($notifications->isEmpty())
-        <p>Belum ada notifikasi.</p>
+        <div class="empty-state">
+            <p>Belum ada notifikasi.</p>
+        </div>
     @else
-        <ul style="list-style:none; padding:0;">
-            @foreach ($notifications as $notification)
-                @php($isNew = in_array($notification->id, $unreadIds, true))
-                <li style="border:2px solid var(--color-black); border-radius:12px; padding:1rem; margin-bottom:0.75rem; @if ($isNew) border-width:4px; @endif">
+        @foreach ($notifications as $notification)
+            @php($isNew = in_array($notification->id, $unreadIds, true))
+            <article class="card">
+                <div class="card-head">
+                    <small class="card-sub"><time datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</time></small>
                     @if ($isNew)
-                        <strong>Baru: </strong>
+                        <span class="badge badge-info">Baru</span>
                     @endif
-                    {{ $notification->data['message'] ?? '' }}
-                    <br>
-                    <small><time datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</time></small>
-                </li>
-            @endforeach
-        </ul>
+                </div>
+                <p>{{ $notification->data['message'] ?? '' }}</p>
+            </article>
+        @endforeach
     @endif
-
-    <p><a class="btn btn-secondary" href="{{ route('therapist.orders.index') }}">Ke Pesanan Masuk</a></p>
 @endsection

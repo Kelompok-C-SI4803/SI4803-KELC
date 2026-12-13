@@ -56,7 +56,7 @@
         </div>
     </form>
 
-    <dl class="stats-grid" style="margin-top: 1.5rem;">
+    <dl class="stats-grid admin-spaced">
         <div class="stat-card">
             <dt>Jumlah transaksi (sesuai filter)</dt>
             <dd>{{ number_format($summary['count'], 0, ',', '.') }}</dd>
@@ -67,7 +67,7 @@
         </div>
     </dl>
 
-    <div class="table-card" style="margin-top: 1.5rem;">
+    <div class="table-card admin-spaced">
         <div class="table-scroll">
             <table class="data-table">
                 <caption>Daftar transaksi</caption>

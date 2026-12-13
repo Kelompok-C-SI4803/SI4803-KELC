@@ -52,7 +52,7 @@
     </dl>
 
     <h2 class="section-title">Pintasan</h2>
-    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+    <div class="admin-shortcuts">
         <a class="btn btn-primary" href="{{ route('admin.services.index') }}">Kelola Katalog Layanan</a>
         <a class="btn btn-secondary" href="{{ route('admin.commission.edit') }}">Atur Komisi Platform</a>
     </div>
@@ -87,7 +87,7 @@
         </div>
     </form>
 
-    <div class="table-card" style="margin-top: 1rem;">
+    <div class="table-card admin-spaced-sm">
         <div class="table-scroll">
             <table class="data-table" aria-labelledby="judul-pesanan">
                 <caption>Daftar pesanan, terbaru di atas</caption>

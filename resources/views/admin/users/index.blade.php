@@ -41,7 +41,7 @@
         </div>
     </form>
 
-    <div class="table-card" style="margin-top: 1.5rem;">
+    <div class="table-card admin-spaced">
         <div class="table-scroll">
             <table class="data-table">
                 <caption>Daftar pengguna</caption>

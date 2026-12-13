@@ -1,0 +1,30 @@
+/* Halaman admin (resources/views/admin/**) — PPLKELC-41
+   Dimuat sekali di layouts/admin.blade.php.
+   Hanya helper khusus admin; komponen umum (card, data-table, badge,
+   empty-state, dst.) ada di app.css. */
+
+/* --- Jarak & utilitas kecil --- */
+.admin-spaced { margin-top: 1.5rem; }
+.admin-spaced-sm { margin-top: 1rem; }
+.admin-shortcuts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.form-actions.admin-actions-flush { margin-top: 0; }
+.admin-error-list { margin: 0.4rem 0 0 1.2rem; }
+.data-table .sub.sub-plain { color: inherit; }
+.audit-values { white-space: pre-wrap; }
+
+/* --- Verifikasi terapis: detail --- */
+.verif-detail p { margin-bottom: 0.4rem; }
+.doc-list { list-style: disc; padding-left: 1.25rem; }
+.doc-list li { margin-bottom: 0.5rem; }
+.action-row { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; margin-top: 1.25rem; }
+.btn-success {
+    background-color: var(--color-success);
+    color: var(--color-white);
+    border-color: var(--color-success);
+}
+/* Hijau lebih gelap tanpa menambah warna hex baru. */
+.btn-success:hover { background-color: var(--color-success); filter: brightness(0.85); color: var(--color-white); text-decoration: none; }
+
+@media (max-width: 768px) {
+    .action-row { grid-template-columns: 1fr; }
+}

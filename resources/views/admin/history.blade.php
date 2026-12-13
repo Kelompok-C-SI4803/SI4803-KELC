@@ -60,7 +60,7 @@
                                     {{ $old['name'] ?? '-' }}
                                 @else
                                     @foreach($new as $field => $value)
-                                        <span class="sub" style="color: inherit;">
+                                        <span class="sub sub-plain">
                                             {{ $fieldLabels[$field] ?? $field }}:
                                             {{ $show($field, $old[$field] ?? null) }} &rarr; {{ $show($field, $value) }}
                                         </span>

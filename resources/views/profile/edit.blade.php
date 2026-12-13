@@ -8,82 +8,66 @@
 @endpush
 
 @section('content')
-<div class="profile-intro">
-    <div class="profile-intro-row">
-        <div>
-            <h1>Manajemen Profil Pengguna</h1>
-            <p>Kelola data pribadi, foto avatar, keamanan kredensial, dan informasi peran akun Anda.</p>
-        </div>
-        <div>
-            <a href="{{ route('home') }}" class="btn btn-secondary btn-sm">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                Kembali ke Beranda
-            </a>
-        </div>
+<div class="page-head">
+    <div>
+        <h1>Manajemen Profil Pengguna</h1>
+        <p class="page-sub">Kelola data pribadi, foto avatar, keamanan kredensial, dan informasi peran akun Anda.</p>
     </div>
+    <a href="{{ route('home') }}" class="btn btn-secondary btn-sm">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Kembali ke Beranda
+    </a>
 </div>
 
 <div class="profile-grid">
     <!-- Sidebar: Profile Summary Card -->
     <aside>
-        <div class="profile-card profile-summary">
+        <div class="card profile-summary">
             <div class="avatar-wrapper">
                 <img id="avatar-preview" src="{{ $user->avatar_url }}" alt="Foto profil {{ $user->name }}" class="avatar-img">
             </div>
 
-            <h2>{{ $user->name }}</h2>
-            <div class="profile-role">
+            <h2 class="card-title">{{ $user->name }}</h2>
+            <div class="profile-summary-tags">
                 <span class="role-tag role-{{ $user->role }}">
                     Peran: {{ ucfirst($user->role) }}
                 </span>
-            </div>
-
-            <div class="profile-status">
                 @if($user->is_active)
-                    <span class="status-badge badge-active">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                    <span class="badge badge-success">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
                         Akun Aktif
                     </span>
                 @else
-                    <span class="status-badge badge-rejected">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                    <span class="badge badge-danger">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
                         Nonaktif
                     </span>
                 @endif
             </div>
 
-            <ul class="meta-list">
-                <li class="meta-item">
-                    <span class="meta-label">ID Pengguna</span>
-                    <span class="meta-val">#USR-{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
-                </li>
-                <li class="meta-item">
-                    <span class="meta-label">Bergabung</span>
-                    <span class="meta-val">{{ $user->created_at->format('d M Y') }}</span>
-                </li>
-                <li class="meta-item">
-                    <span class="meta-label">Terakhir Diperbarui</span>
-                    <span class="meta-val">{{ $user->updated_at->diffForHumans() }}</span>
-                </li>
-            </ul>
+            <dl class="kv">
+                <dt>ID Pengguna</dt><dd>#USR-{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</dd>
+                <dt>Bergabung</dt><dd>{{ $user->created_at->format('d M Y') }}</dd>
+                <dt>Terakhir Diperbarui</dt><dd>{{ $user->updated_at->diffForHumans() }}</dd>
+            </dl>
 
             @if($user->isTherapist() && $user->therapistProfile)
-                <div class="partner-box">
-                    <div class="partner-box-title">
-                        Status Mitra Terapis:
-                    </div>
+                <div class="alert alert-status">
                     <div>
-                        @if($user->therapistProfile->status === 'approved' || $user->therapistProfile->status === 'verified')
-                            <span class="status-badge badge-active">Terverifikasi Resmi</span>
-                        @elseif($user->therapistProfile->status === 'rejected')
-                            <span class="status-badge badge-rejected">Perlu Revisi Berkas</span>
-                        @else
-                            <span class="status-badge badge-pending">Menunggu Verifikasi Admin</span>
-                        @endif
+                        <div class="partner-title">Status Mitra Terapis:</div>
+                        <div>
+                            @if($user->therapistProfile->status === 'approved' || $user->therapistProfile->status === 'verified')
+                                <span class="badge badge-success">Terverifikasi Resmi</span>
+                            @elseif($user->therapistProfile->status === 'rejected')
+                                <span class="badge badge-danger">Perlu Revisi Berkas</span>
+                            @else
+                                <span class="badge badge-warning">Menunggu Verifikasi Admin</span>
+                            @endif
+                        </div>
+                        <p class="partner-note">
+                            Dokumen legalitas dan sertifikasi Anda diperiksa berkala oleh tim operasional PijatNetra.
+                        </p>
                     </div>
-                    <p class="partner-box-note">
-                        Dokumen legalitas dan sertifikasi Anda diperiksa berkala oleh tim operasional PijatNetra.
-                    </p>
                 </div>
             @endif
         </div>
@@ -91,17 +75,19 @@
 
     <!-- Main Forms Area -->
     <section aria-labelledby="form-section-title">
-        <h2 id="form-section-title" hidden>Formulir Pengelolaan Profil</h2>
+        <h2 id="form-section-title" class="sr-only">Formulir Pengelolaan Profil</h2>
 
         <!-- Card 1: Informasi Profil & Foto -->
-        <div class="profile-card">
-            <div class="profile-card-head">
-                <div class="profile-card-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                </div>
-                <div>
-                    <h3>Informasi Pribadi & Kontak</h3>
-                    <p>Perbarui nama, kontak WhatsApp, dan foto profil Anda.</p>
+        <div class="card">
+            <div class="card-head">
+                <div class="profile-card-title-group">
+                    <div class="profile-card-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Informasi Pribadi & Kontak</h3>
+                        <p class="card-sub">Perbarui nama, kontak WhatsApp, dan foto profil Anda.</p>
+                    </div>
                 </div>
             </div>
 
@@ -127,7 +113,7 @@
                     @enderror
                 </div>
 
-                <div class="profile-form-pair">
+                <div class="form-row">
                     <!-- Email -->
                     <div class="form-group">
                         <label for="email" class="form-label">Alamat Email <span class="required-mark" aria-hidden="true">*</span></label>
@@ -166,7 +152,7 @@
                 </div>
 
                 <!-- Avatar Upload -->
-                <div class="form-group profile-avatar-group">
+                <div class="form-group">
                     <label for="avatar" class="form-label">Unggah Foto Profil Baru</label>
                     <input
                         type="file"
@@ -185,36 +171,40 @@
 
                 {{-- R1: lokasi tersimpan pelanggan, dipakai otomatis di formulir pesanan --}}
                 @if ($user->isCustomer())
-                    <fieldset class="form-group profile-location">
-                        <legend class="form-label">Lokasi Tersimpan (opsional)</legend>
+                    <fieldset class="form-fieldset">
+                        <legend>Lokasi Tersimpan (opsional)</legend>
                         <p id="lokasi-hint" class="form-hint">Dipakai otomatis saat Anda memesan, jadi tidak perlu mengisi lokasi lagi.</p>
 
-                        <label for="saved_service_area_id" class="form-label">Wilayah</label>
-                        <select id="saved_service_area_id" name="saved_service_area_id"
-                                class="form-control @error('saved_service_area_id') is-invalid @enderror"
-                                aria-describedby="lokasi-hint @error('saved_service_area_id') area-error @enderror">
-                            <option value="">-- Belum dipilih --</option>
-                            @foreach ($areas as $area)
-                                <option value="{{ $area->id }}" @selected(old('saved_service_area_id', $user->saved_service_area_id) == $area->id)>
-                                    {{ $area->district }}, {{ $area->city }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('saved_service_area_id')
-                            <div id="area-error" class="invalid-feedback" role="alert">{{ $message }}</div>
-                        @enderror
+                        <div class="form-group">
+                            <label for="saved_service_area_id" class="form-label">Wilayah</label>
+                            <select id="saved_service_area_id" name="saved_service_area_id"
+                                    class="form-control @error('saved_service_area_id') is-invalid @enderror"
+                                    aria-describedby="lokasi-hint @error('saved_service_area_id') area-error @enderror">
+                                <option value="">-- Belum dipilih --</option>
+                                @foreach ($areas as $area)
+                                    <option value="{{ $area->id }}" @selected(old('saved_service_area_id', $user->saved_service_area_id) == $area->id)>
+                                        {{ $area->district }}, {{ $area->city }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('saved_service_area_id')
+                                <div id="area-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                        <label for="saved_address" class="form-label label-spaced">Alamat lengkap</label>
-                        <textarea id="saved_address" name="saved_address" rows="3" maxlength="500"
-                                  class="form-control @error('saved_address') is-invalid @enderror"
-                                  aria-describedby="lokasi-hint @error('saved_address') address-error @enderror">{{ old('saved_address', $user->saved_address) }}</textarea>
-                        @error('saved_address')
-                            <div id="address-error" class="invalid-feedback" role="alert">{{ $message }}</div>
-                        @enderror
+                        <div class="form-group">
+                            <label for="saved_address" class="form-label">Alamat lengkap</label>
+                            <textarea id="saved_address" name="saved_address" rows="3" maxlength="500"
+                                      class="form-control @error('saved_address') is-invalid @enderror"
+                                      aria-describedby="lokasi-hint @error('saved_address') address-error @enderror">{{ old('saved_address', $user->saved_address) }}</textarea>
+                            @error('saved_address')
+                                <div id="address-error" class="invalid-feedback" role="alert">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </fieldset>
                 @endif
 
-                <div class="profile-form-actions">
+                <div class="form-actions profile-form-actions">
                     <button type="submit" class="btn btn-primary">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                         Simpan Perubahan Profil
@@ -224,14 +214,16 @@
         </div>
 
         <!-- Card 2: Perbarui Kata Sandi -->
-        <div class="profile-card">
-            <div class="profile-card-head">
-                <div class="profile-card-icon profile-card-icon-danger">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </div>
-                <div>
-                    <h3>Keamanan & Kata Sandi</h3>
-                    <p>Gunakan kombinasi minimal 8 karakter dengan huruf, angka, dan simbol.</p>
+        <div class="card">
+            <div class="card-head">
+                <div class="profile-card-title-group">
+                    <div class="profile-card-icon profile-card-icon-danger">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Keamanan & Kata Sandi</h3>
+                        <p class="card-sub">Gunakan kombinasi minimal 8 karakter dengan huruf, angka, dan simbol.</p>
+                    </div>
                 </div>
             </div>
 
@@ -257,7 +249,7 @@
                     @enderror
                 </div>
 
-                <div class="profile-form-pair">
+                <div class="form-row">
                     <!-- New Password -->
                     <div class="form-group">
                         <label for="new_password" class="form-label">Kata Sandi Baru <span class="required-mark" aria-hidden="true">*</span></label>
@@ -291,7 +283,7 @@
                     </div>
                 </div>
 
-                <div class="profile-form-actions">
+                <div class="form-actions profile-form-actions">
                     <button type="submit" class="btn btn-secondary">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                         Perbarui Kata Sandi

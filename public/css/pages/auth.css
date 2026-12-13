@@ -1,0 +1,215 @@
+/* Halaman auth: login, register, forgot-password, reset-password.
+   Hanya untuk hal yang unik di area ini. Komponen umum (kartu, form, tombol, alert)
+   ada di public/css/app.css. Warna hanya lewat var(--color-*). */
+
+/* Tata letak halaman */
+.auth-page {
+    max-width: 480px;
+    margin: 2rem auto;
+}
+
+.auth-page--wide {
+    max-width: 560px;
+}
+
+.auth-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--color-blue-ice);
+    color: var(--color-blue-primary);
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.auth-required {
+    color: var(--color-danger);
+}
+
+.auth-submit {
+    margin-top: 1.5rem;
+    padding: 0.85rem;
+}
+
+.auth-footer {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: 0.925rem;
+    color: var(--color-text-secondary);
+}
+
+.auth-footer a {
+    font-weight: 700;
+}
+
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* Label kata sandi + tautan "Lupa kata sandi?" (login) */
+.auth-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+}
+
+.auth-label-row .form-label {
+    margin-bottom: 0;
+}
+
+.auth-label-row a {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* "Ingat saya" (login) */
+.auth-remember {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.auth-remember input {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.auth-remember label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+/* Kolom kata sandi + tombol tampilkan/sembunyikan */
+.password-field {
+    position: relative;
+}
+
+.password-field .form-control {
+    padding-right: 2.75rem;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+}
+
+.password-toggle:hover {
+    color: var(--color-text-primary);
+}
+
+.password-toggle:focus-visible {
+    outline: 3px solid var(--color-blue-vibrant);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Register: pilihan peran */
+.role-fieldset {
+    border: none;
+    padding: 0;
+}
+
+.role-choice {
+    position: relative;
+    cursor: pointer;
+}
+
+.role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.role-card {
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    background: var(--color-white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.role-card:hover {
+    border-color: var(--color-blue-light);
+    background: var(--color-blue-ice);
+}
+
+.role-radio:checked + .role-card {
+    border-color: var(--color-blue-primary);
+    background-color: var(--color-blue-ice);
+    box-shadow: 0 0 0 2px var(--color-blue-primary);
+}
+
+.role-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.role-icon {
+    flex-shrink: 0;
+}
+
+.role-icon--customer {
+    color: var(--color-blue-primary);
+}
+
+.role-icon--therapist {
+    color: var(--color-success);
+}
+
+.role-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--color-black);
+}
+
+.role-desc {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+}
+
+/* Register: dokumen mitra terapis.
+   Jangan beri properti display pada .docs-fieldset: atribut hidden harus tetap bisa menyembunyikannya. */
+.docs-fieldset {
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.docs-fieldset legend {
+    padding: 0 0.5rem;
+}
+
+.docs-intro {
+    margin-bottom: 1rem;
+}
+
+.docs-fieldset > .form-group:last-child {
+    margin-bottom: 0;
+}

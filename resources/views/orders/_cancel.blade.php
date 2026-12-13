@@ -32,7 +32,8 @@
         </div>
 
         @if ($zona === 'compensation')
-            <div class="form-group" role="note">
+            <div class="alert alert-warning" role="note">
+                <div>
                 @if ($kompensasi > 0)
                     <p>
                         <strong>Peringatan:</strong> karena jadwal kurang dari {{ \App\Models\Order::CANCELLATION_DEADLINE_HOURS }} jam lagi,
@@ -41,13 +42,14 @@
                         Sisanya Rp {{ number_format($order->paidDownPaymentAmount() - $kompensasi, 0, ',', '.') }}
                         dikembalikan kepada Anda.
                     </p>
-                    <label>
+                    <label class="check-row">
                         <input type="checkbox" name="acknowledge_compensation" value="1" required>
                         Saya mengerti dan setuju sebagian DP menjadi kompensasi terapis.
                     </label>
                 @else
                     <p>DP belum dibayar, jadi tidak ada kompensasi untuk terapis.</p>
                 @endif
+                </div>
             </div>
         @endif
 

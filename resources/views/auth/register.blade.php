@@ -3,59 +3,15 @@
 @section('title', 'Pendaftaran Akun Baru')
 @section('meta_description', 'Daftar sebagai Pelanggan atau Mitra Terapis Tunanetra di platform PijatNetra.')
 
-@section('styles')
-<style>
-    .role-options {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-    .role-card {
-        border: 2px solid var(--color-border);
-        border-radius: 10px;
-        padding: 1rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        text-align: center;
-        background: var(--color-white);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    .role-card:hover {
-        border-color: var(--color-blue-light);
-        background: var(--color-blue-ice);
-    }
-    .role-radio:checked + .role-card {
-        border-color: var(--color-blue-primary);
-        background-color: var(--color-blue-ice);
-        box-shadow: 0 0 0 2px var(--color-blue-primary);
-    }
-    .role-radio {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-    }
-    .role-title {
-        font-weight: 700;
-        font-size: 0.95rem;
-        color: var(--color-black);
-    }
-    .role-desc {
-        font-size: 0.8rem;
-        color: var(--color-text-muted);
-        line-height: 1.4;
-    }
-</style>
-@endsection
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/pages/auth.css') }}">
+@endpush
 
 @section('content')
-<div style="max-width: 560px; margin: 2rem auto;">
+<div class="auth-page auth-page--wide">
     <div class="auth-card">
         <div class="auth-header">
-            <div style="width: 50px; height: 50px; background: var(--color-blue-ice); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; color: var(--color-blue-primary);">
+            <div class="auth-icon">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
             </div>
             <h1>Buat Akun Baru</h1>
@@ -66,22 +22,22 @@
             @csrf
 
             <!-- Role Selection -->
-            <fieldset class="form-group" style="border: none; padding: 0;">
-                <legend class="form-label">Daftar Sebagai: <span style="color: var(--color-danger);" aria-hidden="true">*</span></legend>
+            <fieldset class="form-group role-fieldset">
+                <legend class="form-label">Daftar Sebagai: <span class="auth-required" aria-hidden="true">*</span></legend>
                 <div class="role-options">
-                    <label style="position: relative; cursor: pointer;">
+                    <label class="role-choice">
                         <input type="radio" name="role" value="customer" class="role-radio" {{ old('role', request('role') === 'therapist' ? 'therapist' : 'customer') === 'customer' ? 'checked' : '' }} required>
                         <div class="role-card" tabindex="0">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-blue-primary);" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="role-icon role-icon--customer" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             <span class="role-title">Pelanggan</span>
                             <span class="role-desc">Pesan sesi pijat ramah disabilitas ke rumah atau klinik.</span>
                         </div>
                     </label>
 
-                    <label style="position: relative; cursor: pointer;">
+                    <label class="role-choice">
                         <input type="radio" name="role" value="therapist" class="role-radio" {{ old('role', request('role')) === 'therapist' ? 'checked' : '' }} required>
                         <div class="role-card" tabindex="0">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #166534;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="role-icon role-icon--therapist" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                             <span class="role-title">Mitra Terapis</span>
                             <span class="role-desc">Terapis tunanetra bersertifikasi untuk menawarkan jasa profesional.</span>
                         </div>
@@ -96,7 +52,7 @@
 
             <!-- Name -->
             <div class="form-group">
-                <label for="name" class="form-label">Nama Lengkap <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                <label for="name" class="form-label">Nama Lengkap <span class="auth-required" aria-hidden="true">*</span></label>
                 <input 
                     type="text" 
                     id="name" 
@@ -115,7 +71,7 @@
 
             <!-- Email -->
             <div class="form-group">
-                <label for="email" class="form-label">Alamat Email <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                <label for="email" class="form-label">Alamat Email <span class="auth-required" aria-hidden="true">*</span></label>
                 <input 
                     type="email" 
                     id="email" 
@@ -134,7 +90,7 @@
 
             <!-- Phone -->
             <div class="form-group">
-                <label for="phone" class="form-label">Nomor Telepon / WhatsApp <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                <label for="phone" class="form-label">Nomor Telepon / WhatsApp <span class="auth-required" aria-hidden="true">*</span></label>
                 <input 
                     type="tel" 
                     id="phone" 
@@ -154,15 +110,14 @@
 
             <fieldset
                 id="therapist-registration-fields"
-                class="form-group"
-                style="border: 2px solid var(--color-border); border-radius: 10px; padding: 1rem;"
+                class="form-group docs-fieldset"
                 {{ old('role', request('role')) === 'therapist' ? '' : 'hidden disabled' }}
             >
-                <legend class="form-label" style="padding: 0 0.5rem;">Dokumen Mitra Terapis</legend>
-                <p class="form-hint" style="margin-bottom: 1rem;">Bio dan keahlian, pengalaman, NIK, KTP/identitas, dan sertifikat keahlian diperlukan untuk verifikasi admin. Format dokumen PDF, JPG, JPEG, atau PNG; maksimal 5MB per file.</p>
+                <legend class="form-label">Dokumen Mitra Terapis</legend>
+                <p class="form-hint docs-intro">Bio dan keahlian, pengalaman, NIK, KTP/identitas, dan sertifikat keahlian diperlukan untuk verifikasi admin. Format dokumen PDF, JPG, JPEG, atau PNG; maksimal 5MB per file.</p>
 
                 <div class="form-group">
-                    <label for="bio" class="form-label">Bio / Keahlian <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <label for="bio" class="form-label">Bio / Keahlian <span class="auth-required" aria-hidden="true">*</span></label>
                     <textarea
                         id="bio"
                         name="bio"
@@ -179,7 +134,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="years_of_experience" class="form-label">Pengalaman (tahun) <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <label for="years_of_experience" class="form-label">Pengalaman (tahun) <span class="auth-required" aria-hidden="true">*</span></label>
                     <input
                         type="number"
                         id="years_of_experience"
@@ -199,7 +154,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="nik" class="form-label">NIK <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <label for="nik" class="form-label">NIK <span class="auth-required" aria-hidden="true">*</span></label>
                     <input
                         type="text"
                         id="nik"
@@ -220,7 +175,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="document_ktp" class="form-label">KTP / Identitas <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                    <label for="document_ktp" class="form-label">KTP / Identitas <span class="auth-required" aria-hidden="true">*</span></label>
                     <input
                         type="file"
                         id="document_ktp"
@@ -235,8 +190,8 @@
                     @enderror
                 </div>
 
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label for="document_certificate" class="form-label">Sertifikat Keahlian <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                <div class="form-group">
+                    <label for="document_certificate" class="form-label">Sertifikat Keahlian <span class="auth-required" aria-hidden="true">*</span></label>
                     <input
                         type="file"
                         id="document_certificate"
@@ -254,8 +209,8 @@
 
             <!-- Password -->
             <div class="form-group">
-                <label for="password" class="form-label">Kata Sandi <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
-                <div style="position: relative;">
+                <label for="password" class="form-label">Kata Sandi <span class="auth-required" aria-hidden="true">*</span></label>
+                <div class="password-field">
                     <input 
                         type="password" 
                         id="password" 
@@ -269,7 +224,7 @@
                     <button 
                         type="button" 
                         onclick="togglePasswordVisibility('password', this)" 
-                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-muted); padding: 4px;"
+                        class="password-toggle"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
                     >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -282,8 +237,8 @@
 
             <!-- Password Confirmation -->
             <div class="form-group">
-                <label for="password_confirmation" class="form-label">Ulangi Kata Sandi <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
-                <div style="position: relative;">
+                <label for="password_confirmation" class="form-label">Ulangi Kata Sandi <span class="auth-required" aria-hidden="true">*</span></label>
+                <div class="password-field">
                     <input 
                         type="password" 
                         id="password_confirmation" 
@@ -296,7 +251,7 @@
                     <button 
                         type="button" 
                         onclick="togglePasswordVisibility('password_confirmation', this)" 
-                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-muted); padding: 4px;"
+                        class="password-toggle"
                         aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi"
                     >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -304,13 +259,13 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.75rem; padding: 0.85rem;">
+            <button type="submit" class="btn btn-primary btn-block auth-submit">
                 Daftar Sekarang
             </button>
         </form>
 
-        <div style="margin-top: 1.75rem; text-align: center; border-top: 1px solid var(--color-border); padding-top: 1.25rem; font-size: 0.925rem; color: var(--color-text-secondary);">
-            Sudah memiliki akun? <a href="{{ route('login') }}" style="font-weight: 700;">Masuk di sini</a>
+        <div class="auth-footer">
+            Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a>
         </div>
     </div>
 </div>

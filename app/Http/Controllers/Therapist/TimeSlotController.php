@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Http\Controllers\Terapis;
+namespace App\Http\Controllers\Therapist;
 
-use App\Http\Controllers\Therapist\TherapistPortalController;
 use App\Models\TimeSlot;
 use App\Support\AuditTrail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class TimeSlotController extends TherapistPortalController
 {
-    public function update(Request $request, TimeSlot $slot)
+    public function update(Request $request, TimeSlot $slot): RedirectResponse
     {
         $profile = $this->profile($request);
 

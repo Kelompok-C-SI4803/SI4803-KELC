@@ -6,10 +6,11 @@ use App\Models\ServiceArea;
 use App\Models\TherapistProfile;
 use App\Models\TimeSlot;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class TherapistAvailabilityController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $areas = ServiceArea::where('is_active', true)
             ->orderBy('city')->orderBy('district')->orderBy('subdistrict')

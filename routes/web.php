@@ -16,8 +16,6 @@ use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSession
 use App\Http\Controllers\Customer\OrderSettlementController; // PBI 26
 use App\Http\Controllers\Customer\ReviewController; // PBI 30
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Terapis\TherapistScheduleController;
-use App\Http\Controllers\Terapis\TimeSlotController;
 use App\Http\Controllers\Therapist\EarningsController;
 use App\Http\Controllers\Therapist\NotificationController;
 use App\Http\Controllers\Therapist\OrderController; // PBI 23 & 24
@@ -26,6 +24,8 @@ use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessi
 use App\Http\Controllers\Therapist\PricingController; // PBI 31
 use App\Http\Controllers\Therapist\ReviewController as TherapistReviewController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
+use App\Http\Controllers\Therapist\TherapistScheduleController;
+use App\Http\Controllers\Therapist\TimeSlotController;
 use App\Http\Controllers\Therapist\VerificationStatusController; // PBI 28
 use App\Http\Controllers\Therapist\WithdrawalController; // PBI 27
 use App\Http\Controllers\TherapistAvailabilityController;
@@ -45,6 +45,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+// Panduan UI: contoh komponen standar di public/css/app.css (tidak tersedia di production)
+if (! app()->isProduction()) {
+    Route::view('/panduan-ui', 'ui-kit')->name('ui-kit');
+}
 
 // ==========================================
 // PBI 1: Autentikasi Pengguna & Pengelolaan Profil (Rizky Saputra)

@@ -4,19 +4,21 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
-    public function create(Request $request, Order $order)
+    public function create(Request $request, Order $order): View
     {
         $this->authorizeReview($request, $order);
 
         return view('customer.reviews.create', compact('order'));
     }
 
-    public function store(Request $request, Order $order)
+    public function store(Request $request, Order $order): RedirectResponse
     {
         $this->authorizeReview($request, $order);
 

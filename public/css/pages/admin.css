@@ -1,5 +1,7 @@
 /* Halaman admin (resources/views/admin/**) — PPLKELC-41
-   Dimuat sekali di layouts/admin.blade.php. */
+   Dimuat sekali di layouts/admin.blade.php.
+   Hanya helper khusus admin; komponen umum (card, data-table, badge,
+   empty-state, dst.) ada di app.css. */
 
 /* --- Jarak & utilitas kecil --- */
 .admin-spaced { margin-top: 1.5rem; }
@@ -10,49 +12,11 @@
 .data-table .sub.sub-plain { color: inherit; }
 .audit-values { white-space: pre-wrap; }
 
-/* --- Verifikasi terapis: daftar --- */
-.verif-table-wrap {
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    overflow-x: auto;
-}
-.verif-table { width: 100%; border-collapse: collapse; text-align: left; }
-.verif-table th, .verif-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--color-border); }
-.verif-table th {
-    background: var(--color-blue-ice);
-    color: var(--color-blue-dark);
-    font-size: 0.85rem;
-    font-weight: 700;
-}
-.verif-table tr:last-child td { border-bottom: none; }
-.status-pill {
-    display: inline-block;
-    padding: 0.2rem 0.65rem;
-    border-radius: var(--radius-pill);
-    font-size: 0.8rem;
-    font-weight: 700;
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
-}
-.verif-empty { text-align: center; color: var(--color-text-muted); padding: 2rem 1rem; }
-
 /* --- Verifikasi terapis: detail --- */
-.verif-card {
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    box-shadow: var(--shadow-sm);
-    margin-bottom: 1.5rem;
-}
-.verif-card h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; }
-.verif-card p { margin-bottom: 0.4rem; }
-.verif-card .verif-muted { color: var(--color-text-muted); }
+.verif-detail p { margin-bottom: 0.4rem; }
 .doc-list { list-style: disc; padding-left: 1.25rem; }
 .doc-list li { margin-bottom: 0.5rem; }
-.action-row { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
+.action-row { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; margin-top: 1.25rem; }
 .btn-success {
     background-color: var(--color-success);
     color: var(--color-white);

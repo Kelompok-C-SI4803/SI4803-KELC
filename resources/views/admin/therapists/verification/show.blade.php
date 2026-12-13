@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<div class="verif-card">
+<div class="card verif-detail">
     <p><strong>Nama Lengkap:</strong> {{ $therapist->user->name ?? '-' }}</p>
     <p><strong>Email:</strong> {{ $therapist->user->email ?? '-' }}</p>
     <p><strong>Nomor Telepon:</strong> {{ $therapist->user->phone ?? '-' }}</p>
@@ -20,8 +20,10 @@
     @endif
 </div>
 
-<div class="verif-card">
-    <h2>Dokumen Pendukung</h2>
+<section class="card" aria-labelledby="dokumen-pendukung">
+    <div class="card-head">
+        <h2 class="card-title" id="dokumen-pendukung">Dokumen Pendukung</h2>
+    </div>
     @if ($therapist->documents && $therapist->documents->count() > 0)
         <ul class="doc-list">
             @foreach ($therapist->documents as $doc)
@@ -36,9 +38,9 @@
             @endforeach
         </ul>
     @else
-        <p class="verif-muted">Belum ada dokumen yang diunggah.</p>
+        <p class="empty-state">Belum ada dokumen yang diunggah.</p>
     @endif
-</div>
+</section>
 
 <div class="action-row">
     <form action="{{ route('admin.therapists.approve', $therapist->id) }}" method="POST">

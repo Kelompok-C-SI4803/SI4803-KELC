@@ -3,11 +3,15 @@
 @section('title', 'Masuk ke Akun')
 @section('meta_description', 'Masuk ke portal PijatNetra untuk mengelola pemesanan terapi, profil terapis, atau akun pelanggan.')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/pages/auth.css') }}">
+@endpush
+
 @section('content')
-<div style="max-width: 480px; margin: 2rem auto;">
+<div class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
-            <div style="width: 50px; height: 50px; background: var(--color-blue-ice); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; color: var(--color-blue-primary);">
+            <div class="auth-icon">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             </div>
             <h1>Selamat Datang Kembali</h1>
@@ -19,7 +23,7 @@
 
             <!-- Email Address -->
             <div class="form-group">
-                <label for="email" class="form-label">Alamat Email <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
+                <label for="email" class="form-label">Alamat Email <span class="auth-required" aria-hidden="true">*</span></label>
                 <input 
                     type="email" 
                     id="email" 
@@ -42,11 +46,11 @@
 
             <!-- Password -->
             <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                    <label for="password" class="form-label" style="margin-bottom: 0;">Kata Sandi <span style="color: var(--color-danger);" aria-hidden="true">*</span></label>
-                    <a href="{{ route('password.request') }}" style="font-size: 0.85rem; font-weight: 600;">Lupa kata sandi?</a>
+                <div class="auth-label-row">
+                    <label for="password" class="form-label">Kata Sandi <span class="auth-required" aria-hidden="true">*</span></label>
+                    <a href="{{ route('password.request') }}">Lupa kata sandi?</a>
                 </div>
-                <div style="position: relative;">
+                <div class="password-field">
                     <input 
                         type="password" 
                         id="password" 
@@ -60,7 +64,7 @@
                     <button 
                         type="button" 
                         onclick="togglePasswordVisibility('password', this)" 
-                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-muted); padding: 4px;"
+                        class="password-toggle"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
                     >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -75,20 +79,20 @@
             </div>
 
             <!-- Remember Me -->
-            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
-                <input type="checkbox" id="remember" name="remember" style="width: 17px; height: 17px; cursor: pointer;" {{ old('remember') ? 'checked' : '' }}>
-                <label for="remember" style="font-size: 0.9rem; color: var(--color-text-secondary); cursor: pointer; font-weight: 500;">
+            <div class="form-group auth-remember">
+                <input type="checkbox" id="remember" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                <label for="remember">
                     Ingat saya di perangkat ini
                 </label>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem; padding: 0.85rem;">
+            <button type="submit" class="btn btn-primary btn-block auth-submit">
                 Masuk Sekarang
             </button>
         </form>
 
-        <div style="margin-top: 1.75rem; text-align: center; border-top: 1px solid var(--color-border); padding-top: 1.25rem; font-size: 0.925rem; color: var(--color-text-secondary);">
-            Belum memiliki akun? <a href="{{ route('register') }}" style="font-weight: 700;">Daftar Akun Baru</a>
+        <div class="auth-footer">
+            Belum memiliki akun? <a href="{{ route('register') }}">Daftar Akun Baru</a>
         </div>
     </div>
 </div>

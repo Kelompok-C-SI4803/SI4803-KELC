@@ -10,37 +10,26 @@ class Review extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'order_id',
-        'customer_id',
-        'therapist_profile_id',
-        'rating',
-        'comment',
-        'is_moderated',
-        'is_visible',
-    ];
+    protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'rating' => 'integer',
-            'is_moderated' => 'boolean',
-            'is_visible' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'rating' => 'integer',
+        'is_moderated' => 'boolean',
+        'is_visible' => 'boolean',
+    ];
 
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
-    public function customer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'customer_id');
-    }
-
     public function therapistProfile(): BelongsTo
     {
         return $this->belongsTo(TherapistProfile::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'customer_id');
     }
 }

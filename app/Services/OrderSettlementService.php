@@ -11,12 +11,11 @@ use App\Support\AuditTrail;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Throwable;
 
 /**
  * PBI 26 + R3 — Pelunasan sisa pembayaran dan pembagian komisi.
  */
-class OrderSettlementService
+class OrderSettlementService extends BaseOrderPaymentService
 {
     public const METHODS = [
         'qris' => 'QRIS',
@@ -33,7 +32,7 @@ class OrderSettlementService
             $order = $this->kunciDanPeriksa($order);
 
             $payment = Transaction::create([
-                'transaction_number' => $this->nomor(),
+                'transaction_number' => $this->generateNumber($this->transactionPrefix()),
                 'order_id' => $order->id,
                 'user_id' => $order->customer_id,
                 'type' => 'final_payment',
@@ -61,67 +60,30 @@ class OrderSettlementService
                 throw new DomainException('Tidak ada sisa pembayaran yang harus dilunasi.');
             }
 
-            $order->transactions()
-                ->where('type', 'final_payment')
-                ->where('status', 'pending')
-                ->update(['status' => 'failed', 'notes' => 'Digantikan transaksi pembayaran baru']);
-
-            return Transaction::create([
-                'transaction_number' => $this->nomor(),
-                'order_id' => $order->id,
-                'user_id' => $order->customer_id,
-                'type' => 'final_payment',
-                'amount' => $order->remaining_amount,
-                'payment_method' => 'midtrans',
-                'status' => 'pending',
-                'notes' => 'Pelunasan (Midtrans sandbox)',
-            ]);
+            return $this->replacePendingTransaction($order, 'final_payment', $order->remaining_amount, 'Pelunasan (Midtrans sandbox)');
         });
 
-        try {
-            $snap = $gateway->createSnap($transaksi, $order->fresh(), 'Pelunasan '.$order->order_number, self::SNAP_EXPIRY_MINUTES);
-        } catch (Throwable $e) {
-            report($e);
-            $snap = [];
-        }
-
-        if (empty($snap['redirect_url'])) {
-            $transaksi->update(['status' => 'failed', 'notes' => 'Gagal membuat pembayaran di Midtrans']);
-
-            throw new DomainException('Gateway pembayaran sedang tidak dapat dihubungi. Coba lagi sebentar.');
-        }
-
-        return $snap['redirect_url'];
+        return $this->requestSnapUrl($gateway, $transaksi, $order->fresh(), [
+            'title' => 'Pelunasan '.$order->order_number,
+            'expiry_minutes' => self::SNAP_EXPIRY_MINUTES,
+        ]);
     }
 
     /** Dipanggil webhook saat Midtrans melaporkan pelunasan berhasil. Aman dipanggil berulang. */
     public function selesaikanDariGateway(Transaction $transaksi, array $payload): void
     {
-        DB::transaction(function () use ($transaksi, $payload) {
-            $transaksi = Transaction::query()->lockForUpdate()->findOrFail($transaksi->id);
-
-            if (! in_array($transaksi->status, ['pending', 'failed'], true)) {
-                return;
-            }
-
-            $order = Order::query()->lockForUpdate()->findOrFail($transaksi->order_id);
-
-            if ($order->transactions()->where('type', 'final_payment')->where('status', 'settled')->exists()) {
-                $transaksi->update(['status' => 'failed', 'notes' => 'Duplikat: pesanan sudah dilunasi lewat transaksi lain (perlu refund manual)']);
-
-                return;
-            }
-
-            $transaksi->update([
-                'status' => 'settled',
-                'payment_method' => Str::limit((string) ($payload['payment_type'] ?? 'midtrans'), 32, ''),
-                'payment_reference' => $payload['transaction_id'] ?? null,
-                'settled_at' => now(),
-                'notes' => 'Pelunasan (Midtrans sandbox)',
-            ]);
-
-            $this->terapkanPelunasan($order, $transaksi);
-        });
+        $this->completeGatewayTransaction(
+            $transaksi,
+            $payload,
+            [
+                'type' => 'final_payment',
+                'duplicate_notes' => 'Duplikat: pesanan sudah dilunasi lewat transaksi lain (perlu refund manual)',
+                'settled_notes' => 'Pelunasan (Midtrans sandbox)',
+            ],
+            function (Order $order, Transaction $settled): void {
+                $this->terapkanPelunasan($order, $settled);
+            },
+        );
     }
 
     private function kunciDanPeriksa(Order $order): Order
@@ -172,8 +134,8 @@ class OrderSettlementService
         );
     }
 
-    private function nomor(): string
+    protected function transactionPrefix(): string
     {
-        return 'PAY-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6));
+        return 'PAY';
     }
 }

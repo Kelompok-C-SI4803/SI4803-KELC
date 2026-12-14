@@ -12,13 +12,7 @@ class TimeSlot extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'therapist_profile_id',
-        'slot_date',
-        'start_time',
-        'end_time',
-        'status',
-    ];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {

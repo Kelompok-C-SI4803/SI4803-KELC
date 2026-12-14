@@ -10,24 +10,13 @@ class Service extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'name',
-        'slug',
-        'description',
-        'default_duration_minutes',
-        'base_price',
-        'icon',
-        'is_active',
-    ];
+    protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'default_duration_minutes' => 'integer',
-            'base_price' => 'decimal:2',
-            'is_active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'default_duration_minutes' => 'integer',
+        'base_price' => 'decimal:2',
+        'is_active' => 'boolean',
+    ];
 
     public function therapists(): BelongsToMany
     {

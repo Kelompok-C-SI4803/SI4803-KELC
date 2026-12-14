@@ -10,13 +10,7 @@ class CustomerHealthRecord extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'customer_id',
-        'medical_notes',
-        'focus_areas',
-        'contraindications',
-        'allow_therapist_access',
-    ];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {

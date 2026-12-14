@@ -16,35 +16,18 @@ class TherapistProfile extends Model
         'nik',
     ];
 
-    protected $fillable = [
-        'user_id',
-        'nik',
-        'bio',
-        'years_of_experience',
-        'status',
-        'rejection_reason',
-        'verified_at',
-        'verified_by',
-        'balance',
-        'reward_points',
-        'average_rating',
-        'total_reviews',
-        'is_available',
-    ];
+    protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'years_of_experience' => 'integer',
-            'nik' => 'encrypted',
-            'verified_at' => 'datetime',
-            'balance' => 'decimal:2',
-            'reward_points' => 'integer',
-            'average_rating' => 'decimal:2',
-            'total_reviews' => 'integer',
-            'is_available' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'years_of_experience' => 'integer',
+        'nik' => 'encrypted',
+        'verified_at' => 'datetime',
+        'balance' => 'decimal:2',
+        'reward_points' => 'integer',
+        'average_rating' => 'decimal:2',
+        'total_reviews' => 'integer',
+        'is_available' => 'boolean',
+    ];
 
     public function user(): BelongsTo
     {

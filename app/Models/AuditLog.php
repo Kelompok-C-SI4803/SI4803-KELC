@@ -9,17 +9,7 @@ class AuditLog extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = [
-        'user_id',
-        'action',
-        'entity_type',
-        'entity_id',
-        'old_values',
-        'new_values',
-        'ip_address',
-        'user_agent',
-        'created_at',
-    ];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {

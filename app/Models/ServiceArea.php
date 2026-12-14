@@ -10,13 +10,7 @@ class ServiceArea extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'city',
-        'district',
-        'subdistrict',
-        'postal_code',
-        'is_active',
-    ];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {

@@ -1,0 +1,14 @@
+/* Cari terapis */
+.text-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; }
+.search-layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 60rem) { .search-layout { grid-template-columns: 20rem 1fr; align-items: start; } }
+.results-title { margin-top: 0; }
+.therapist-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.therapist-card { display: flex; flex-direction: column; height: 100%; }
+.therapist-price { font-weight: 700; color: var(--color-blue-dark); }
+.therapist-services-label { font-weight: 700; margin-top: 0.75rem; }
+.therapist-services { flex: 1; padding-left: 1.25rem; }
+.filter-check { margin-bottom: 0.5rem; }
+.filter-check input { flex: none; }
+.error-list { padding-left: 1.25rem; }
+.pager-disabled { padding: 0.4rem 0.8rem; color: var(--color-text-muted); }

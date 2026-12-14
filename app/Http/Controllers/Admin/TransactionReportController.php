@@ -70,21 +70,24 @@ class TransactionReportController extends Controller
 
             $query->chunkById(200, function ($rows) use ($out) {
                 foreach ($rows as $trx) {
-                    fputcsv($out, [
-                        $this->csvSafe($trx->transaction_number),
-                        $trx->created_at?->format('Y-m-d H:i'),
-                        $this->csvSafe($trx->order?->order_number ?? '-'),
-                        $this->csvSafe($trx->user?->name ?? '-'),
-                        self::TYPES[$trx->type] ?? $trx->type,
-                        $trx->payment_method,
-                        self::STATUSES[$trx->status] ?? $trx->status,
-                        number_format((float) $trx->amount, 2, '.', ''),
-                    ]);
+                    fputcsv($out, $this->formatCsvRow($trx));
                 }
             });
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** @return list<string|null> */
+    private function formatCsvRow(Transaction $trx): array
+    {
+        $row = $trx->toReportRow(self::TYPES, self::STATUSES);
+
+        foreach ([0, 2, 3] as $index) {
+            $row[$index] = $this->csvSafe((string) $row[$index]);
+        }
+
+        return $row;
     }
 
     /** @return array{from: ?string, to: ?string, type: ?string, status: ?string} */

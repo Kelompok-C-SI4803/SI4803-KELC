@@ -35,11 +35,13 @@ class WithdrawalService
         return DB::transaction(function () use ($therapist, $amount, $provider, $account) {
             // Memanggil kontrak TherapistWallet::debit() (status langsung 'settled' & saldo berkurang).
             $withdrawal = TherapistWallet::debit(
-                therapist: $therapist,
-                amount: $amount,
-                type: 'withdrawal',
-                notes: 'Penarikan saldo ke '.self::PROVIDERS[$provider],
-                method: 'e_wallet',
+                $therapist,
+                $amount,
+                'withdrawal',
+                [
+                    'notes' => 'Penarikan saldo ke '.self::PROVIDERS[$provider],
+                    'method' => 'e_wallet',
+                ],
             );
 
             // Simpan tujuan e-wallet terenkripsi (status tetap 'settled' otomatis).

@@ -164,8 +164,10 @@ class OrderNoShowService
                 $current->therapistProfile,
                 $kompensasi,
                 'cancellation_compensation',
-                $current,
-                'Kompensasi pelanggan tidak ada di lokasi, pesanan '.$current->order_number,
+                [
+                    'order' => $current,
+                    'notes' => 'Kompensasi pelanggan tidak ada di lokasi, pesanan '.$current->order_number,
+                ],
             );
         }
 

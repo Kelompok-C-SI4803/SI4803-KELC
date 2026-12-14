@@ -29,7 +29,7 @@ class TherapistWalletTest extends TestCase
         $order = $this->pesananDenganSaldo(10000);
         $terapis = $order->therapistProfile;
 
-        $transaksi = TherapistWallet::credit($terapis, 50000, 'cancellation_compensation', $order, 'Kompensasi uji');
+        $transaksi = TherapistWallet::credit($terapis, 50000, 'cancellation_compensation', ['order' => $order, 'notes' => 'Kompensasi uji']);
 
         $this->assertSame('60000.00', $terapis->balance);
         $this->assertSame('60000.00', $terapis->fresh()->balance);
@@ -46,8 +46,8 @@ class TherapistWalletTest extends TestCase
         $order = $this->pesananDenganSaldo(0);
         $terapis = $order->therapistProfile;
 
-        $a = TherapistWallet::credit($terapis, 20000, 'cancellation_compensation', $order);
-        $b = TherapistWallet::credit($terapis, 30000, 'cancellation_compensation', $order);
+        $a = TherapistWallet::credit($terapis, 20000, 'cancellation_compensation', ['order' => $order]);
+        $b = TherapistWallet::credit($terapis, 30000, 'cancellation_compensation', ['order' => $order]);
 
         $this->assertSame('50000.00', $terapis->fresh()->balance);
         $this->assertNotSame($a->transaction_number, $b->transaction_number);
@@ -59,7 +59,7 @@ class TherapistWalletTest extends TestCase
         $order = $this->pesananDenganSaldo(10000);
         $terapis = $order->therapistProfile;
 
-        TherapistWallet::credit($terapis, 5000, 'cancellation_compensation', $order);
+        TherapistWallet::credit($terapis, 5000, 'cancellation_compensation', ['order' => $order]);
 
         $log = AuditLog::where('action', 'wallet.credited')->where('entity_id', $terapis->id)->first();
         $this->assertNotNull($log);
@@ -73,7 +73,7 @@ class TherapistWalletTest extends TestCase
     {
         $terapis = $this->pesananDenganSaldo(100000)->therapistProfile;
 
-        $transaksi = TherapistWallet::debit($terapis, 40000, 'withdrawal', null, 'Tarik saldo uji');
+        $transaksi = TherapistWallet::debit($terapis, 40000, 'withdrawal', ['notes' => 'Tarik saldo uji']);
 
         $this->assertSame('60000.00', $terapis->fresh()->balance);
         $this->assertSame('withdrawal', $transaksi->type);
@@ -161,7 +161,7 @@ class TherapistWalletTest extends TestCase
         });
 
         try {
-            TherapistWallet::credit($terapis, 50000, 'cancellation_compensation', $order);
+            TherapistWallet::credit($terapis, 50000, 'cancellation_compensation', ['order' => $order]);
             $this->fail('Seharusnya melempar RuntimeException.');
         } catch (RuntimeException) {
             // diharapkan

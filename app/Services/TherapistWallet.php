@@ -23,48 +23,70 @@ class TherapistWallet
 
     public const DEBIT_TYPES = ['withdrawal'];
 
+    /**
+     * @param  array{order?: ?Order, notes?: ?string, method?: string}  $context
+     */
     public static function credit(
         TherapistProfile $therapist,
         int|float|string $amount,
         string $type,
-        ?Order $order = null,
-        ?string $notes = null,
-        string $method = 'wallet',
+        array $context = [],
     ): Transaction {
-        return self::apply('credit', $therapist, $amount, $type, $order, $notes, $method);
+        return self::apply('credit', $therapist, self::buildPayload($amount, $type, $context, 'wallet'));
     }
 
+    /**
+     * @param  array{order?: ?Order, notes?: ?string, method?: string}  $context
+     */
     public static function debit(
         TherapistProfile $therapist,
         int|float|string $amount,
         string $type,
-        ?Order $order = null,
-        ?string $notes = null,
-        string $method = 'bank_transfer',
+        array $context = [],
     ): Transaction {
-        return self::apply('debit', $therapist, $amount, $type, $order, $notes, $method);
+        return self::apply('debit', $therapist, self::buildPayload($amount, $type, $context, 'bank_transfer'));
     }
 
-    private static function apply(
-        string $arah,
-        TherapistProfile $therapist,
+    /**
+     * @param  array{order?: ?Order, notes?: ?string, method?: string}  $context
+     * @return array{amount: int|float|string, type: string, order: ?Order, notes: ?string, method: string}
+     */
+    private static function buildPayload(
         int|float|string $amount,
         string $type,
-        ?Order $order,
-        ?string $notes,
-        string $method,
-    ): Transaction {
+        array $context,
+        string $defaultMethod,
+    ): array {
+        return [
+            'amount' => $amount,
+            'type' => $type,
+            'order' => $context['order'] ?? null,
+            'notes' => $context['notes'] ?? null,
+            'method' => $context['method'] ?? $defaultMethod,
+        ];
+    }
+
+    /**
+     * @param  array{amount: int|float|string, type: string, order: ?Order, notes: ?string, method: string}  $payload
+     */
+    private static function apply(string $arah, TherapistProfile $therapist, array $payload): Transaction
+    {
+        $type = $payload['type'];
         $tipeSah = $arah === 'credit' ? self::CREDIT_TYPES : self::DEBIT_TYPES;
 
         if (! in_array($type, $tipeSah, true)) {
             throw new InvalidArgumentException("Tipe transaksi {$type} tidak sah untuk {$arah}.");
         }
 
-        $jumlah = round((float) $amount, 2);
+        $jumlah = round((float) $payload['amount'], 2);
 
         if ($jumlah <= 0) {
             throw new InvalidArgumentException('Jumlah harus lebih besar dari nol.');
         }
+
+        $order = $payload['order'];
+        $notes = $payload['notes'];
+        $method = $payload['method'];
 
         $transaksi = DB::transaction(function () use ($arah, $therapist, $jumlah, $type, $order, $notes, $method) {
             $profil = TherapistProfile::query()->lockForUpdate()->findOrFail($therapist->getKey());

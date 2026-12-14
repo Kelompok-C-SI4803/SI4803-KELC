@@ -13,6 +13,8 @@ use Illuminate\View\View;
 
 class OrderController extends TherapistPortalController
 {
+    private const ORDER_ALREADY_PROCESSED = 'Pesanan ini sudah diproses.';
+
     public function index(Request $request): View
     {
         $profile = $this->profile($request);
@@ -118,7 +120,7 @@ class OrderController extends TherapistPortalController
         try {
             $order->confirm();
         } catch (DomainException) {
-            return back()->with('error', 'Pesanan ini sudah diproses.');
+            return back()->with('error', self::ORDER_ALREADY_PROCESSED);
         }
 
         return back()->with('success', "Pesanan {$order->order_number} diterima.");
@@ -126,55 +128,52 @@ class OrderController extends TherapistPortalController
 
     public function reject(Request $request, Order $order): RedirectResponse
     {
-        $this->ensureOwnOrder($request, $order);
-
-        $data = $request->validate([
-            'reason' => ['required', 'string', 'min:5', 'max:500'],
-        ], [
-            'reason.required' => 'Alasan penolakan wajib diisi.',
-            'reason.min' => 'Alasan penolakan minimal 5 karakter.',
-        ]);
-
-        try {
-            $rejected = DB::transaction(function () use ($order, $data) {
-                $current = Order::query()->lockForUpdate()->findOrFail($order->id);
-
-                if ($current->status !== 'pending_approval') {
-                    return false;
-                }
-
-                $current->cancelByTherapist($data['reason']);
-
-                return true;
-            });
-        } catch (DomainException) {
-            return back()->with('error', 'Pesanan ini sudah diproses.');
-        }
-
-        if (! $rejected) {
-            return back()->with('error', 'Pesanan ini sudah diproses.');
-        }
-
-        return back()->with('success', "Pesanan {$order->order_number} ditolak.");
+        return $this->cancelWithReason(
+            $request,
+            $order,
+            'pending_approval',
+            [
+                'label' => 'penolakan',
+                'mismatch' => self::ORDER_ALREADY_PROCESSED,
+                'success' => "Pesanan {$order->order_number} ditolak.",
+            ],
+        );
     }
 
     /** PBI 20 — Terapis membatalkan pesanan terkonfirmasi secara darurat; DP kembali penuh. */
     public function emergencyCancel(Request $request, Order $order): RedirectResponse
+    {
+        return $this->cancelWithReason(
+            $request,
+            $order,
+            'confirmed',
+            [
+                'label' => 'pembatalan',
+                'mismatch' => 'Pembatalan darurat hanya untuk pesanan yang sudah terkonfirmasi.',
+                'success' => "Pesanan {$order->order_number} dibatalkan. DP pelanggan dikembalikan penuh dan slot dilepas.",
+            ],
+        );
+    }
+
+    /**
+     * @param  array{label: string, mismatch: string, success: string}  $messages
+     */
+    private function cancelWithReason(Request $request, Order $order, string $expectedStatus, array $messages): RedirectResponse
     {
         $this->ensureOwnOrder($request, $order);
 
         $data = $request->validate([
             'reason' => ['required', 'string', 'min:5', 'max:500'],
         ], [
-            'reason.required' => 'Alasan pembatalan wajib diisi.',
-            'reason.min' => 'Alasan pembatalan minimal 5 karakter.',
+            'reason.required' => "Alasan {$messages['label']} wajib diisi.",
+            'reason.min' => "Alasan {$messages['label']} minimal 5 karakter.",
         ]);
 
         try {
-            $dibatalkan = DB::transaction(function () use ($order, $data) {
+            $cancelled = DB::transaction(function () use ($order, $data, $expectedStatus) {
                 $current = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-                if ($current->status !== 'confirmed') {
+                if ($current->status !== $expectedStatus) {
                     return false;
                 }
 
@@ -183,14 +182,14 @@ class OrderController extends TherapistPortalController
                 return true;
             });
         } catch (DomainException) {
-            return back()->with('error', 'Pesanan ini sudah diproses.');
+            return back()->with('error', self::ORDER_ALREADY_PROCESSED);
         }
 
-        if (! $dibatalkan) {
-            return back()->with('error', 'Pembatalan darurat hanya untuk pesanan yang sudah terkonfirmasi.');
+        if (! $cancelled) {
+            return back()->with('error', $messages['mismatch']);
         }
 
-        return back()->with('success', "Pesanan {$order->order_number} dibatalkan. DP pelanggan dikembalikan penuh dan slot dilepas.");
+        return back()->with('success', $messages['success']);
     }
 
     /** PBI 19 AC1 — Terapis menandai sudah tiba di lokasi pelanggan. */
@@ -205,7 +204,7 @@ class OrderController extends TherapistPortalController
         try {
             $order->markArrived();
         } catch (DomainException) {
-            return back()->with('error', 'Pesanan ini sudah diproses.');
+            return back()->with('error', self::ORDER_ALREADY_PROCESSED);
         }
 
         return back()->with('success', "Pesanan {$order->order_number} ditandai sudah tiba. Pelanggan melihatnya di halaman Pesanan Saya.");

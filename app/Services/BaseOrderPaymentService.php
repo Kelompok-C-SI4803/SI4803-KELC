@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\Transaction;
 use App\Services\Payment\MidtransGateway;
+use App\Support\AuditTrail;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,6 +32,27 @@ abstract class BaseOrderPaymentService
             'amount' => $amount,
             'payment_method' => 'midtrans',
             'status' => 'pending',
+            'notes' => $notes,
+        ]);
+    }
+
+    protected function createSimulatedTransaction(
+        Order $order,
+        string $type,
+        int|float|string $amount,
+        string $method,
+        string $notes,
+    ): Transaction {
+        return Transaction::create([
+            'transaction_number' => $this->generateNumber($this->transactionPrefix()),
+            'order_id' => $order->id,
+            'user_id' => $order->customer_id,
+            'type' => $type,
+            'amount' => $amount,
+            'payment_method' => $method,
+            'status' => 'settled',
+            'payment_reference' => 'SIM-'.Str::upper(Str::random(10)),
+            'settled_at' => now(),
             'notes' => $notes,
         ]);
     }
@@ -80,7 +102,24 @@ abstract class BaseOrderPaymentService
             $order = Order::query()->lockForUpdate()->findOrFail($lockedTx->order_id);
 
             if ($order->transactions()->where('type', $config['type'])->where('status', 'settled')->exists()) {
+                $previousStatus = $lockedTx->status;
+
                 $lockedTx->update(['status' => 'failed', 'notes' => $config['duplicate_notes']]);
+
+                AuditTrail::record(
+                    'payment.duplicate_detected',
+                    'order',
+                    $order->id,
+                    ['status' => $previousStatus],
+                    [
+                        'status' => 'failed',
+                        'transaction_id' => $lockedTx->id,
+                        'transaction_number' => $lockedTx->transaction_number,
+                        'type' => $config['type'],
+                        'amount' => $lockedTx->amount,
+                        'gateway_transaction_id' => $payload['transaction_id'] ?? null,
+                    ],
+                );
 
                 return;
             }

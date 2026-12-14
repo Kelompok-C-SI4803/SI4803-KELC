@@ -8,31 +8,29 @@ use App\Services\Payment\MidtransGateway;
 use App\Support\AuditTrail;
 use DomainException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * PBI 12 + R3 — Pembayaran uang muka (DP): simulasi langsung lunas, atau lewat Midtrans sandbox + webhook.
  */
 class DownPaymentService extends BaseOrderPaymentService
 {
+    public function __construct(
+        private readonly OrderCancellationService $cancellationService = new OrderCancellationService,
+    ) {}
+
     /** Simulasi lama (PAYMENT_DRIVER=simulation): DP langsung settled tanpa gateway. */
     public function pay(Order $order, string $method): Transaction
     {
         return DB::transaction(function () use ($order, $method) {
             [$order, $dp, $sisa] = $this->siapkan($order);
 
-            $payment = Transaction::create([
-                'transaction_number' => $this->generateNumber($this->transactionPrefix()),
-                'order_id' => $order->id,
-                'user_id' => $order->customer_id,
-                'type' => 'down_payment',
-                'amount' => $dp,
-                'payment_method' => $method,
-                'status' => 'settled',
-                'payment_reference' => 'SIM-'.Str::upper(Str::random(10)),
-                'settled_at' => now(),
-                'notes' => 'Uang muka (simulasi)',
-            ]);
+            $payment = $this->createSimulatedTransaction(
+                $order,
+                'down_payment',
+                $dp,
+                $method,
+                'Uang muka (simulasi)',
+            );
 
             AuditTrail::record(
                 'order.down_payment_paid',
@@ -98,7 +96,7 @@ class DownPaymentService extends BaseOrderPaymentService
 
         // Dibayar setelah pesanan tidak aktif (mis. sudah kedaluwarsa): catat pengembalian.
         if ($order->status !== 'pending_approval') {
-            $order->refundDownPayment('Pengembalian DP: dibayar setelah pesanan tidak aktif');
+            $this->cancellationService->refundDownPayment($order, 'Pengembalian DP: dibayar setelah pesanan tidak aktif');
         }
     }
 

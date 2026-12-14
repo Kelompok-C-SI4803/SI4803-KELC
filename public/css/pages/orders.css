@@ -1,0 +1,19 @@
+/* Pesanan pelanggan & cari jadwal: hanya hal yang tidak ada di app.css. */
+.order-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-top: 1rem; }
+.order-actions form { width: 100%; }
+.order-actions .alert { margin-bottom: 0.75rem; }
+.order-note { margin-top: 1rem; }
+.error-list { padding-left: 1.25rem; }
+.kv-total { font-size: 1.15rem; font-weight: 800; color: var(--color-blue-primary); }
+.card > .kv + .alert, .card > .kv + form { margin-top: 1.25rem; }
+.card .alert:last-child { margin-bottom: 0; }
+
+/* Pilihan radio berbentuk kotak (metode bayar, slot baru) */
+.choice { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; padding: 0.7rem 0.9rem; border: 1.5px solid var(--color-border-strong); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
+.choice:focus-within { outline: var(--focus-ring); outline-offset: 2px; }
+.choice input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-blue-primary); }
+
+.result-list { list-style: none; display: grid; gap: 0.75rem; }
+.result-card { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.slot-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.card-actions .btn { white-space: normal; text-align: center; }

@@ -2,45 +2,43 @@
 
 @section('title', 'Pesanan Saya')
 
-@section('styles')
-<style>
-    .order-card { background: var(--color-white); border: 2px solid var(--color-black); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
-    .order-card h2 { font-size: 1.15rem; font-weight: 800; color: var(--color-blue-dark); }
-    .order-meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
-    .order-meta dt { font-weight: 700; }
-    .timeline { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0.75rem 0; }
-    .timeline li { border: 2px solid var(--color-black); border-radius: 999px; padding: 0.25rem 0.75rem; background: var(--color-white); }
-    .timeline li.done { background: var(--color-blue-primary); border-color: var(--color-blue-dark); color: var(--color-white); }
-    .timeline li[aria-current="step"] { outline: 3px solid var(--color-black); outline-offset: 2px; font-weight: 800; }
-    .timeline li.ended { border-style: dashed; font-weight: 800; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-</style>
-@endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/orders.css') }}">
+@endpush
 
 @section('content')
-    <h1>Pesanan Saya</h1>
-    <p class="form-hint">Status pesanan Anda, dari menunggu persetujuan sampai selesai.</p>
+    <div class="page-head">
+        <div>
+            <h1>Pesanan Saya</h1>
+            <p class="page-sub">Status pesanan Anda, dari menunggu persetujuan sampai selesai.</p>
+        </div>
+    </div>
 
     @forelse ($orders as $order)
         @php($stepKeys = array_keys($steps))
         @php($ended = $endedLabels[$order->status] ?? null)
         @php($currentIndex = $ended ? -1 : array_search($order->status, $stepKeys, true))
 
-        <article class="order-card" aria-labelledby="pesanan-{{ $order->id }}">
-            <h2 id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h2>
+        @php($badge = match (true) {
+            $order->status === 'completed' => 'badge-success',
+            $order->status === 'pending_approval' => 'badge-warning',
+            (bool) $ended => 'badge-danger',
+            default => 'badge-info',
+        })
 
-            <p>
-                <strong>Status saat ini:</strong>
-                {{ $ended ?? $steps[$order->status] ?? $order->status }}
-            </p>
+        <article class="card" aria-labelledby="pesanan-{{ $order->id }}">
+            <div class="card-head">
+                <h2 class="card-title" id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h2>
+                <span class="badge {{ $badge }}"><span class="sr-only">Status saat ini: </span>{{ $ended ?? $steps[$order->status] ?? $order->status }}</span>
+            </div>
 
-            <ol class="timeline" aria-label="Tahapan pesanan {{ $order->order_number }}">
+            <ol class="steps" aria-label="Tahapan pesanan {{ $order->order_number }}">
                 @if ($ended)
                     <li class="ended" aria-current="step">{{ $ended }}</li>
                 @else
                     @foreach ($steps as $key => $label)
                         @php($index = $loop->index)
-                        <li class="{{ $index <= $currentIndex ? 'done' : '' }}" @if ($index === $currentIndex) aria-current="step" @endif>
+                        <li class="{{ $index < $currentIndex ? 'done' : '' }}" @if ($index === $currentIndex) aria-current="step" @endif>
                             {{ $label }}
                             <span class="sr-only">{{ $index < $currentIndex ? '(sudah)' : ($index === $currentIndex ? '(saat ini)' : '(belum)') }}</span>
                         </li>
@@ -48,7 +46,7 @@
                 @endif
             </ol>
 
-            <dl class="order-meta">
+            <dl class="kv">
                 <dt>Terapis</dt>
                 <dd>{{ $order->therapistProfile?->user?->name ?? '-' }}</dd>
                 <dt>Layanan</dt>
@@ -65,38 +63,43 @@
                 @endif
             </dl>
 
-            @include('orders._cancel', ['order' => $order])
-            @include('orders._reschedule', ['order' => $order])
-            @include('orders._session', ['order' => $order])
-            @include('orders._tracking', ['order' => $order])
+            <div class="order-actions">
+                @include('orders._cancel', ['order' => $order])
+                @include('orders._reschedule', ['order' => $order])
+                @include('orders._session', ['order' => $order])
+                @include('orders._tracking', ['order' => $order])
 
-            @if ($order->status === 'pending_approval')
-                @if ($order->dp_paid)
-                    <p role="status"><strong>DP sudah dibayar.</strong> Menunggu persetujuan terapis.</p>
-                @elseif ($order->isDownPaymentExpired())
-                    <p role="alert"><strong>Batas waktu pembayaran DP sudah lewat.</strong> Pesanan ini akan dibatalkan otomatis.</p>
-                @else
-                    <p>Bayar DP sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>.</p>
-                    <p>
-                        <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</a>
+                @if ($order->status === 'pending_approval')
+                    @if ($order->dp_paid)
+                        <p role="status"><strong>DP sudah dibayar.</strong> Menunggu persetujuan terapis.</p>
+                    @elseif ($order->isDownPaymentExpired())
+                        <p role="alert"><strong>Batas waktu pembayaran DP sudah lewat.</strong> Pesanan ini akan dibatalkan otomatis.</p>
+                    @else
+                        <p>Bayar DP sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>.</p>
+                        <p>
+                            <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</a>
+                        </p>
+                    @endif
+                @endif
+
+                <p>
+                    <a href="{{ route('orders.show', $order) }}" aria-label="Lihat detail pesanan {{ $order->order_number }}">Lihat detail pesanan</a>
+                </p>
+
+                @if ($order->status === 'completed')
+                    <p class="card-actions">
+                        <a class="btn btn-primary" href="{{ route('orders.settlement.show', $order) }}">Pembayaran &amp; pelunasan</a>
+                        <a class="btn btn-secondary" href="{{ route('reviews.create', $order) }}">
+                            {{ $order->review()->exists() ? 'Lihat ulasan' : 'Beri ulasan' }} pesanan {{ $order->order_number }}
+                        </a>
                     </p>
                 @endif
-            @endif
-
-            <p>
-                <a href="{{ route('orders.show', $order) }}" aria-label="Lihat detail pesanan {{ $order->order_number }}">Lihat detail pesanan</a>
-            </p>
-
-            @if ($order->status === 'completed')
-                <p>
-                    <a class="btn btn-primary" href="{{ route('orders.settlement.show', $order) }}">Pembayaran &amp; pelunasan</a>
-                    <a class="btn btn-secondary" href="{{ route('reviews.create', $order) }}">
-                        {{ $order->review()->exists() ? 'Lihat ulasan' : 'Beri ulasan' }} pesanan {{ $order->order_number }}
-                    </a>
-                </p>
-            @endif
+            </div>
         </article>
     @empty
-        <p>Anda belum memiliki pesanan. <a href="{{ route('therapists.search') }}">Cari terapis</a> untuk mulai memesan.</p>
+        <div class="empty-state">
+            <p>Anda belum memiliki pesanan.</p>
+            <a class="btn btn-primary" href="{{ route('therapists.search') }}">Cari terapis</a>
+        </div>
     @endforelse
 @endsection

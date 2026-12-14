@@ -11,6 +11,14 @@ class AuditTrail
     public static function record(
         string $action,
         string $entityType,
+        mixed ...$details,
+    ): void {
+        self::write($action, $entityType, ...$details);
+    }
+
+    private static function write(
+        string $action,
+        string $entityType,
         ?int $entityId = null,
         ?array $old = null,
         ?array $new = null,

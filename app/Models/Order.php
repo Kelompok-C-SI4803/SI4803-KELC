@@ -630,8 +630,10 @@ class Order extends Model
                     $this->therapistProfile,
                     $kompensasi,
                     'cancellation_compensation',
-                    $this,
-                    'Kompensasi pembatalan mendadak oleh pelanggan ('.$this->cancellationCompensationPercentLabel().'% dari DP)',
+                    [
+                        'order' => $this,
+                        'notes' => 'Kompensasi pembatalan mendadak oleh pelanggan ('.$this->cancellationCompensationPercentLabel().'% dari DP)',
+                    ],
                 );
             }
 

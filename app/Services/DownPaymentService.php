@@ -9,12 +9,11 @@ use App\Support\AuditTrail;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Throwable;
 
 /**
  * PBI 12 + R3 — Pembayaran uang muka (DP): simulasi langsung lunas, atau lewat Midtrans sandbox + webhook.
  */
-class DownPaymentService
+class DownPaymentService extends BaseOrderPaymentService
 {
     /** Simulasi lama (PAYMENT_DRIVER=simulation): DP langsung settled tanpa gateway. */
     public function pay(Order $order, string $method): Transaction
@@ -23,7 +22,7 @@ class DownPaymentService
             [$order, $dp, $sisa] = $this->siapkan($order);
 
             $payment = Transaction::create([
-                'transaction_number' => $this->nomor(),
+                'transaction_number' => $this->generateNumber($this->transactionPrefix()),
                 'order_id' => $order->id,
                 'user_id' => $order->customer_id,
                 'type' => 'down_payment',
@@ -53,87 +52,54 @@ class DownPaymentService
         $transaksi = DB::transaction(function () use ($order) {
             [$order, $dp] = $this->siapkan($order);
 
-            // Klik "Bayar" berulang: transaksi pending lama diganti yang baru.
-            $order->transactions()
-                ->where('type', 'down_payment')
-                ->where('status', 'pending')
-                ->update(['status' => 'failed', 'notes' => 'Digantikan transaksi pembayaran baru']);
-
-            return Transaction::create([
-                'transaction_number' => $this->nomor(),
-                'order_id' => $order->id,
-                'user_id' => $order->customer_id,
-                'type' => 'down_payment',
-                'amount' => $dp,
-                'payment_method' => 'midtrans',
-                'status' => 'pending',
-                'notes' => 'Uang muka (Midtrans sandbox)',
-            ]);
+            return $this->replacePendingTransaction($order, 'down_payment', $dp, 'Uang muka (Midtrans sandbox)');
         });
 
         $order = $order->fresh();
         $durasi = max(1, (int) ceil(now()->diffInSeconds($order->dpPaymentDeadline(), false) / 60));
 
-        try {
-            $snap = $gateway->createSnap($transaksi, $order, 'Uang muka '.$order->order_number, $durasi);
-        } catch (Throwable $e) {
-            report($e);
-            $snap = [];
-        }
-
-        if (empty($snap['redirect_url'])) {
-            $transaksi->update(['status' => 'failed', 'notes' => 'Gagal membuat pembayaran di Midtrans']);
-
-            throw new DomainException('Gateway pembayaran sedang tidak dapat dihubungi. Coba lagi sebentar.');
-        }
-
-        return $snap['redirect_url'];
+        return $this->requestSnapUrl($gateway, $transaksi, $order, [
+            'title' => 'Uang muka '.$order->order_number,
+            'expiry_minutes' => $durasi,
+        ]);
     }
 
     /** Dipanggil webhook saat Midtrans melaporkan pembayaran berhasil. Aman dipanggil berulang. */
     public function selesaikanDariGateway(Transaction $transaksi, array $payload): void
     {
-        DB::transaction(function () use ($transaksi, $payload) {
-            $transaksi = Transaction::query()->lockForUpdate()->findOrFail($transaksi->id);
+        $this->completeGatewayTransaction(
+            $transaksi,
+            $payload,
+            [
+                'type' => 'down_payment',
+                'duplicate_notes' => 'Duplikat: DP sudah dibayar lewat transaksi lain (perlu refund manual)',
+                'settled_notes' => 'Uang muka (Midtrans sandbox)',
+            ],
+            function (Order $order, Transaction $settled): void {
+                $this->recordGatewayAuditAndRefundIfInactive($order, $settled);
+            },
+        );
+    }
 
-            if (! in_array($transaksi->status, ['pending', 'failed'], true)) {
-                return;
-            }
+    private function recordGatewayAuditAndRefundIfInactive(Order $order, Transaction $transaksi): void
+    {
+        AuditTrail::record(
+            'order.down_payment_paid',
+            'order',
+            $order->id,
+            ['down_payment' => null],
+            [
+                'transaction_id' => $transaksi->id,
+                'amount' => $transaksi->amount,
+                'payment_method' => $transaksi->payment_method,
+                'gateway' => 'midtrans',
+            ],
+        );
 
-            $order = Order::query()->lockForUpdate()->findOrFail($transaksi->order_id);
-
-            if ($order->transactions()->where('type', 'down_payment')->where('status', 'settled')->exists()) {
-                $transaksi->update(['status' => 'failed', 'notes' => 'Duplikat: DP sudah dibayar lewat transaksi lain (perlu refund manual)']);
-
-                return;
-            }
-
-            $transaksi->update([
-                'status' => 'settled',
-                'payment_method' => Str::limit((string) ($payload['payment_type'] ?? 'midtrans'), 32, ''),
-                'payment_reference' => $payload['transaction_id'] ?? null,
-                'settled_at' => now(),
-                'notes' => 'Uang muka (Midtrans sandbox)',
-            ]);
-
-            AuditTrail::record(
-                'order.down_payment_paid',
-                'order',
-                $order->id,
-                ['down_payment' => null],
-                [
-                    'transaction_id' => $transaksi->id,
-                    'amount' => $transaksi->amount,
-                    'payment_method' => $transaksi->payment_method,
-                    'gateway' => 'midtrans',
-                ],
-            );
-
-            // Dibayar setelah pesanan tidak aktif (mis. sudah kedaluwarsa): catat pengembalian.
-            if ($order->status !== 'pending_approval') {
-                $order->refundDownPayment('Pengembalian DP: dibayar setelah pesanan tidak aktif');
-            }
-        });
+        // Dibayar setelah pesanan tidak aktif (mis. sudah kedaluwarsa): catat pengembalian.
+        if ($order->status !== 'pending_approval') {
+            $order->refundDownPayment('Pengembalian DP: dibayar setelah pesanan tidak aktif');
+        }
     }
 
     /** Kunci pesanan, validasi, dan bulatkan nominal DP ke rupiah. @return array{0: Order, 1: int, 2: int} */
@@ -165,8 +131,8 @@ class DownPaymentService
         return [$order, $dp, $total - $dp];
     }
 
-    private function nomor(): string
+    protected function transactionPrefix(): string
     {
-        return 'DP-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6));
+        return 'DP';
     }
 }

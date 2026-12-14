@@ -44,77 +44,115 @@ class OrderBookingController extends Controller
     {
         $data = $request->validated();
 
-        $order = DB::transaction(function () use ($data, $request) {
-            // Kunci baris slot supaya dua pelanggan tidak bisa memesan slot yang sama.
-            $slot = TimeSlot::bookable()->whereKey($data['time_slot_id'])->lockForUpdate()->first();
-
-            if (! $slot) {
-                throw ValidationException::withMessages([
-                    'time_slot_id' => 'Slot ini sudah tidak tersedia. Silakan pilih slot lain.',
-                ]);
-            }
-
-            $profile = $slot->therapistProfile()->with('user:id,is_active')->firstOrFail();
-            abort_unless($profile->status === 'approved' && $profile->user->is_active, 404);
-
-            $service = $this->eligibleServices($profile, $slot)->firstWhere('id', (int) $data['service_id']);
-            if (! $service) {
-                throw ValidationException::withMessages([
-                    'service_id' => 'Layanan ini tidak tersedia untuk slot yang dipilih.',
-                ]);
-            }
-
-            $area = $this->eligibleAreas($profile)->firstWhere('id', (int) $data['service_area_id']);
-            if (! $area) {
-                throw ValidationException::withMessages([
-                    'service_area_id' => 'Terapis tidak melayani wilayah yang dipilih.',
-                ]);
-            }
-
-            // total = tarif + transport, DP sesuai pengaturan platform, sisa = total - DP
-            $total = (float) $service->pivot->price + (float) $area->pivot->transport_fee;
-            $dp = round($total * $this->dpPercent() / 100, 2);
-            // Komisi dikunci saat pesan, supaya perubahan pengaturan nanti tidak memengaruhi pesanan ini.
-            $commissionPercent = (float) PlatformSetting::get('platform_commission_percent', 10);
-
-            $order = Order::create([
-                'order_number' => $this->newOrderNumber(),
-                'customer_id' => $request->user()->id,
-                'therapist_profile_id' => $profile->id,
-                'service_id' => $service->id,
-                'time_slot_id' => $slot->id,
-                'booking_date' => $slot->slot_date,
-                'booking_time' => $slot->start_time,
-                'duration_minutes' => $service->pivot->duration_minutes,
-                'service_address' => $data['service_address'],
-                'notes' => $data['notes'] ?? null,
-                'total_amount' => $total,
-                'down_payment_amount' => $dp,
-                'remaining_amount' => $total - $dp,
-                'commission_percent' => $commissionPercent,
-                'status' => 'pending_approval',
-            ]);
-
-            $slot->update(['status' => 'booked']);
-
-            // R1: simpan wilayah + alamat supaya pesanan berikutnya tidak perlu diisi ulang.
-            if ($request->boolean('save_location')) {
-                $request->user()->update([
-                    'saved_service_area_id' => $area->id,
-                    'saved_address' => $data['service_address'],
-                ]);
-            }
-
-            // Alamat dan catatan sengaja tidak masuk audit log (data pribadi).
-            AuditTrail::record('order.created', 'order', $order->id, null, $order->only([
-                'order_number', 'status', 'time_slot_id', 'total_amount', 'down_payment_amount',
-            ]));
-
-            return $order;
-        });
+        $order = DB::transaction(fn () => $this->bookOrder($request, $data));
 
         return redirect()->route('orders.show', $order)
             ->with('success', 'Pesanan berhasil dibuat dan menunggu persetujuan terapis.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function bookOrder(StoreOrderRequest $request, array $data): Order
+    {
+        $slot = $this->lockBookableSlot((int) $data['time_slot_id']);
+        $profile = $this->resolveActiveTherapist($slot);
+        $service = $this->resolveEligibleService($profile, $slot, (int) $data['service_id']);
+        $area = $this->resolveEligibleArea($profile, (int) $data['service_area_id']);
+
+        $order = $this->createBookedOrder($request, $data, compact('slot', 'profile', 'service', 'area'));
+
+        $slot->update(['status' => 'booked']);
+
+        if ($request->boolean('save_location')) {
+            $request->user()->update([
+                'saved_service_area_id' => $area->id,
+                'saved_address' => $data['service_address'],
+            ]);
+        }
+
+        // Alamat dan catatan sengaja tidak masuk audit log (data pribadi).
+        AuditTrail::record('order.created', 'order', $order->id, null, $order->only([
+            'order_number', 'status', 'time_slot_id', 'total_amount', 'down_payment_amount',
+        ]));
+
+        return $order;
+    }
+
+    private function lockBookableSlot(int $slotId): TimeSlot
+    {
+        $slot = TimeSlot::bookable()->whereKey($slotId)->lockForUpdate()->first();
+
+        if (! $slot) {
+            throw ValidationException::withMessages([
+                'time_slot_id' => 'Slot ini sudah tidak tersedia. Silakan pilih slot lain.',
+            ]);
+        }
+
+        return $slot;
+    }
+
+    private function resolveActiveTherapist(TimeSlot $slot): TherapistProfile
+    {
+        $profile = $slot->therapistProfile()->with('user:id,name,is_active')->firstOrFail();
+        abort_unless($profile->status === 'approved' && $profile->user->is_active, 404);
+
+        return $profile;
+    }
+
+    private function resolveEligibleService(TherapistProfile $profile, TimeSlot $slot, int $serviceId): Service
+    {
+        $service = $this->eligibleServices($profile, $slot)->firstWhere('id', $serviceId);
+
+        if (! $service) {
+            throw ValidationException::withMessages([
+                'service_id' => 'Layanan ini tidak tersedia untuk slot yang dipilih.',
+            ]);
+        }
+
+        return $service;
+    }
+
+    private function resolveEligibleArea(TherapistProfile $profile, int $areaId): mixed
+    {
+        $area = $this->eligibleAreas($profile)->firstWhere('id', $areaId);
+
+        if (! $area) {
+            throw ValidationException::withMessages([
+                'service_area_id' => 'Terapis tidak melayani wilayah yang dipilih.',
+            ]);
+        }
+
+        return $area;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array{slot: TimeSlot, profile: TherapistProfile, service: Service, area: mixed}  $context
+     */
+    private function createBookedOrder(StoreOrderRequest $request, array $data, array $context): Order
+    {
+        $total = (float) $context['service']->pivot->price + (float) $context['area']->pivot->transport_fee;
+        $dp = round($total * $this->dpPercent() / 100, 2);
+        $commissionPercent = (float) PlatformSetting::get('platform_commission_percent', 10);
+
+        return Order::create([
+            'order_number' => $this->newOrderNumber(),
+            'customer_id' => $request->user()->id,
+            'therapist_profile_id' => $context['profile']->id,
+            'service_id' => $context['service']->id,
+            'time_slot_id' => $context['slot']->id,
+            'booking_date' => $context['slot']->slot_date,
+            'booking_time' => $context['slot']->start_time,
+            'duration_minutes' => $context['service']->pivot->duration_minutes,
+            'service_address' => $data['service_address'],
+            'notes' => $data['notes'] ?? null,
+            'total_amount' => $total,
+            'down_payment_amount' => $dp,
+            'remaining_amount' => $total - $dp,
+            'commission_percent' => $commissionPercent,
+            'status' => 'pending_approval',
+        ]);
     }
 
     public function show(Order $order): View

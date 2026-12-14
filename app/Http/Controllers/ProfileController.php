@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ServiceArea;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,28 +63,39 @@ class ProfileController extends Controller
             'saved_address.min' => 'Alamat terlalu singkat (minimal 10 karakter).',
         ]);
 
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
-            }
+        $avatarPath = $this->replaceAvatar($request, $user);
 
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar = $path;
+        $attributes = [
+            'name' => $validated['name'],
+            'email' => strtolower($validated['email']),
+            'phone' => $validated['phone'],
+        ];
+
+        if ($avatarPath !== null) {
+            $attributes['avatar'] = $avatarPath;
         }
 
-        $user->name = $validated['name'];
-        $user->email = strtolower($validated['email']);
-        $user->phone = $validated['phone'];
-
-        // R1: lokasi tersimpan, hanya untuk pelanggan.
         if ($user->isCustomer()) {
-            $user->saved_service_area_id = $validated['saved_service_area_id'] ?? null;
-            $user->saved_address = $validated['saved_address'] ?? null;
+            $attributes['saved_service_area_id'] = $validated['saved_service_area_id'] ?? null;
+            $attributes['saved_address'] = $validated['saved_address'] ?? null;
         }
 
-        $user->save();
+        $user->forceFill($attributes)->save();
 
         return back()->with('success', 'Profil Anda berhasil diperbarui.');
+    }
+
+    private function replaceAvatar(Request $request, User $user): ?string
+    {
+        if (! $request->hasFile('avatar')) {
+            return null;
+        }
+
+        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+
+        return $request->file('avatar')->store('avatars', 'public');
     }
 
     /**

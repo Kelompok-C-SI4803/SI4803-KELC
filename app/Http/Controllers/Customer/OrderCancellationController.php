@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\OrderCancellationService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,9 +15,8 @@ use Illuminate\Http\Request;
  */
 class OrderCancellationController extends Controller
 {
-    public function store(Request $request, Order $order): RedirectResponse
+    public function store(Request $request, Order $order, OrderCancellationService $cancellationService): RedirectResponse
     {
-        // Hanya pemilik pesanan yang boleh membatalkan.
         abort_unless($order->customer_id === $request->user()->id, 403);
 
         $data = $request->validate([
@@ -24,7 +24,8 @@ class OrderCancellationController extends Controller
         ]);
 
         try {
-            $order->cancelByCustomer(
+            $cancellationService->cancelByCustomer(
+                $order,
                 $data['reason'] ?? null,
                 kompensasiDisetujui: $request->boolean('acknowledge_compensation'),
             );
@@ -32,7 +33,7 @@ class OrderCancellationController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('status', $this->pesanSukses($order));
+        return back()->with('status', $this->pesanSukses($order->fresh()));
     }
 
     private function pesanSukses(Order $order): string

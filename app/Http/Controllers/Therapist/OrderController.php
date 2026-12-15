@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Therapist;
 
 use App\Models\Order;
+use App\Services\OrderCancellationService;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +39,7 @@ class OrderController extends TherapistPortalController
                 $query->where(function ($hariIni) {
                     $hariIni->where('status', 'confirmed')
                         ->whereDate('booking_date', now(Order::TIMEZONE)->toDateString());
-                })->orWhereIn('status', ['therapist_arrived', 'in_progress']); // PBI 23 & 24: sesi yang belum selesai tetap tampil walau hari berganti
+                })->orWhereIn('status', ['therapist_arrived', 'in_progress']);
             })
             ->orderBy('booking_time')
             ->get();
@@ -52,7 +53,6 @@ class OrderController extends TherapistPortalController
             ->orderBy('booking_time')
             ->get();
 
-        // R4: filter cepat hari ini, besok, belum disetujui, ditolak.
         $request->validate(['filter' => ['nullable', Rule::in(array_keys(self::FILTERS))]]);
         $filter = $request->query('filter');
 
@@ -126,11 +126,12 @@ class OrderController extends TherapistPortalController
         return back()->with('success', "Pesanan {$order->order_number} diterima.");
     }
 
-    public function reject(Request $request, Order $order): RedirectResponse
+    public function reject(Request $request, Order $order, OrderCancellationService $cancellationService): RedirectResponse
     {
         return $this->cancelWithReason(
             $request,
             $order,
+            $cancellationService,
             'pending_approval',
             [
                 'label' => 'penolakan',
@@ -141,11 +142,12 @@ class OrderController extends TherapistPortalController
     }
 
     /** PBI 20 — Terapis membatalkan pesanan terkonfirmasi secara darurat; DP kembali penuh. */
-    public function emergencyCancel(Request $request, Order $order): RedirectResponse
+    public function emergencyCancel(Request $request, Order $order, OrderCancellationService $cancellationService): RedirectResponse
     {
         return $this->cancelWithReason(
             $request,
             $order,
+            $cancellationService,
             'confirmed',
             [
                 'label' => 'pembatalan',
@@ -158,8 +160,13 @@ class OrderController extends TherapistPortalController
     /**
      * @param  array{label: string, mismatch: string, success: string}  $messages
      */
-    private function cancelWithReason(Request $request, Order $order, string $expectedStatus, array $messages): RedirectResponse
-    {
+    private function cancelWithReason(
+        Request $request,
+        Order $order,
+        OrderCancellationService $cancellationService,
+        string $expectedStatus,
+        array $messages,
+    ): RedirectResponse {
         $this->ensureOwnOrder($request, $order);
 
         $data = $request->validate([
@@ -170,14 +177,14 @@ class OrderController extends TherapistPortalController
         ]);
 
         try {
-            $cancelled = DB::transaction(function () use ($order, $data, $expectedStatus) {
+            $cancelled = DB::transaction(function () use ($order, $data, $expectedStatus, $cancellationService) {
                 $current = Order::query()->lockForUpdate()->findOrFail($order->id);
 
                 if ($current->status !== $expectedStatus) {
                     return false;
                 }
 
-                $current->cancelByTherapist($data['reason']);
+                $cancellationService->cancelByTherapist($current, $data['reason']);
 
                 return true;
             });

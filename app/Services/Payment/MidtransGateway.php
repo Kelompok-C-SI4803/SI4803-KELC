@@ -75,6 +75,21 @@ class MidtransGateway
         return hash_equals($harapan, (string) $payload['signature_key']);
     }
 
+    public function isSettled(array $payload): bool
+    {
+        $status = (string) ($payload['transaction_status'] ?? '');
+        $fraud = (string) ($payload['fraud_status'] ?? 'accept');
+
+        return $status === 'settlement' || ($status === 'capture' && $fraud === 'accept');
+    }
+
+    public function isFailed(array $payload): bool
+    {
+        $status = (string) ($payload['transaction_status'] ?? '');
+
+        return in_array($status, ['deny', 'cancel', 'expire', 'failure'], true);
+    }
+
     private function snapUrl(): string
     {
         return config('services.midtrans.is_production')

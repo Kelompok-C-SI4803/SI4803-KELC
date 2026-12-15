@@ -15,6 +15,9 @@ class CustomerHealthRecord extends Model
     protected function casts(): array
     {
         return [
+            'medical_notes' => 'encrypted',
+            'focus_areas' => 'encrypted',
+            'contraindications' => 'encrypted',
             'allow_therapist_access' => 'boolean',
         ];
     }

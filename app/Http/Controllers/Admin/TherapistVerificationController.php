@@ -69,38 +69,13 @@ class TherapistVerificationController extends Controller
     // Aksi menyetujui terapis
     public function approve($id): RedirectResponse
     {
-        // AUDIT 8: status dicek dan diubah di dalam satu transaksi (baris dikunci),
-        // dan pencatatan audit ikut di dalamnya, sehingga tidak ada perubahan tanpa log.
-        $berhasil = DB::transaction(function () use ($id) {
-            $therapist = TherapistProfile::query()->lockForUpdate()->findOrFail($id);
+        $berhasil = $this->changeStatus($id, 'approved');
 
-            if ($therapist->status === 'approved') {
-                return false;
-            }
-
-            $old = ['status' => $therapist->status];
-
-            $therapist->update([
-                'status' => 'approved',
-                'rejection_reason' => null,
-                'verified_at' => now(),
-                'verified_by' => auth()->id(),
-            ]);
-
-            AuditTrail::record('therapist.approved', 'therapist_profile', $therapist->id, $old, [
-                'status' => 'approved',
-            ]);
-
-            return true;
-        });
-
-        if (! $berhasil) {
-            return redirect()->route('admin.therapists.verification')
-                ->with('error', 'Terapis ini sudah disetujui sebelumnya.');
-        }
-
-        return redirect()->route('admin.therapists.verification')
-            ->with('success', 'Berhasil! Terapis telah disetujui.');
+        return $this->backToVerification(
+            $berhasil,
+            'Berhasil! Terapis telah disetujui.',
+            'Terapis ini sudah disetujui sebelumnya.',
+        );
     }
 
     // Aksi menolak terapis (alasan wajib)
@@ -113,37 +88,50 @@ class TherapistVerificationController extends Controller
             'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
-        // AUDIT 8: sama seperti approve, satu transaksi dan tolak bila status sudah sama.
-        $berhasil = DB::transaction(function () use ($id, $validated) {
+        $berhasil = $this->changeStatus($id, 'rejected', $validated['rejection_reason']);
+
+        return $this->backToVerification(
+            $berhasil,
+            'Pendaftaran terapis ditolak.',
+            'Pendaftaran terapis ini sudah ditolak sebelumnya.',
+        );
+    }
+
+    // AUDIT 8: status dicek dan diubah di dalam satu transaksi (baris dikunci),
+    // dan pencatatan audit ikut di dalamnya, sehingga tidak ada perubahan tanpa log.
+    private function changeStatus($id, string $status, ?string $reason = null): bool
+    {
+        return DB::transaction(function () use ($id, $status, $reason) {
             $therapist = TherapistProfile::query()->lockForUpdate()->findOrFail($id);
 
-            if ($therapist->status === 'rejected') {
+            if ($therapist->status === $status) {
                 return false;
             }
 
             $old = ['status' => $therapist->status];
 
             $therapist->update([
-                'status' => 'rejected',
-                'rejection_reason' => $validated['rejection_reason'],
+                'status' => $status,
+                'rejection_reason' => $reason,
                 'verified_at' => now(),
                 'verified_by' => auth()->id(),
             ]);
 
-            AuditTrail::record('therapist.rejected', 'therapist_profile', $therapist->id, $old, [
-                'status' => 'rejected',
-                'rejection_reason' => $validated['rejection_reason'],
-            ]);
+            AuditTrail::record(
+                'therapist.'.$status,
+                'therapist_profile',
+                $therapist->id,
+                $old,
+                array_filter(['status' => $status, 'rejection_reason' => $reason]),
+            );
 
             return true;
         });
+    }
 
-        if (! $berhasil) {
-            return redirect()->route('admin.therapists.verification')
-                ->with('error', 'Pendaftaran terapis ini sudah ditolak sebelumnya.');
-        }
-
+    private function backToVerification(bool $berhasil, string $success, string $error): RedirectResponse
+    {
         return redirect()->route('admin.therapists.verification')
-            ->with('success', 'Pendaftaran terapis ditolak.');
+            ->with($berhasil ? 'success' : 'error', $berhasil ? $success : $error);
     }
 }

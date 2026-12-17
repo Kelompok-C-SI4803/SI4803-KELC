@@ -1,0 +1,22 @@
+name: Jira Key Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    name: PR title has Jira key
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$TITLE" | grep -Eq '^PPLKELC-[0-9]+'; then
+            echo "::error::Judul PR harus diawali key Jira, contoh: PPLKELC-12 feat(pbi-15): ..."
+            exit 1
+          fi

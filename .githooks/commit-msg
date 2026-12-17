@@ -1,0 +1,10 @@
+#!/bin/sh
+# Tolak commit tanpa key Jira di awal pesan. Aktifkan: git config core.hooksPath .githooks
+msg=$(head -n1 "$1")
+case "$msg" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+if ! printf '%s' "$msg" | grep -Eq '^PPLKELC-[0-9]+'; then
+  echo "Commit ditolak: pesan harus diawali key Jira, contoh: PPLKELC-12 feat(pbi-15): ..." >&2
+  exit 1
+fi

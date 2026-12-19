@@ -1,8 +1,8 @@
-{{-- Tautan menu utama sesuai peran pengguna yang sedang masuk (dipakai di dalam <ul>). --}}
+{{-- Tautan menu utama sesuai peran pengguna yang sedang masuk (dipakai di dalam <ul>). Menu aktif: aria-current="page". --}}
 @auth
     @foreach (Auth::user()->navigationLinks() as $link)
         <li>
-            <a href="{{ route($link['route']) }}" @if (request()->routeIs($link['route'])) aria-current="page" @endif>{{ $link['label'] }}</a>
+            <a href="{{ route($link['route']) }}" @if (request()->routeIs(...($link['match'] ?? [$link['route']]))) aria-current="page" @endif>{{ $link['label'] }}</a>
         </li>
     @endforeach
 
@@ -11,11 +11,11 @@
         @php($unreadCount = Auth::user()->unreadNotifications()->count())
         <li>
             <a href="{{ route('therapist.notifications.index') }}"
-               @if (request()->routeIs('therapist.notifications.index')) aria-current="page" @endif
+               @if (request()->routeIs('therapist.notifications.*')) aria-current="page" @endif
                aria-label="Notifikasi, {{ $unreadCount }} belum dibaca">
                 <span aria-hidden="true">🔔</span> Notifikasi
                 @if ($unreadCount > 0)
-                    <span aria-hidden="true" style="display:inline-block; min-width:1.4em; padding:0 0.35em; border-radius:999px; background:#090d16; color:#ffffff; font-size:0.8em; text-align:center;">{{ $unreadCount }}</span>
+                    <span class="nav-badge" aria-hidden="true">{{ $unreadCount }}</span>
                 @endif
             </a>
         </li>

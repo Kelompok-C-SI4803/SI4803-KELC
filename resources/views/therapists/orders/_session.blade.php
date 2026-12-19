@@ -1,4 +1,5 @@
 {{-- PBI 23 & 24: tombol terapis untuk memulai / menyelesaikan sesi --}}
+@php($idp = isset($prefix) ? $prefix.'-' : '')
 @if ($order->status === 'therapist_arrived')
     @if ($order->start_requested_at)
         <p role="status"><strong>Permintaan mulai sudah dikirim.</strong> Menunggu pelanggan mengonfirmasi mulai sesi.</p>
@@ -26,8 +27,8 @@
                 <form method="POST" action="{{ route('therapist.orders.no-show', $order) }}">
                     @csrf
                     @method('PATCH')
-                    <label for="keterangan-{{ $order->id }}" class="form-label">Keterangan pelanggan tidak ada di lokasi</label>
-                    <textarea id="keterangan-{{ $order->id }}" name="keterangan" class="form-control" required minlength="10" maxlength="500"></textarea>
+                    <label for="{{ $idp }}keterangan-{{ $order->id }}" class="form-label">Keterangan pelanggan tidak ada di lokasi</label>
+                    <textarea id="{{ $idp }}keterangan-{{ $order->id }}" name="keterangan" class="form-control" required minlength="10" maxlength="500"></textarea>
                     <button type="submit" class="btn btn-danger" aria-label="Laporkan pelanggan tidak ada di lokasi untuk pesanan {{ $order->order_number }}">Pelanggan tidak ada di lokasi</button>
                 </form>
             @else

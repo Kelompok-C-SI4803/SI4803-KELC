@@ -105,6 +105,47 @@ class OrderFilterTest extends TestCase
             ->assertSessionHasErrors('filter');
     }
 
+    /** @return array<string, array{string, string, list<string>}> */
+    public static function aksiProvider(): array
+    {
+        return [
+            'hari ini' => ['hari-ini', 'hariIni', ['Saya sudah tiba untuk pesanan', 'Batalkan darurat pesanan']],
+            'besok' => ['besok', 'besok', ['Batalkan darurat pesanan']],
+            'belum disetujui' => ['belum-disetujui', 'pending', ['Tolak pesanan']],
+        ];
+    }
+
+    /**
+     * PPLKELC-54 — tombol aksi tidak boleh hilang pada hasil filter.
+     *
+     * @param  list<string>  $labels
+     */
+    #[DataProvider('aksiProvider')]
+    public function test_filter_menampilkan_tombol_aksi_sesuai_status(string $filter, string $key, array $labels): void
+    {
+        $content = $this->actingAs($this->profile->user)
+            ->get(route('therapist.orders.index', ['filter' => $filter]))
+            ->assertOk()
+            ->getContent();
+
+        $section = $this->filterSection($content);
+        $nomor = $this->orders[$key]->order_number;
+
+        foreach ($labels as $label) {
+            $this->assertStringContainsString("{$label} {$nomor}", $section);
+        }
+    }
+
+    public function test_aksi_dari_tampilan_terfilter_kembali_ke_filter_yang_sama(): void
+    {
+        $url = route('therapist.orders.index', ['filter' => 'belum-disetujui']);
+
+        $this->actingAs($this->profile->user)
+            ->from($url)
+            ->patch(route('therapist.orders.reject', $this->orders['pending']), ['reason' => 'Jadwal bentrok mendadak'])
+            ->assertRedirect($url);
+    }
+
     private function filterSection(string $html): string
     {
         $start = strpos($html, 'id="hasil-filter"');

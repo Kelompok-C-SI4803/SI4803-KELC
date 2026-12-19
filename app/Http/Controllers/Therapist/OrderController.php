@@ -22,9 +22,7 @@ class OrderController extends TherapistPortalController
 
         $orders = Order::query()
             ->with(['customer', 'service'])
-            ->withExists(['transactions as dp_paid' => fn ($query) => $query
-                ->where('type', 'down_payment')
-                ->where('status', 'settled')])
+            ->withExists($this->dpPaidFlag())
             ->where('therapist_profile_id', $profile->id)
             ->where('status', 'pending_approval')
             ->orderBy('booking_date')
@@ -96,6 +94,7 @@ class OrderController extends TherapistPortalController
 
         return Order::query()
             ->with(['customer', 'service'])
+            ->withExists($this->dpPaidFlag())
             ->where('therapist_profile_id', $profileId)
             ->when($filter === 'hari-ini', fn ($q) => $q->whereIn('status', $active)->whereDate('booking_date', $today->toDateString()))
             ->when($filter === 'besok', fn ($q) => $q->whereIn('status', $active)->whereDate('booking_date', $today->copy()->addDay()->toDateString()))
@@ -107,6 +106,19 @@ class OrderController extends TherapistPortalController
                 fn ($q) => $q->orderBy('booking_date')->orderBy('booking_time'),
             )
             ->get();
+    }
+
+    /**
+     * Penanda "DP sudah dibayar" (dp_paid) untuk daftar biasa maupun hasil filter,
+     * supaya tombol Terima/Tolak konsisten di kedua tampilan.
+     *
+     * @return array<string, \Closure>
+     */
+    private function dpPaidFlag(): array
+    {
+        return ['transactions as dp_paid' => fn ($query) => $query
+            ->where('type', 'down_payment')
+            ->where('status', 'settled')];
     }
 
     public function accept(Request $request, Order $order): RedirectResponse

@@ -3,22 +3,6 @@
      Mobile: tombol hamburger. Menu aktif ditandai aria-current="page". --}}
 <script>document.documentElement.classList.add('js');</script>
 
-<!-- Top Accessibility & Standards Bar -->
-<div class="top-bar" role="complementary" aria-label="Informasi Aksesibilitas">
-    <div class="top-bar-container">
-        <div class="top-bar-group">
-            <span class="badge-chip">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                WCAG 2.1 AA Ready
-            </span>
-            <span class="badge-chip">TalkBack & VoiceOver Friendly</span>
-        </div>
-        <div class="top-bar-group">
-            <span class="top-bar-note">PijatNetra Kelompok A-C (SI-48-03)</span>
-        </div>
-    </div>
-</div>
-
 <!-- Main Navigation Header -->
 <header class="site-header" role="banner">
     <div class="header-container">

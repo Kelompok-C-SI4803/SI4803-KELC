@@ -90,23 +90,6 @@ a:hover {
     text-decoration: underline;
 }
 
-/* Top Accessibility Bar */
-.top-bar {
-    background-color: var(--color-black);
-    color: var(--color-white);
-    padding: 0.5rem 1.5rem;
-    font-size: 0.825rem;
-    border-bottom: 1px solid var(--color-border-dark);
-}
-.top-bar-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
 .badge-chip {
     display: inline-flex;
     align-items: center;
@@ -599,14 +582,6 @@ main {
     list-style: none;
 }
 .footer-links a {
-    color: #cbd5e1;
-}
-.top-bar-group {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-}
-.top-bar-note {
     color: #cbd5e1;
 }
 .inline-form {

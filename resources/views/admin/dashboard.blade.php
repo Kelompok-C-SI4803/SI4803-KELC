@@ -2,6 +2,10 @@
 
 @section('title', 'Dasbor Admin')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/components/order-summary.css') }}">
+@endpush
+
 @section('admin_content')
     <div class="page-head">
         <div>
@@ -89,7 +93,7 @@
 
     <div class="table-card admin-spaced-sm">
         <div class="table-scroll">
-            <table class="data-table" aria-labelledby="judul-pesanan">
+            <table class="data-table order-table" aria-labelledby="judul-pesanan">
                 <caption>Daftar pesanan, terbaru di atas</caption>
                 <thead>
                     <tr>
@@ -105,13 +109,13 @@
                 <tbody>
                     @forelse ($orders as $order)
                         <tr>
-                            <th scope="row">{{ $order->order_number }}</th>
-                            <td>{{ $order->customer?->name ?? '-' }}</td>
-                            <td>{{ $order->therapistProfile?->user?->name ?? '-' }}</td>
-                            <td>{{ $order->service?->name ?? '-' }}</td>
-                            <td>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</td>
-                            <td>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
-                            <td>{{ $statusLabels[$order->status] ?? $order->status }}</td>
+                            <th scope="row" data-label="No. Pesanan">{{ $order->order_number }}</th>
+                            <td data-label="Pelanggan">{{ $order->customer?->name ?? '-' }}</td>
+                            <td data-label="Terapis">{{ $order->therapistProfile?->user?->name ?? '-' }}</td>
+                            <td data-label="Layanan">{{ $order->service?->name ?? '-' }}</td>
+                            <td data-label="Jadwal">{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</td>
+                            <td data-label="Total" class="num">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+                            <td data-label="Status"><x-order-status :status="$order->status" /></td>
                         </tr>
                     @empty
                         <tr><td colspan="7">Belum ada pesanan{{ request('status') ? ' dengan status ini' : '' }}.</td></tr>

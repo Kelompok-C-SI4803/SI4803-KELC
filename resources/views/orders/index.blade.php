@@ -4,6 +4,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages/orders.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/components/order-summary.css') }}">
 @endpush
 
 @section('content')
@@ -19,18 +20,13 @@
         @php($ended = $endedLabels[$order->status] ?? null)
         @php($currentIndex = $ended ? -1 : array_search($order->status, $stepKeys, true))
 
-        @php($badge = match (true) {
-            $order->status === 'completed' => 'badge-success',
-            $order->status === 'pending_approval' => 'badge-warning',
-            (bool) $ended => 'badge-danger',
-            default => 'badge-info',
-        })
-
         <article class="card" aria-labelledby="pesanan-{{ $order->id }}">
-            <div class="card-head">
-                <h2 class="card-title" id="pesanan-{{ $order->id }}">Pesanan {{ $order->order_number }}</h2>
-                <span class="badge {{ $badge }}"><span class="sr-only">Status saat ini: </span>{{ $ended ?? $steps[$order->status] ?? $order->status }}</span>
-            </div>
+            <x-order-summary :order="$order" viewer="customer" heading-id="pesanan-{{ $order->id }}">
+                @if ($order->cancellation_reason)
+                    <dt>Alasan batal</dt>
+                    <dd>{{ $order->cancellation_reason }}</dd>
+                @endif
+            </x-order-summary>
 
             <ol class="steps" aria-label="Tahapan pesanan {{ $order->order_number }}">
                 @if ($ended)
@@ -45,23 +41,6 @@
                     @endforeach
                 @endif
             </ol>
-
-            <dl class="kv">
-                <dt>Terapis</dt>
-                <dd>{{ $order->therapistProfile?->user?->name ?? '-' }}</dd>
-                <dt>Layanan</dt>
-                <dd>{{ $order->service?->name }} ({{ $order->duration_minutes }} menit)</dd>
-                <dt>Jadwal</dt>
-                <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }} WIB</dd>
-                <dt>Alamat</dt>
-                <dd>{{ $order->service_address }}</dd>
-                <dt>Total</dt>
-                <dd>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</dd>
-                @if ($order->cancellation_reason)
-                    <dt>Alasan batal</dt>
-                    <dd>{{ $order->cancellation_reason }}</dd>
-                @endif
-            </dl>
 
             <div class="order-actions">
                 @include('orders._cancel', ['order' => $order])

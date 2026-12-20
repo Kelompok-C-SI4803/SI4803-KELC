@@ -23,8 +23,14 @@ class OrderBookingController extends Controller
 {
     public function create(TimeSlot $timeSlot): View|RedirectResponse
     {
-        $profile = $timeSlot->therapistProfile()->with('user:id,name,is_active')->firstOrFail();
-        abort_unless($profile->status === 'approved' && $profile->user->is_active, 404);
+        $profile = $timeSlot->therapistProfile()
+            ->with('user:id,name,is_active')
+            ->firstOrFail();
+
+        abort_unless(
+            $profile->status === 'approved' && $profile->user->is_active,
+            404
+        );
 
         if (! TimeSlot::bookable()->whereKey($timeSlot->id)->exists()) {
             return redirect()->route('therapists.show', $profile)
@@ -44,7 +50,9 @@ class OrderBookingController extends Controller
     {
         $data = $request->validated();
 
-        $order = DB::transaction(fn () => $this->bookOrder($request, $data));
+        $order = DB::transaction(
+            fn () => $this->bookOrder($request, $data)
+        );
 
         return redirect()->route('orders.show', $order)
             ->with('success', 'Pesanan berhasil dibuat dan menunggu persetujuan terapis.');
@@ -53,35 +61,84 @@ class OrderBookingController extends Controller
     /**
      * @param  array<string, mixed>  $data
      */
-    private function bookOrder(StoreOrderRequest $request, array $data): Order
-    {
+    private function bookOrder(
+        StoreOrderRequest $request,
+        array $data
+    ): Order {
         $slot = $this->lockBookableSlot((int) $data['time_slot_id']);
         $profile = $this->resolveActiveTherapist($slot);
-        $service = $this->resolveEligibleService($profile, $slot, (int) $data['service_id']);
-        $area = $this->resolveEligibleArea($profile, (int) $data['service_area_id']);
 
-        $order = $this->createBookedOrder($request, $data, compact('slot', 'profile', 'service', 'area'));
+        $service = $this->resolveEligibleService(
+            $profile,
+            $slot,
+            (int) $data['service_id']
+        );
 
-        $slot->update(['status' => 'booked']);
+        $area = $this->resolveEligibleArea(
+            $profile,
+            (int) $data['service_area_id']
+        );
 
-        if ($request->boolean('save_location')) {
-            $request->user()->update([
-                'saved_service_area_id' => $area->id,
-                'saved_address' => $data['service_address'],
-            ]);
-        }
+        $order = $this->createBookedOrder(
+            $request,
+            $data,
+            compact('slot', 'profile', 'service', 'area')
+        );
 
-        // Alamat dan catatan sengaja tidak masuk audit log (data pribadi).
-        AuditTrail::record('order.created', 'order', $order->id, null, $order->only([
-            'order_number', 'status', 'time_slot_id', 'total_amount', 'down_payment_amount',
-        ]));
+        $this->markSlotAsBooked($slot);
+        $this->saveCustomerLocation($request, $area, $data);
+        $this->recordOrderCreation($order);
 
         return $order;
     }
 
+    private function markSlotAsBooked(TimeSlot $slot): void
+    {
+        $slot->update(['status' => 'booked']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function saveCustomerLocation(
+        StoreOrderRequest $request,
+        mixed $area,
+        array $data
+    ): void {
+        if (! $request->boolean('save_location')) {
+            return;
+        }
+
+        $request->user()->update([
+            'saved_service_area_id' => $area->id,
+            'saved_address' => $data['service_address'],
+        ]);
+    }
+
+    private function recordOrderCreation(Order $order): void
+    {
+        // Alamat dan catatan sengaja tidak masuk audit log (data pribadi).
+        AuditTrail::record(
+            'order.created',
+            'order',
+            $order->id,
+            null,
+            $order->only([
+                'order_number',
+                'status',
+                'time_slot_id',
+                'total_amount',
+                'down_payment_amount',
+            ])
+        );
+    }
+
     private function lockBookableSlot(int $slotId): TimeSlot
     {
-        $slot = TimeSlot::bookable()->whereKey($slotId)->lockForUpdate()->first();
+        $slot = TimeSlot::bookable()
+            ->whereKey($slotId)
+            ->lockForUpdate()
+            ->first();
 
         if (! $slot) {
             throw ValidationException::withMessages([
@@ -92,17 +149,28 @@ class OrderBookingController extends Controller
         return $slot;
     }
 
-    private function resolveActiveTherapist(TimeSlot $slot): TherapistProfile
-    {
-        $profile = $slot->therapistProfile()->with('user:id,name,is_active')->firstOrFail();
-        abort_unless($profile->status === 'approved' && $profile->user->is_active, 404);
+    private function resolveActiveTherapist(
+        TimeSlot $slot
+    ): TherapistProfile {
+        $profile = $slot->therapistProfile()
+            ->with('user:id,name,is_active')
+            ->firstOrFail();
+
+        abort_unless(
+            $profile->status === 'approved' && $profile->user->is_active,
+            404
+        );
 
         return $profile;
     }
 
-    private function resolveEligibleService(TherapistProfile $profile, TimeSlot $slot, int $serviceId): Service
-    {
-        $service = $this->eligibleServices($profile, $slot)->firstWhere('id', $serviceId);
+    private function resolveEligibleService(
+        TherapistProfile $profile,
+        TimeSlot $slot,
+        int $serviceId
+    ): Service {
+        $service = $this->eligibleServices($profile, $slot)
+            ->firstWhere('id', $serviceId);
 
         if (! $service) {
             throw ValidationException::withMessages([
@@ -113,9 +181,12 @@ class OrderBookingController extends Controller
         return $service;
     }
 
-    private function resolveEligibleArea(TherapistProfile $profile, int $areaId): mixed
-    {
-        $area = $this->eligibleAreas($profile)->firstWhere('id', $areaId);
+    private function resolveEligibleArea(
+        TherapistProfile $profile,
+        int $areaId
+    ): mixed {
+        $area = $this->eligibleAreas($profile)
+            ->firstWhere('id', $areaId);
 
         if (! $area) {
             throw ValidationException::withMessages([
@@ -128,13 +199,22 @@ class OrderBookingController extends Controller
 
     /**
      * @param  array<string, mixed>  $data
-     * @param  array{slot: TimeSlot, profile: TherapistProfile, service: Service, area: mixed}  $context
+     * @param array{
+     *     slot: TimeSlot,
+     *     profile: TherapistProfile,
+     *     service: Service,
+     *     area: mixed
+     * } $context
      */
-    private function createBookedOrder(StoreOrderRequest $request, array $data, array $context): Order
-    {
-        $total = (float) $context['service']->pivot->price + (float) $context['area']->pivot->transport_fee;
-        $dp = round($total * $this->dpPercent() / 100, 2);
-        $commissionPercent = (float) PlatformSetting::get('platform_commission_percent', 10);
+    private function createBookedOrder(
+        StoreOrderRequest $request,
+        array $data,
+        array $context
+    ): Order {
+        $amounts = $this->calculateBookingAmounts(
+            $context['service'],
+            $context['area']
+        );
 
         return Order::create([
             'order_number' => $this->newOrderNumber(),
@@ -147,38 +227,76 @@ class OrderBookingController extends Controller
             'duration_minutes' => $context['service']->pivot->duration_minutes,
             'service_address' => $data['service_address'],
             'notes' => $data['notes'] ?? null,
-            'total_amount' => $total,
-            'down_payment_amount' => $dp,
-            'remaining_amount' => $total - $dp,
-            'commission_percent' => $commissionPercent,
+            'total_amount' => $amounts['total'],
+            'down_payment_amount' => $amounts['down_payment'],
+            'remaining_amount' => $amounts['remaining'],
+            'commission_percent' => (float) PlatformSetting::get(
+                'platform_commission_percent',
+                10
+            ),
             'status' => 'pending_approval',
         ]);
+    }
+
+    /**
+     * @return array{
+     *     total: float,
+     *     down_payment: float,
+     *     remaining: float
+     * }
+     */
+    private function calculateBookingAmounts(
+        Service $service,
+        mixed $area
+    ): array {
+        $total = (float) $service->pivot->price
+            + (float) $area->pivot->transport_fee;
+
+        $downPayment = round(
+            $total * $this->dpPercent() / 100,
+            2
+        );
+
+        return [
+            'total' => $total,
+            'down_payment' => $downPayment,
+            'remaining' => $total - $downPayment,
+        ];
     }
 
     public function show(Order $order): View
     {
         abort_unless($order->customer_id === auth()->id(), 403);
 
-        $order->load(['therapistProfile.user:id,name', 'service:id,name']);
+        $order->load([
+            'therapistProfile.user:id,name',
+            'service:id,name',
+        ]);
 
         return view('orders.show', ['order' => $order]);
     }
 
-    private function eligibleServices(TherapistProfile $profile, TimeSlot $slot): Collection
-    {
-        $slotMinutes = (int) Carbon::parse($slot->start_time)->diffInMinutes(Carbon::parse($slot->end_time));
+    private function eligibleServices(
+        TherapistProfile $profile,
+        TimeSlot $slot
+    ): Collection {
+        $slotMinutes = (int) Carbon::parse($slot->start_time)
+            ->diffInMinutes(Carbon::parse($slot->end_time));
 
         return $profile->services()
             ->wherePivot('is_offered', true)
             ->where('services.is_active', true)
             ->orderBy('services.name')
             ->get()
-            ->filter(fn (Service $s) => (int) $s->pivot->duration_minutes <= $slotMinutes)
+            ->filter(
+                fn (Service $s) => (int) $s->pivot->duration_minutes <= $slotMinutes
+            )
             ->values();
     }
 
-    private function eligibleAreas(TherapistProfile $profile): Collection
-    {
+    private function eligibleAreas(
+        TherapistProfile $profile
+    ): Collection {
         return $profile->serviceAreas()
             ->where('service_areas.is_active', true)
             ->orderBy('service_areas.district')
@@ -187,13 +305,17 @@ class OrderBookingController extends Controller
 
     private function dpPercent(): int
     {
-        return (int) PlatformSetting::get('min_down_payment_percent', 30);
+        return (int) PlatformSetting::get(
+            'min_down_payment_percent',
+            30
+        );
     }
 
     private function newOrderNumber(): string
     {
         do {
-            $number = 'PN-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
+            $number = 'PN-'.now()->format('Ymd').'-'
+                .Str::upper(Str::random(6));
         } while (Order::where('order_number', $number)->exists());
 
         return $number;

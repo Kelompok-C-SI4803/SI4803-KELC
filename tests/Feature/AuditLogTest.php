@@ -40,7 +40,7 @@ class AuditLogTest extends TestCase
         $this->get(route('admin.audit-log.index'))
             ->assertOk()
             ->assertSee('slot.blocked')
-            ->assertSee('Navigasi admin');
+            ->assertSee('href="'.route('admin.audit-log.index').'"', false);
     }
 
     public function test_tamu_diarahkan_ke_login(): void

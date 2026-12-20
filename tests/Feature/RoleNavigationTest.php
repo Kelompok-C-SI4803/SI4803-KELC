@@ -71,4 +71,57 @@ class RoleNavigationTest extends TestCase
             ->assertDontSee('href="'.route('therapists.availability').'"', false)
             ->assertDontSee('href="'.route('terapis.jadwal.index').'"', false);
     }
+
+    public function test_admin_melihat_semua_menu_admin_di_navbar_utama_pada_setiap_halaman(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach (['home', 'admin.dashboard', 'admin.audit-log.index', 'profile.edit'] as $page) {
+            $this->actingAs($admin)->get(route($page))
+                ->assertOk()
+                ->assertSee('href="'.route('admin.services.index').'"', false)
+                ->assertSee('href="'.route('admin.commission.edit').'"', false)
+                ->assertSee('href="'.route('admin.history').'"', false)
+                ->assertSee('href="'.route('admin.therapists.verification').'"', false)
+                ->assertSee('href="'.route('admin.transactions.index').'"', false)
+                ->assertSee('href="'.route('admin.users.index').'"', false)
+                ->assertSee('href="'.route('admin.reviews.index').'"', false)
+                ->assertSee('href="'.route('admin.audit-log.index').'"', false)
+                ->assertDontSee('admin-tabs', false);
+        }
+    }
+
+    public function test_navbar_hanya_satu_dan_punya_hamburger_dan_dropdown_di_semua_peran(): void
+    {
+        $users = [
+            User::factory()->create(),
+            $this->createTherapist('approved')->user,
+            User::factory()->admin()->create(),
+        ];
+
+        foreach ($users as $user) {
+            $html = $this->actingAs($user)->get(route('home'))->assertOk()->getContent();
+
+            $this->assertSame(1, substr_count($html, 'aria-label="Navigasi Utama"'));
+            $this->assertStringContainsString('class="nav-toggle"', $html);
+            $this->assertStringContainsString('aria-controls="header-menu"', $html);
+            $this->assertStringContainsString('data-nav-more', $html);
+        }
+    }
+
+    public function test_menu_aktif_ditandai_aria_current(): void
+    {
+        $therapist = $this->createTherapist('approved')->user;
+
+        $html = $this->actingAs($therapist)->get(route('therapist.orders.index'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<a href="'.preg_quote(route('therapist.orders.index'), '/').'"\s+aria-current="page"/',
+            $html,
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<a href="'.preg_quote(route('terapis.jadwal.index'), '/').'"\s+aria-current="page"/',
+            $html,
+        );
+    }
 }

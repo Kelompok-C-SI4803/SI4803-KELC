@@ -105,12 +105,12 @@ class DownPaymentService extends BaseOrderPaymentService
     {
         $order = Order::query()->lockForUpdate()->findOrFail($order->getKey());
 
-        if ($order->status !== 'pending_approval') {
-            throw new DomainException('DP hanya bisa dibayar untuk pesanan yang menunggu persetujuan terapis.');
-        }
-
         if ($order->hasPaidDownPayment()) {
             throw new DomainException('DP pesanan ini sudah dibayar.');
+        }
+
+        if ($order->status !== 'pending_approval') {
+            throw new DomainException('DP hanya bisa dibayar untuk pesanan yang menunggu persetujuan terapis.');
         }
 
         if ($order->isDownPaymentExpired()) {

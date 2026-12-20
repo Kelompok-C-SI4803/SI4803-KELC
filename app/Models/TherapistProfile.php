@@ -77,4 +77,19 @@ class TherapistProfile extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function recalculateRating(): void
+    {
+        $stats = $this->reviews()
+            ->visible()
+            ->selectRaw('COUNT(*) as total, AVG(rating) as average')
+            ->first();
+
+        $total = (int) $stats->total;
+
+        $this->forceFill([
+            'total_reviews' => $total,
+            'average_rating' => $total > 0 ? round((float) $stats->average, 2) : 0,
+        ])->save();
+    }
 }

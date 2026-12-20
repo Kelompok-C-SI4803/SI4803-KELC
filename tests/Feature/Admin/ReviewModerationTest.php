@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Review;
+use App\Models\TherapistProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -102,5 +103,32 @@ class ReviewModerationTest extends TestCase
             ->assertForbidden();
 
         $this->assertTrue($review->fresh()->is_visible);
+    }
+
+    public function test_moderasi_memperbarui_rating_terapis(): void
+    {
+        $admin = $this->admin();
+        $review = Review::factory()->create(['rating' => 5]);
+        $profileId = $review->therapist_profile_id;
+
+        $profile = TherapistProfile::find($profileId);
+        $this->assertSame(1, $profile->total_reviews);
+        $this->assertEquals(5.00, $profile->average_rating);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.reviews.hide', $review), ['reason' => 'Mengandung kata kasar'])
+            ->assertRedirect();
+
+        $profile = TherapistProfile::find($profileId);
+        $this->assertSame(0, $profile->total_reviews);
+        $this->assertEquals(0.00, $profile->average_rating);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.reviews.show', $review), ['reason' => 'Ternyata sesuai aturan'])
+            ->assertRedirect();
+
+        $profile = TherapistProfile::find($profileId);
+        $this->assertSame(1, $profile->total_reviews);
+        $this->assertEquals(5.00, $profile->average_rating);
     }
 }

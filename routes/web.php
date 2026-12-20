@@ -15,19 +15,20 @@ use App\Http\Controllers\Customer\OrderRescheduleController; // PBI 15
 use App\Http\Controllers\Customer\OrderSessionController as CustomerOrderSessionController; // PBI 23 & 24
 use App\Http\Controllers\Customer\OrderSettlementController; // PBI 26
 use App\Http\Controllers\Customer\ReviewController; // PBI 30
+use App\Http\Controllers\NotificationOpenController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Therapist\EarningsController;
-use App\Http\Controllers\Therapist\NotificationController;
-use App\Http\Controllers\Therapist\OrderController; // PBI 23 & 24
-use App\Http\Controllers\Therapist\OrderNoShowController as TherapistOrderNoShowController; // PBI 18
-use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController;
-use App\Http\Controllers\Therapist\PricingController; // PBI 31
+use App\Http\Controllers\Therapist\NotificationController; // PBI 23 & 24
+use App\Http\Controllers\Therapist\OrderController; // PBI 18
+use App\Http\Controllers\Therapist\OrderNoShowController as TherapistOrderNoShowController;
+use App\Http\Controllers\Therapist\OrderSessionController as TherapistOrderSessionController; // PBI 31
+use App\Http\Controllers\Therapist\PricingController;
 use App\Http\Controllers\Therapist\ReviewController as TherapistReviewController;
 use App\Http\Controllers\Therapist\ServiceAreaController;
 use App\Http\Controllers\Therapist\TherapistScheduleController;
-use App\Http\Controllers\Therapist\TimeSlotController;
-use App\Http\Controllers\Therapist\VerificationStatusController; // PBI 28
-use App\Http\Controllers\Therapist\WithdrawalController; // PBI 27
+use App\Http\Controllers\Therapist\TimeSlotController; // PBI 28
+use App\Http\Controllers\Therapist\VerificationStatusController; // PBI 27
+use App\Http\Controllers\Therapist\WithdrawalController; // PPLKELC-53
 use App\Http\Controllers\TherapistAvailabilityController;
 use App\Http\Controllers\TherapistProfileController;
 use App\Http\Controllers\TherapistSearchController;
@@ -138,6 +139,7 @@ Route::middleware(['auth', 'role:therapist', EnsureTherapistApproved::class])->p
     Route::patch('pesanan/{order}/tiba', [OrderController::class, 'arrive'])
         ->whereNumber('order')->name('orders.arrive');
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('notifikasi/tandai-dibaca', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // PBI 25: terapis menempelkan link bagikan perjalanan ojek online
     Route::patch('pesanan/{order}/lacak', [OrderController::class, 'saveTrackingUrl'])
@@ -271,3 +273,9 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 Route::post('/webhook/midtrans', MidtransWebhookController::class)
     ->middleware('throttle:60,1')
     ->name('webhooks.midtrans');
+
+// ==========================================
+// PPLKELC-53: klik notifikasi, tandai terbaca lalu buka halaman terkait
+// ==========================================
+Route::middleware('auth')->get('/notifikasi/{notification}/buka', NotificationOpenController::class)
+    ->whereUuid('notification')->name('notifications.open');

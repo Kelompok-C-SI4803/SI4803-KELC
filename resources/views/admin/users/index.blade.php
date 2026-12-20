@@ -62,9 +62,9 @@
                             <td>{{ $user->role === 'therapist' ? 'Terapis' : 'Pelanggan' }}</td>
                             <td>
                                 @if ($user->is_active)
-                                    <span class="chip chip-on">Aktif</span>
+                                    <span class="badge badge-success">Aktif</span>
                                 @else
-                                    <span class="chip chip-off">Nonaktif</span>
+                                    <span class="badge badge-neutral">Nonaktif</span>
                                 @endif
                             </td>
                             <td>

@@ -18,14 +18,23 @@ trait HasUserPresentation
 
     /**
      * Menu navigasi utama pengguna sesuai perannya.
+     * 'match' = pola nama rute yang menandai menu aktif (opsional; default sama dengan 'route').
      *
-     * @return array<int, array{label: string, route: string}>
+     * @return array<int, array{label: string, route: string, match?: array<int, string>}>
      */
     public function navigationLinks(): array
     {
         if ($this->isAdmin()) {
             return [
                 ['label' => 'Dasbor Admin', 'route' => 'admin.dashboard'],
+                ['label' => 'Katalog Layanan', 'route' => 'admin.services.index', 'match' => ['admin.services.*']],
+                ['label' => 'Komisi', 'route' => 'admin.commission.edit', 'match' => ['admin.commission.*']],
+                ['label' => 'Riwayat Konfigurasi', 'route' => 'admin.history'],
+                ['label' => 'Verifikasi Terapis', 'route' => 'admin.therapists.verification', 'match' => ['admin.therapists.*']],
+                ['label' => 'Laporan Transaksi', 'route' => 'admin.transactions.index', 'match' => ['admin.transactions.*']],
+                ['label' => 'Pengguna', 'route' => 'admin.users.index', 'match' => ['admin.users.*']],
+                ['label' => 'Moderasi Ulasan', 'route' => 'admin.reviews.index', 'match' => ['admin.reviews.*']],
+                ['label' => 'Log Audit', 'route' => 'admin.audit-log.index', 'match' => ['admin.audit-log.*']],
             ];
         }
 
@@ -37,19 +46,22 @@ trait HasUserPresentation
             }
 
             return [
-                ['label' => 'Jadwal Kerja', 'route' => 'terapis.jadwal.index'],
-                ['label' => 'Pesanan Masuk', 'route' => 'therapist.orders.index'],
-                ['label' => 'Wilayah Layanan', 'route' => 'therapist.areas.edit'],
-                ['label' => 'Tarif Layanan', 'route' => 'therapist.pricing.edit'],
-                ['label' => 'Pendapatan', 'route' => 'therapist.earnings.index'],
-                ['label' => 'Ulasan Saya', 'route' => 'therapist.reviews.index'],
+                ['label' => 'Jadwal Kerja', 'route' => 'terapis.jadwal.index', 'match' => ['terapis.jadwal.*']],
+                ['label' => 'Pesanan Masuk', 'route' => 'therapist.orders.index', 'match' => ['therapist.orders.*']],
+                ['label' => 'Wilayah Layanan', 'route' => 'therapist.areas.edit', 'match' => ['therapist.areas.*']],
+                ['label' => 'Tarif Layanan', 'route' => 'therapist.pricing.edit', 'match' => ['therapist.pricing.*']],
+                ['label' => 'Pendapatan', 'route' => 'therapist.earnings.index', 'match' => ['therapist.earnings.*', 'therapist.withdrawals.*']],
+                ['label' => 'Ulasan Saya', 'route' => 'therapist.reviews.index', 'match' => ['therapist.reviews.*']],
             ];
         }
 
         return [
-            ['label' => 'Cari Terapis', 'route' => 'therapists.search'],
+            ['label' => 'Cari Terapis', 'route' => 'therapists.search', 'match' => ['therapists.search', 'therapists.show']],
             ['label' => 'Cari Jadwal', 'route' => 'therapists.availability'],
-            ['label' => 'Pesanan Saya', 'route' => 'orders.mine'],
+            ['label' => 'Pesanan Saya', 'route' => 'orders.mine', 'match' => [
+                'orders.mine', 'orders.show', 'orders.cancel', 'orders.down-payment.*', 'orders.settlement.*',
+                'orders.confirm-*', 'orders.reschedule.*', 'reviews.*',
+            ]],
         ];
     }
 

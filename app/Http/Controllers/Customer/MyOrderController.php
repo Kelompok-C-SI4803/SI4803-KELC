@@ -30,10 +30,7 @@ class MyOrderController extends Controller
     public function index(Request $request): View
     {
         $orders = Order::query()
-            ->with(['therapistProfile.user', 'service'])
-            ->withExists(['transactions as dp_paid' => fn ($query) => $query
-                ->where('type', 'down_payment')
-                ->where('status', 'settled')])
+            ->with(['therapistProfile.user', 'service', 'transactions'])
             ->where('customer_id', $request->user()->id)
             ->orderByDesc('booking_date')
             ->orderByDesc('booking_time')

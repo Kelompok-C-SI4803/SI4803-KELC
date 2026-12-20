@@ -49,7 +49,35 @@ class Order extends Model
     // PBI 18: laporan pelanggan tidak ada paling cepat 15 menit setelah jadwal mulai
     public const NO_SHOW_MINIMUM_WAIT_MINUTES = 15;
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'order_number',
+        'customer_id',
+        'therapist_profile_id',
+        'service_id',
+        'time_slot_id',
+        'booking_date',
+        'booking_time',
+        'duration_minutes',
+        'service_address',
+        'notes',
+        'total_amount',
+        'down_payment_amount',
+        'remaining_amount',
+        'commission_percent',
+        'platform_commission',
+        'therapist_earning',
+        'status',
+        'started_at',
+        'start_requested_at',
+        'end_requested_at',
+        'completed_at',
+        'completed_automatically',
+        'cancellation_reason',
+        'driver_tracking_url',
+        'no_show_reported_at',
+        'no_show_note',
+        'no_show_disputed_at',
+    ];
 
     /** PBI 22 — Terapis diberi tahu setiap ada pesanan baru, dari mana pun pesanan dibuat. */
     protected static function booted(): void
@@ -62,23 +90,26 @@ class Order extends Model
         });
     }
 
-    protected $casts = [
-        'booking_date' => 'date',
-        'duration_minutes' => 'integer',
-        'total_amount' => 'decimal:2',
-        'down_payment_amount' => 'decimal:2',
-        'remaining_amount' => 'decimal:2',
-        'platform_commission' => 'decimal:2',
-        'therapist_earning' => 'decimal:2',
-        'started_at' => 'datetime',
-        'completed_at' => 'datetime',
-        'start_requested_at' => 'datetime',
-        'end_requested_at' => 'datetime',
-        'completed_automatically' => 'boolean',
-        'no_show_reported_at' => 'datetime',
-        'no_show_disputed_at' => 'datetime',
-        'notes' => 'encrypted',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'booking_date' => 'date',
+            'duration_minutes' => 'integer',
+            'total_amount' => 'decimal:2',
+            'down_payment_amount' => 'decimal:2',
+            'remaining_amount' => 'decimal:2',
+            'platform_commission' => 'decimal:2',
+            'therapist_earning' => 'decimal:2',
+            'started_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'start_requested_at' => 'datetime',
+            'end_requested_at' => 'datetime',
+            'completed_automatically' => 'boolean',
+            'no_show_reported_at' => 'datetime',
+            'no_show_disputed_at' => 'datetime',
+            'notes' => 'encrypted',
+        ];
+    }
 
     public function customer(): BelongsTo
     {

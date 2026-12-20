@@ -4,7 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Models\PlatformSetting;
 use App\Models\TimeSlot;
-use App\Services\OrderRefundService;
+use App\Services\OrderCancellationService;
 use App\Services\OrderRescheduleService;
 use Carbon\Carbon;
 
@@ -94,16 +94,16 @@ trait HasOrderPolicy
 
     public function cancelByCustomer(?string $alasan = null, ?Carbon $sekarang = null, bool $kompensasiDisetujui = false): static
     {
-        app(OrderRefundService::class)->cancelByCustomer($this, $alasan, $sekarang, $kompensasiDisetujui);
+        app(OrderCancellationService::class)->cancelByCustomer($this, $alasan, $sekarang, $kompensasiDisetujui);
 
-        return $this;
+        return $this->refresh();
     }
 
     public function cancelByTherapist(string $alasan): static
     {
-        app(OrderRefundService::class)->cancelByTherapist($this, $alasan);
+        app(OrderCancellationService::class)->cancelByTherapist($this, $alasan);
 
-        return $this;
+        return $this->refresh();
     }
 
     public function therapistCancelPointPenalty(): int

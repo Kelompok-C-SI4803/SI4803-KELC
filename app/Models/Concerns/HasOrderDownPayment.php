@@ -2,7 +2,7 @@
 
 namespace App\Models\Concerns;
 
-use App\Services\OrderRefundService;
+use App\Services\OrderCancellationService;
 use Carbon\Carbon;
 
 trait HasOrderDownPayment
@@ -49,6 +49,6 @@ trait HasOrderDownPayment
 
     public function refundDownPayment(string $catatan = 'Pengembalian DP penuh: pembatalan oleh pelanggan'): void
     {
-        app(OrderRefundService::class)->refundFull($this, $catatan);
+        app(OrderCancellationService::class)->refundDownPayment($this, $catatan);
     }
 }

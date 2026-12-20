@@ -59,6 +59,19 @@
                             <dd>{{ $order->cancellation_reason }}</dd>
                         @endif
                     </dl>
+                    @if ($order->status === 'pending_approval')
+                        @include('therapists.orders._accept-reject', ['order' => $order, 'prefix' => 'filter'])
+                    @elseif ($order->status === 'confirmed')
+                        @if ($order->canBeMarkedArrived())
+                            <div class="card-actions">
+                                @include('therapists.orders._arrive', ['order' => $order])
+                            </div>
+                        @endif
+                        @include('therapists.orders._emergency-cancel', ['order' => $order, 'prefix' => 'filter'])
+                        @include('therapists.orders._tracking', ['order' => $order, 'prefix' => 'filter'])
+                    @elseif (in_array($order->status, ['therapist_arrived', 'in_progress'], true))
+                        @include('therapists.orders._session', ['order' => $order, 'prefix' => 'filter'])
+                    @endif
                 </article>
             @empty
                 <p>Tidak ada pesanan untuk filter ini.</p>
@@ -82,11 +95,7 @@
 
             @if ($order->status === 'confirmed')
                 <div class="card-actions">
-                    <form method="POST" action="{{ route('therapist.orders.arrive', $order) }}">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="btn btn-primary" aria-label="Saya sudah tiba untuk pesanan {{ $order->order_number }}">Saya sudah tiba</button>
-                    </form>
+                    @include('therapists.orders._arrive', ['order' => $order])
                 </div>
             @else
                 @include('therapists.orders._session', ['order' => $order])
@@ -120,27 +129,7 @@
                 <dd>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</dd>
             </dl>
 
-            <div class="card-actions">
-                @if ($order->dp_paid)
-                    <form method="POST" action="{{ route('therapist.orders.accept', $order) }}">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="btn btn-primary" aria-label="Terima pesanan {{ $order->order_number }}">Terima pesanan</button>
-                    </form>
-                @else
-                    <p role="note"><strong>Menunggu DP dari pelanggan.</strong> Pesanan baru bisa diterima setelah DP dibayar.</p>
-                @endif
-
-                <form method="POST" action="{{ route('therapist.orders.reject', $order) }}">
-                    @csrf
-                    @method('PATCH')
-                    <div class="form-group">
-                        <label for="alasan-{{ $order->id }}" class="form-label">Alasan penolakan</label>
-                        <textarea id="alasan-{{ $order->id }}" name="reason" class="form-control" required minlength="5" maxlength="500"></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-danger" aria-label="Tolak pesanan {{ $order->order_number }}">Tolak pesanan</button>
-                </form>
-            </div>
+            @include('therapists.orders._accept-reject', ['order' => $order])
         </article>
     @empty
         <p>Belum ada pesanan yang menunggu persetujuan.</p>
@@ -163,16 +152,7 @@
                 <dd>Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</dd>
             </dl>
 
-            <form method="POST" action="{{ route('therapist.orders.emergency-cancel', $order) }}">
-                @csrf
-                @method('PATCH')
-                <div class="form-group">
-                    <label for="darurat-{{ $order->id }}" class="form-label">Alasan pembatalan darurat</label>
-                    <textarea id="darurat-{{ $order->id }}" name="reason" class="form-control" required minlength="5" maxlength="500" aria-describedby="darurat-hint-{{ $order->id }}"></textarea>
-                    <p id="darurat-hint-{{ $order->id }}" class="form-hint">DP pelanggan dikembalikan penuh dan slot dilepas kembali.</p>
-                </div>
-                <button type="submit" class="btn btn-danger" aria-label="Batalkan darurat pesanan {{ $order->order_number }}">Batalkan (darurat)</button>
-            </form>
+            @include('therapists.orders._emergency-cancel', ['order' => $order])
 
             @include('therapists.orders._tracking', ['order' => $order])
         </article>

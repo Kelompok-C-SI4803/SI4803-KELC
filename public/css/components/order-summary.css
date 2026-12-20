@@ -1,0 +1,23 @@
+/* Kartu & badge pesanan (PPLKELC-60): teks badan 16px, kontras AA, aman di mobile. */
+.order-head { align-items: center; }
+.order-head .card-title { font-size: 1.25rem; }
+.order-head .card-sub { font-size: 1rem; }
+.order-badge { font-size: 1rem; padding: 0.25rem 0.8rem; }
+.order-kv { font-size: 1rem; }
+.order-kv dd { overflow-wrap: anywhere; }
+.order-total { font-weight: 800; color: var(--color-blue-primary); }
+
+.order-table { font-size: 1rem; }
+
+@media (max-width: 640px) {
+    .order-kv { grid-template-columns: 1fr; gap: 0; }
+    .order-kv dt { margin-top: 0.6rem; }
+
+    /* Tabel admin jadi tumpukan baris, tanpa scroll horizontal */
+    .order-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .order-table, .order-table tbody, .order-table tr,
+    .order-table th, .order-table td { display: block; }
+    .order-table tr { padding: 0.75rem 1rem; border-top: 1px solid var(--color-border); }
+    .order-table th, .order-table td { border: 0; padding: 0.2rem 0; text-align: left; }
+    .order-table [data-label]::before { content: attr(data-label) ": "; font-weight: 700; color: var(--color-text-secondary); }
+}

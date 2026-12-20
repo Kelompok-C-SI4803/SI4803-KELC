@@ -2,6 +2,10 @@
 
 @section('title', 'Pesanan Masuk')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/components/order-summary.css') }}">
+@endpush
+
 @section('content')
     <div class="page-head">
         <div>
@@ -43,22 +47,12 @@
             <p role="status">{{ $filteredOrders->count() }} pesanan ditemukan.</p>
             @forelse ($filteredOrders as $order)
                 <article class="card" aria-labelledby="filter-{{ $order->id }}">
-                    <div class="card-head">
-                        <h3 id="filter-{{ $order->id }}" class="card-title">Pesanan {{ $order->order_number }}, {{ $order->booking_date->format('d/m/Y') }} pukul {{ substr($order->booking_time, 0, 5) }}</h3>
-                        <span class="badge badge-info">{{ $statusLabels[$order->status] ?? $order->status }}</span>
-                    </div>
-                    <dl class="kv">
-                        <dt>Status</dt>
-                        <dd>{{ $statusLabels[$order->status] ?? $order->status }}</dd>
-                        <dt>Pelanggan</dt>
-                        <dd>{{ $order->customer->name }}</dd>
-                        <dt>Layanan</dt>
-                        <dd>{{ $order->service->name }} ({{ $order->duration_minutes }} menit)</dd>
+                    <x-order-summary :order="$order" viewer="therapist" :level="3" heading-id="filter-{{ $order->id }}">
                         @if ($order->cancellation_reason)
                             <dt>Alasan</dt>
                             <dd>{{ $order->cancellation_reason }}</dd>
                         @endif
-                    </dl>
+                    </x-order-summary>
                     @if ($order->status === 'pending_approval')
                         @include('therapists.orders._accept-reject', ['order' => $order, 'prefix' => 'filter'])
                     @elseif ($order->status === 'confirmed')
@@ -83,15 +77,7 @@
     <h2 class="section-title">Pesanan hari ini dan sesi berjalan</h2>
     @forelse ($todayOrders as $order)
         <article class="card" aria-labelledby="hari-ini-{{ $order->id }}">
-            <div class="card-head">
-                <h3 id="hari-ini-{{ $order->id }}" class="card-title">Pesanan {{ $order->order_number }}, {{ $order->booking_date->format('d/m/Y') }} pukul {{ substr($order->booking_time, 0, 5) }}</h3>
-            </div>
-            <dl class="kv">
-                <dt>Pelanggan</dt>
-                <dd>{{ $order->customer->name }}</dd>
-                <dt>Alamat</dt>
-                <dd>{{ $order->service_address }}</dd>
-            </dl>
+            <x-order-summary :order="$order" viewer="therapist" :level="3" heading-id="hari-ini-{{ $order->id }}" />
 
             @if ($order->status === 'confirmed')
                 <div class="card-actions">
@@ -108,26 +94,12 @@
     <h2 class="section-title">Menunggu persetujuan</h2>
     @forelse ($orders as $order)
         <article class="card" aria-labelledby="pesanan-{{ $order->id }}">
-            <div class="card-head">
-                <h3 id="pesanan-{{ $order->id }}" class="card-title">Pesanan {{ $order->order_number }}</h3>
-            </div>
-
-            <dl class="kv">
-                <dt>Pelanggan</dt>
-                <dd>{{ $order->customer->name }}</dd>
-                <dt>Layanan</dt>
-                <dd>{{ $order->service->name }} ({{ $order->duration_minutes }} menit)</dd>
-                <dt>Jadwal</dt>
-                <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</dd>
-                <dt>Alamat</dt>
-                <dd>{{ $order->service_address }}</dd>
+            <x-order-summary :order="$order" viewer="therapist" :level="3" heading-id="pesanan-{{ $order->id }}">
                 @if ($order->notes)
                     <dt>Catatan</dt>
                     <dd>{{ $order->notes }}</dd>
                 @endif
-                <dt>Total</dt>
-                <dd>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</dd>
-            </dl>
+            </x-order-summary>
 
             @include('therapists.orders._accept-reject', ['order' => $order])
         </article>
@@ -139,18 +111,10 @@
     <h2 class="section-title">Pesanan terkonfirmasi</h2>
     @forelse ($confirmedOrders as $order)
         <article class="card" aria-labelledby="terkonfirmasi-{{ $order->id }}">
-            <div class="card-head">
-                <h3 id="terkonfirmasi-{{ $order->id }}" class="card-title">Pesanan {{ $order->order_number }}</h3>
-            </div>
-
-            <dl class="kv">
-                <dt>Pelanggan</dt>
-                <dd>{{ $order->customer->name }}</dd>
-                <dt>Jadwal</dt>
-                <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</dd>
+            <x-order-summary :order="$order" viewer="therapist" :level="3" heading-id="terkonfirmasi-{{ $order->id }}">
                 <dt>DP</dt>
                 <dd>Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</dd>
-            </dl>
+            </x-order-summary>
 
             @include('therapists.orders._emergency-cancel', ['order' => $order])
 

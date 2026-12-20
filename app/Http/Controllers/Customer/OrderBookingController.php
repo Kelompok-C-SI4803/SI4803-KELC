@@ -109,15 +109,18 @@ class OrderBookingController extends Controller
             return;
         }
 
-        $request->user()->update([
+        // PPLKELC-30: koordinat ikut tersimpan di profil bersama wilayah dan alamat.
+        $request->user()->forceFill([
             'saved_service_area_id' => $area->id,
             'saved_address' => $data['service_address'],
-        ]);
+            'saved_latitude' => $data['service_latitude'],
+            'saved_longitude' => $data['service_longitude'],
+        ])->save();
     }
 
     private function recordOrderCreation(Order $order): void
     {
-        // Alamat dan catatan sengaja tidak masuk audit log (data pribadi).
+        // Alamat, koordinat, dan catatan sengaja tidak masuk audit log (data pribadi).
         AuditTrail::record(
             'order.created',
             'order',
@@ -216,7 +219,7 @@ class OrderBookingController extends Controller
             $context['area']
         );
 
-        return Order::create([
+        $order = new Order([
             'order_number' => $this->newOrderNumber(),
             'customer_id' => $request->user()->id,
             'therapist_profile_id' => $context['profile']->id,
@@ -236,6 +239,14 @@ class OrderBookingController extends Controller
             ),
             'status' => 'pending_approval',
         ]);
+
+        // PPLKELC-30: titik lokasi dari peta OSM.
+        $order->forceFill([
+            'service_latitude' => $data['service_latitude'],
+            'service_longitude' => $data['service_longitude'],
+        ])->save();
+
+        return $order;
     }
 
     /**

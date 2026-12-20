@@ -91,6 +91,9 @@
                 <dd>{{ $order->customer->name }}</dd>
                 <dt>Alamat</dt>
                 <dd>{{ $order->service_address }}</dd>
+                {{-- PPLKELC-30: lokasi pelanggan di peta --}}
+                <dt>Lokasi di peta</dt>
+                <dd><x-order-location-map :order="$order" /></dd>
             </dl>
 
             @if ($order->status === 'confirmed')
@@ -121,6 +124,9 @@
                 <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</dd>
                 <dt>Alamat</dt>
                 <dd>{{ $order->service_address }}</dd>
+                {{-- PPLKELC-30: lokasi pelanggan di peta --}}
+                <dt>Lokasi di peta</dt>
+                <dd><x-order-location-map :order="$order" /></dd>
                 @if ($order->notes)
                     <dt>Catatan</dt>
                     <dd>{{ $order->notes }}</dd>
@@ -148,6 +154,11 @@
                 <dd>{{ $order->customer->name }}</dd>
                 <dt>Jadwal</dt>
                 <dd>{{ $order->booking_date->format('d/m/Y') }}, {{ substr($order->booking_time, 0, 5) }}</dd>
+                <dt>Alamat</dt>
+                <dd>{{ $order->service_address }}</dd>
+                {{-- PPLKELC-30: lokasi pelanggan di peta --}}
+                <dt>Lokasi di peta</dt>
+                <dd><x-order-location-map :order="$order" /></dd>
                 <dt>DP</dt>
                 <dd>Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</dd>
             </dl>

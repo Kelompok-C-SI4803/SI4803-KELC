@@ -50,6 +50,9 @@ class ProfileController extends Controller
             // R1: lokasi tersimpan pelanggan (diabaikan untuk peran lain).
             'saved_service_area_id' => ['nullable', 'integer', Rule::exists('service_areas', 'id')->where('is_active', true)],
             'saved_address' => ['nullable', 'string', 'min:10', 'max:500'],
+            // PPLKELC-30: titik lokasi tersimpan dari peta OSM (opsional, tapi harus berpasangan dan valid).
+            'saved_latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:saved_longitude'],
+            'saved_longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:saved_latitude'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -61,6 +64,12 @@ class ProfileController extends Controller
             'avatar.max' => 'Ukuran foto maksimal adalah 2MB.',
             'saved_service_area_id.exists' => 'Wilayah yang dipilih tidak tersedia.',
             'saved_address.min' => 'Alamat terlalu singkat (minimal 10 karakter).',
+            'saved_latitude.numeric' => 'Koordinat lokasi tidak valid.',
+            'saved_latitude.between' => 'Koordinat lokasi tidak valid (lintang harus antara -90 dan 90).',
+            'saved_latitude.required_with' => 'Titik lokasi harus lengkap (lintang dan bujur).',
+            'saved_longitude.numeric' => 'Koordinat lokasi tidak valid.',
+            'saved_longitude.between' => 'Koordinat lokasi tidak valid (bujur harus antara -180 dan 180).',
+            'saved_longitude.required_with' => 'Titik lokasi harus lengkap (lintang dan bujur).',
         ]);
 
         $avatarPath = $this->replaceAvatar($request, $user);
@@ -78,6 +87,8 @@ class ProfileController extends Controller
         if ($user->isCustomer()) {
             $attributes['saved_service_area_id'] = $validated['saved_service_area_id'] ?? null;
             $attributes['saved_address'] = $validated['saved_address'] ?? null;
+            $attributes['saved_latitude'] = $validated['saved_latitude'] ?? null;
+            $attributes['saved_longitude'] = $validated['saved_longitude'] ?? null;
         }
 
         $user->forceFill($attributes)->save();

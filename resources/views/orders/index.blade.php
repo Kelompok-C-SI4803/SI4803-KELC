@@ -69,26 +69,16 @@
                 @include('orders._session', ['order' => $order])
                 @include('orders._tracking', ['order' => $order])
 
-                @if ($order->status === 'pending_approval')
-                    @if ($order->dp_paid)
-                        <p role="status"><strong>DP sudah dibayar.</strong> Menunggu persetujuan terapis.</p>
-                    @elseif ($order->isDownPaymentExpired())
-                        <p role="alert"><strong>Batas waktu pembayaran DP sudah lewat.</strong> Pesanan ini akan dibatalkan otomatis.</p>
-                    @else
-                        <p>Bayar DP sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>.</p>
-                        <p>
-                            <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP Rp {{ number_format($order->down_payment_amount, 0, ',', '.') }}</a>
-                        </p>
-                    @endif
-                @endif
+                <x-payment-status :order="$order" type="down_payment" />
 
                 <p>
                     <a href="{{ route('orders.show', $order) }}" aria-label="Lihat detail pesanan {{ $order->order_number }}">Lihat detail pesanan</a>
                 </p>
 
                 @if ($order->status === 'completed')
+                    <x-payment-status :order="$order" type="final_payment" />
+
                     <p class="card-actions">
-                        <a class="btn btn-primary" href="{{ route('orders.settlement.show', $order) }}">Pembayaran &amp; pelunasan</a>
                         <a class="btn btn-secondary" href="{{ route('reviews.create', $order) }}">
                             {{ $order->review()->exists() ? 'Lihat ulasan' : 'Beri ulasan' }} pesanan {{ $order->order_number }}
                         </a>

@@ -45,20 +45,11 @@
         <dl class="kv">
             <dt>Total</dt><dd>{{ $rp($order->total_amount) }}</dd>
             <dt>Uang muka (DP)</dt><dd>{{ $rp($order->down_payment_amount) }}</dd>
-            <dt>Status DP</dt><dd>{{ $order->hasPaidDownPayment() ? 'Sudah dibayar' : ($order->hasPendingDownPayment() ? 'Menunggu konfirmasi pembayaran' : 'Belum dibayar') }}</dd>
             <dt>Sisa setelah sesi</dt><dd>{{ $rp($order->remaining_amount) }}</dd>
         </dl>
 
-        @if ($order->status === 'pending_approval' && ! $order->hasPaidDownPayment())
-            @if ($order->isDownPaymentExpired())
-                <p class="order-note" role="alert"><strong>Batas waktu pembayaran DP sudah lewat.</strong> Pesanan ini akan dibatalkan otomatis.</p>
-            @else
-                <p class="order-note">Bayar sebelum <strong>{{ $order->dpPaymentDeadline()->format('d/m/Y H:i') }} WIB</strong>, atau pesanan dibatalkan otomatis.</p>
-                <p class="card-actions">
-                    <a class="btn btn-primary" href="{{ route('orders.down-payment.show', $order) }}">Bayar DP {{ $rp($order->down_payment_amount) }}</a>
-                </p>
-            @endif
-        @endif
+        <x-payment-status :order="$order" type="down_payment" />
+        <x-payment-status :order="$order" type="final_payment" />
     </section>
 
     @if ($order->status === 'completed')

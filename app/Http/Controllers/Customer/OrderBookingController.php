@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
@@ -58,7 +59,7 @@ class OrderBookingController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     private function bookOrder(
         StoreOrderRequest $request,
@@ -97,7 +98,7 @@ class OrderBookingController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     private function saveCustomerLocation(
         StoreOrderRequest $request,
@@ -197,7 +198,7 @@ class OrderBookingController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @param array{
      *     slot: TimeSlot,
      *     profile: TherapistProfile,
@@ -288,8 +289,7 @@ class OrderBookingController extends Controller
             ->orderBy('services.name')
             ->get()
             ->filter(
-                fn (Service $s) =>
-                    (int) $s->pivot->duration_minutes <= $slotMinutes
+                fn (Service $s) => (int) $s->pivot->duration_minutes <= $slotMinutes
             )
             ->values();
     }
@@ -314,8 +314,8 @@ class OrderBookingController extends Controller
     private function newOrderNumber(): string
     {
         do {
-            $number = 'PN-' . now()->format('Ymd') . '-'
-                . Str::upper(Str::random(6));
+            $number = 'PN-'.now()->format('Ymd').'-'
+                .Str::upper(Str::random(6));
         } while (Order::where('order_number', $number)->exists());
 
         return $number;

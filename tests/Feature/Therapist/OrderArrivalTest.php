@@ -40,6 +40,43 @@ class OrderArrivalTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'order.arrived', 'entity_id' => $order->id]);
     }
 
+    /** PPLKELC-55 — link perjalanan opsional: tiba tetap bisa tanpa link. */
+    public function test_terapis_bisa_menandai_tiba_tanpa_link_perjalanan(): void
+    {
+        $profile = $this->createTherapist();
+        $order = $this->todayOrder($profile->id);
+
+        $this->assertNull($order->driver_tracking_url);
+
+        $this->actingAs($profile->user)
+            ->patch(route('therapist.orders.arrive', $order))
+            ->assertSessionHas('success');
+
+        $order = $order->fresh();
+        $this->assertSame('therapist_arrived', $order->status);
+        $this->assertNull($order->driver_tracking_url);
+    }
+
+    /** PPLKELC-55 — kalau link diisi, tiba tetap bisa dan link tidak hilang. */
+    public function test_terapis_bisa_menandai_tiba_dengan_link_perjalanan_dan_link_tetap_tersimpan(): void
+    {
+        $profile = $this->createTherapist();
+        $order = $this->todayOrder($profile->id);
+        $link = 'https://maps.google.com/?q=-6.9175,107.6191';
+
+        $this->actingAs($profile->user)
+            ->patch(route('therapist.orders.tracking', $order), ['driver_tracking_url' => $link])
+            ->assertSessionHas('success');
+
+        $this->actingAs($profile->user)
+            ->patch(route('therapist.orders.arrive', $order))
+            ->assertSessionHas('success');
+
+        $order = $order->fresh();
+        $this->assertSame('therapist_arrived', $order->status);
+        $this->assertSame($link, $order->driver_tracking_url);
+    }
+
     public function test_tidak_bisa_tiba_sebelum_hari_h(): void
     {
         $profile = $this->createTherapist();

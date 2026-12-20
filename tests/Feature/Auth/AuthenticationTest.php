@@ -34,7 +34,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('therapists.search'));
+        $response->assertRedirect(route('therapists.availability'));
     }
 
     public function test_admin_is_redirected_to_admin_dashboard_after_login(): void

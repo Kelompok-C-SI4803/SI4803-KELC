@@ -82,6 +82,14 @@
                 @endforeach
             </select>
         </div>
+        <div class="form-group">
+            <label for="urut" class="form-label">Urutkan pesanan</label>
+            <select id="urut" name="urut" class="form-control">
+                @foreach ($sorts as $value => $label)
+                    <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Terapkan filter</button>
         </div>
@@ -90,7 +98,7 @@
     <div class="table-card admin-spaced-sm">
         <div class="table-scroll">
             <table class="data-table" aria-labelledby="judul-pesanan">
-                <caption>Daftar pesanan, terbaru di atas</caption>
+                <caption>Daftar pesanan, urutan: {{ $sorts[$sort] ?? $sorts['default'] }}</caption>
                 <thead>
                     <tr>
                         <th scope="col">No. Pesanan</th>

@@ -30,6 +30,7 @@ class OrderController extends TherapistPortalController
             ->get();
 
         // PBI 19: pesanan terkonfirmasi hari ini, untuk tombol "Saya sudah tiba".
+        // PPLKELC-34: urut tanggal lalu jam (jadwal terdekat dulu), termasuk sesi berjalan dari hari sebelumnya.
         $todayOrders = Order::query()
             ->with(['customer', 'service'])
             ->where('therapist_profile_id', $profile->id)
@@ -39,6 +40,7 @@ class OrderController extends TherapistPortalController
                         ->whereDate('booking_date', now(Order::TIMEZONE)->toDateString());
                 })->orWhereIn('status', ['therapist_arrived', 'in_progress']);
             })
+            ->orderBy('booking_date')
             ->orderBy('booking_time')
             ->get();
 

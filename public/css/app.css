@@ -771,3 +771,20 @@ textarea.form-control { min-height: 5rem; resize: vertical; }
     .card { padding: 1.25rem; }
     .page-head h1 { font-size: 1.4rem; }
 }
+
+/* Rating bintang (PPLKELC-62) */
+.star-rating { --star-on: var(--color-warning); --star-off: var(--color-border-strong); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.star-rating-icons { display: inline-flex; line-height: 1; letter-spacing: 0.05em; }
+.star { position: relative; display: inline-block; }
+.star-full { color: var(--star-on); }
+.star-empty, .star-half { color: var(--star-off); }
+.star-half::before { content: "★"; position: absolute; left: 0; top: 0; width: 50%; overflow: hidden; color: var(--star-on); }
+.star-rating-text { font-weight: 700; color: var(--color-text-secondary); }
+.stat-card .star-rating { font-size: 1.1rem; }
+
+.star-input { --star-on: var(--color-warning); --star-off: var(--color-border-strong); display: inline-flex; gap: 0.25rem; margin-bottom: 0.75rem; }
+.star-input label { position: relative; cursor: pointer; font-size: 2.25rem; line-height: 1; padding: 0 0.1rem; color: var(--star-off); border-radius: var(--radius-sm); }
+.star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.star-input label:has(input:checked),
+.star-input label:has(~ label input:checked) { color: var(--star-on); }
+.star-input label:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }

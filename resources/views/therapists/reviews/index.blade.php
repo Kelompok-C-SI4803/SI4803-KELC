@@ -7,7 +7,7 @@
         <div>
             <h1>Ulasan pelanggan</h1>
             @if ($total > 0)
-                <p class="page-sub">Rata-rata {{ number_format($average, 1, ',', '.') }} dari 5, berdasarkan {{ $total }} ulasan.</p>
+                <p class="page-sub"><x-star-rating :value="$average" :count="$total" /></p>
             @endif
         </div>
     </div>
@@ -16,7 +16,7 @@
         @foreach ($reviews as $review)
             <article class="card">
                 <div class="card-head">
-                    <h2 class="card-title">Rating {{ $review->rating }} dari 5</h2>
+                    <h2 class="card-title"><x-star-rating :value="$review->rating" /></h2>
                     <span class="card-sub">{{ $review->created_at->format('d/m/Y') }}</span>
                 </div>
                 <p>{{ $review->comment ?: 'Tanpa komentar.' }}</p>

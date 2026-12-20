@@ -58,7 +58,7 @@
                             <th scope="row">{{ $review->order?->order_number ?? '-' }}</th>
                             <td>{{ $review->customer?->name ?? '-' }}</td>
                             <td>{{ $review->therapistProfile?->user?->name ?? '-' }}</td>
-                            <td>{{ $review->rating }} / 5</td>
+                            <td><x-star-rating :value="$review->rating" /></td>
                             <td>{{ $review->comment ?? '-' }}</td>
                             <td>
                                 @if ($review->is_visible)

@@ -10,7 +10,7 @@
 
         <div class="card">
             @if ($order->review)
-                <p><strong>Rating Anda:</strong> {{ $order->review->rating }} dari 5</p>
+                <p><strong>Rating Anda:</strong> <x-star-rating :value="$order->review->rating" /></p>
                 <p><strong>Komentar:</strong> {{ $order->review->comment ?: 'Tanpa komentar.' }}</p>
             @else
                 @if ($errors->any())
@@ -26,13 +26,14 @@
                 <form method="POST" action="{{ route('reviews.store', $order) }}">
                     @csrf
 
-                    <fieldset class="form-fieldset">
+                   <fieldset class="form-fieldset">
                         <legend>Rating (wajib)</legend>
-                        <div class="form-row">
+                        <div class="star-input">
                             @for ($i = 1; $i <= 5; $i++)
                                 <label>
                                     <input type="radio" name="rating" value="{{ $i }}" required @checked(old('rating') == $i)>
-                                    {{ $i }} dari 5
+                                    <span aria-hidden="true">★</span>
+                                    <span class="sr-only">{{ $i }} dari 5 bintang</span>
                                 </label>
                             @endfor
                         </div>

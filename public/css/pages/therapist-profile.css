@@ -40,7 +40,6 @@
 .tp-review + .tp-review { margin-top: 0.75rem; }
 .tp-review-head { font-weight: 700; }
 .tp-review-body { margin-top: 0.3rem; }
-.tp-stars { color: var(--color-blue-primary); letter-spacing: 0.1em; margin-right: 0.35rem; }
 
 /* Jadwal */
 .tp-schedule {

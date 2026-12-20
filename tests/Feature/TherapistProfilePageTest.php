@@ -94,7 +94,7 @@ class TherapistProfilePageTest extends TestCase
             ->assertOk()
             ->assertSee('Sertifikat Pijat Tunanetra')
             ->assertDontSee('KTP Rahasia')
-            ->assertSee('4.5 / 5')
+            ->assertSee('Rating 4,5 dari 5 bintang, 2 ulasan')
             ->assertSee('2 jam');
     }
 

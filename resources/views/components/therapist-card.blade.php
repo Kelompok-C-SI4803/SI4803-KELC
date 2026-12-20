@@ -2,7 +2,6 @@
 
 @php
     $name = $therapist->user->name;
-    $rating = number_format((float) $therapist->average_rating, 1, ',', '.');
     $districts = $therapist->serviceAreas->pluck('district')->unique()->implode(', ');
     $profileUrl = \Illuminate\Support\Facades\Route::has('therapists.show')
         ? route('therapists.show', $therapist->id)
@@ -20,11 +19,7 @@
     <dl class="kv">
         <dt>Rating</dt>
         <dd>
-            @if ($therapist->total_reviews > 0)
-                <span aria-hidden="true">★</span> {{ $rating }} dari 5 ({{ $therapist->total_reviews }} ulasan)
-            @else
-                Belum ada ulasan
-            @endif
+            <x-star-rating :value="$therapist->average_rating" :count="$therapist->total_reviews" />
         </dd>
         <dt>Pengalaman</dt>
         <dd>{{ $therapist->years_of_experience }} tahun</dd>

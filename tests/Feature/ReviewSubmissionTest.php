@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\TherapistProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -78,5 +79,22 @@ class ReviewSubmissionTest extends TestCase
             ->assertSessionHasErrors('rating');
 
         $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_ulasan_baru_memperbarui_rating_terapis(): void
+    {
+        $order = Order::factory()->completed()->create();
+
+        TherapistProfile::whereKey($order->therapist_profile_id)
+            ->update(['average_rating' => 1.00, 'total_reviews' => 99]);
+
+        $this->actingAs($order->customer)
+            ->post(route('reviews.store', $order), ['rating' => 5, 'comment' => 'Bagus'])
+            ->assertSessionHasNoErrors();
+
+        $profile = TherapistProfile::find($order->therapist_profile_id);
+
+        $this->assertSame(1, $profile->total_reviews);
+        $this->assertEquals(5.00, $profile->average_rating);
     }
 }

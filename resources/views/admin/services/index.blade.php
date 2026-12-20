@@ -36,9 +36,9 @@
                             <td>Rp {{ number_format($service->base_price, 0, ',', '.') }}</td>
                             <td>
                                 @if($service->is_active)
-                                    <span class="chip chip-on">Aktif</span>
+                                    <span class="badge badge-success">Aktif</span>
                                 @else
-                                    <span class="chip chip-off">Nonaktif</span>
+                                    <span class="badge badge-neutral">Nonaktif</span>
                                 @endif
                             </td>
                             <td>{{ $service->therapists_count }} terapis</td>

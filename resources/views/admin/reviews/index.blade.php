@@ -62,9 +62,9 @@
                             <td>{{ $review->comment ?? '-' }}</td>
                             <td>
                                 @if ($review->is_visible)
-                                    <span class="chip chip-on">Tampil</span>
+                                    <span class="badge badge-success">Tampil</span>
                                 @else
-                                    <span class="chip chip-off">Disembunyikan</span>
+                                    <span class="badge badge-neutral">Disembunyikan</span>
                                 @endif
                             </td>
                             <td>

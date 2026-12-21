@@ -61,6 +61,8 @@ class OrderBookingTest extends TestCase
             'service_id' => $this->layanan->id,
             'service_area_id' => $this->wilayah->id,
             'service_address' => 'Jl. Dago No. 10, Coblong, Bandung',
+            'service_latitude' => -6.8915,
+            'service_longitude' => 107.6107,
             'notes' => 'Pegal di bahu',
         ], $override);
     }
@@ -83,6 +85,17 @@ class OrderBookingTest extends TestCase
             ->get(route('orders.create', $this->slot))
             ->assertOk()
             ->assertSee('Formulir Pemesanan');
+    }
+
+    public function test_formulir_menampilkan_peta_pemilihan_lokasi(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->get(route('orders.create', $this->slot))
+            ->assertOk()
+            ->assertSee('Titik Lokasi di Peta')
+            ->assertSee('name="service_latitude"', false)
+            ->assertSee('name="service_longitude"', false)
+            ->assertSee('Gunakan lokasi saya');
     }
 
     public function test_slot_yang_sudah_dipesan_dialihkan_dari_formulir(): void
@@ -109,6 +122,71 @@ class OrderBookingTest extends TestCase
         $this->assertEquals(98000, (float) $order->remaining_amount);    // total - DP
         $this->assertSame('booked', $this->slot->fresh()->status);
         $this->assertGreaterThan(0, AuditLog::count());
+    }
+
+    public function test_pesanan_menyimpan_koordinat_lokasi(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->post(route('orders.store'), $this->data([
+                'service_latitude' => -6.9175,
+                'service_longitude' => 107.6191,
+            ]))
+            ->assertRedirect();
+
+        $order = Order::firstOrFail();
+
+        $this->assertEqualsWithDelta(-6.9175, (float) $order->service_latitude, 0.00001);
+        $this->assertEqualsWithDelta(107.6191, (float) $order->service_longitude, 0.00001);
+        $this->assertSame('Jl. Dago No. 10, Coblong, Bandung', $order->service_address);
+    }
+
+    public function test_koordinat_wajib_diisi(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->post(route('orders.store'), $this->data([
+                'service_latitude' => null,
+                'service_longitude' => null,
+            ]))
+            ->assertSessionHasErrors(['service_latitude', 'service_longitude']);
+
+        $this->assertSame(0, Order::count());
+        $this->assertSame('available', $this->slot->fresh()->status);
+    }
+
+    public function test_koordinat_di_luar_rentang_ditolak(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->post(route('orders.store'), $this->data([
+                'service_latitude' => 91,
+                'service_longitude' => 181,
+            ]))
+            ->assertSessionHasErrors(['service_latitude', 'service_longitude']);
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_koordinat_batas_rentang_masih_diterima(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->post(route('orders.store'), $this->data([
+                'service_latitude' => 90,
+                'service_longitude' => -180,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Order::count());
+    }
+
+    public function test_koordinat_bukan_angka_ditolak(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->post(route('orders.store'), $this->data([
+                'service_latitude' => 'abc',
+                'service_longitude' => 'xyz',
+            ]))
+            ->assertSessionHasErrors(['service_latitude', 'service_longitude']);
+
+        $this->assertSame(0, Order::count());
     }
 
     public function test_komisi_dikunci_saat_pesanan_dibuat(): void

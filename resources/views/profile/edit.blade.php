@@ -201,6 +201,16 @@
                                 <div id="address-error" class="invalid-feedback" role="alert">{{ $message }}</div>
                             @enderror
                         </div>
+
+                        {{-- PPLKELC-30: titik lokasi tersimpan dengan peta OpenStreetMap --}}
+                        <x-location-picker
+                            map-id="lokasi-profil"
+                            lat-name="saved_latitude"
+                            lng-name="saved_longitude"
+                            :lat-value="$user->saved_latitude"
+                            :lng-value="$user->saved_longitude"
+                            address-id="saved_address"
+                        />
                     </fieldset>
                 @endif
 

@@ -13,6 +13,7 @@ use Tests\TestCase;
 
 /**
  * R1 — Lokasi pelanggan tersimpan, jadi tidak perlu diisi ulang saat memesan.
+ * PPLKELC-30 — Titik koordinat dari peta ikut tersimpan.
  */
 class SavedLocationTest extends TestCase
 {
@@ -63,6 +64,8 @@ class SavedLocationTest extends TestCase
             'service_id' => $this->layanan->id,
             'service_area_id' => $this->wilayah->id,
             'service_address' => 'Jl. Dago No. 10, Coblong, Bandung',
+            'service_latitude' => -6.8915,
+            'service_longitude' => 107.6107,
             'save_location' => '1',
         ], $override))->assertRedirect();
     }
@@ -76,6 +79,15 @@ class SavedLocationTest extends TestCase
         $this->assertSame('Jl. Dago No. 10, Coblong, Bandung', $this->pelanggan->saved_address);
     }
 
+    public function test_koordinat_tersimpan_ke_profil_saat_memesan_bila_dicentang(): void
+    {
+        $this->pesan(['service_latitude' => -6.9175, 'service_longitude' => 107.6191]);
+
+        $this->pelanggan->refresh();
+        $this->assertEqualsWithDelta(-6.9175, (float) $this->pelanggan->saved_latitude, 0.00001);
+        $this->assertEqualsWithDelta(107.6191, (float) $this->pelanggan->saved_longitude, 0.00001);
+    }
+
     public function test_lokasi_tidak_tersimpan_bila_tidak_dicentang(): void
     {
         $this->pesan(['save_location' => '0']);
@@ -83,6 +95,8 @@ class SavedLocationTest extends TestCase
         $this->pelanggan->refresh();
         $this->assertNull($this->pelanggan->saved_service_area_id);
         $this->assertNull($this->pelanggan->saved_address);
+        $this->assertNull($this->pelanggan->saved_latitude);
+        $this->assertNull($this->pelanggan->saved_longitude);
     }
 
     public function test_formulir_pesanan_berikutnya_terisi_lokasi_tersimpan(): void
@@ -96,6 +110,17 @@ class SavedLocationTest extends TestCase
             ->assertSee('Terisi otomatis dari lokasi tersimpan Anda')
             ->assertSee('value="'.$this->wilayah->id.'" data-transport="15000" selected', false)
             ->assertSee('<label for="save_location">', false);
+    }
+
+    public function test_formulir_pesanan_berikutnya_terisi_koordinat_tersimpan(): void
+    {
+        $this->pesan(['service_latitude' => -6.9175, 'service_longitude' => 107.6191]);
+
+        $this->actingAs($this->pelanggan->fresh())
+            ->get(route('orders.create', $this->slotBaru(13)))
+            ->assertOk()
+            ->assertSee('-6.9175', false)
+            ->assertSee('107.6191', false);
     }
 
     public function test_pencarian_jadwal_memilih_wilayah_tersimpan(): void
@@ -133,6 +158,53 @@ class SavedLocationTest extends TestCase
         $this->actingAs($this->pelanggan)
             ->get(route('orders.create', $this->slotBaru()))
             ->assertSee('Jl. Dipatiukur No. 35, Bandung');
+    }
+
+    public function test_pelanggan_menyimpan_koordinat_dari_halaman_profil(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->put(route('profile.update'), $this->profilData([
+                'saved_latitude' => -6.8915,
+                'saved_longitude' => 107.6107,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->pelanggan->refresh();
+        $this->assertEqualsWithDelta(-6.8915, (float) $this->pelanggan->saved_latitude, 0.00001);
+        $this->assertEqualsWithDelta(107.6107, (float) $this->pelanggan->saved_longitude, 0.00001);
+    }
+
+    public function test_koordinat_profil_di_luar_rentang_ditolak(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->put(route('profile.update'), $this->profilData([
+                'saved_latitude' => 95,
+                'saved_longitude' => 200,
+            ]))
+            ->assertSessionHasErrors(['saved_latitude', 'saved_longitude']);
+
+        $this->assertNull($this->pelanggan->fresh()->saved_latitude);
+    }
+
+    public function test_koordinat_profil_harus_diisi_berpasangan(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->put(route('profile.update'), $this->profilData([
+                'saved_latitude' => -6.8915,
+            ]))
+            ->assertSessionHasErrors('saved_longitude');
+
+        $this->assertNull($this->pelanggan->fresh()->saved_latitude);
+    }
+
+    public function test_halaman_profil_menampilkan_peta_lokasi_tersimpan(): void
+    {
+        $this->actingAs($this->pelanggan)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('name="saved_latitude"', false)
+            ->assertSee('name="saved_longitude"', false)
+            ->assertSee('Gunakan lokasi saya');
     }
 
     public function test_halaman_profil_menampilkan_lokasi_tersimpan_berlabel(): void
@@ -189,9 +261,14 @@ class SavedLocationTest extends TestCase
                 'email' => $terapis->email,
                 'phone' => '081234567890',
                 'saved_address' => 'Jl. Dago No. 10, Bandung',
+                'saved_latitude' => -6.8915,
+                'saved_longitude' => 107.6107,
             ])
             ->assertSessionHasNoErrors();
 
-        $this->assertNull($terapis->fresh()->saved_address);
+        $terapis->refresh();
+        $this->assertNull($terapis->saved_address);
+        $this->assertNull($terapis->saved_latitude);
+        $this->assertNull($terapis->saved_longitude);
     }
 }

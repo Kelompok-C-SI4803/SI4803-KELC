@@ -88,6 +88,20 @@
                 @error('service_address') <p class="invalid-feedback" role="alert">{{ $message }}</p> @enderror
             </div>
 
+            {{-- PPLKELC-30: titik lokasi dengan peta OpenStreetMap --}}
+            <fieldset class="form-fieldset">
+                <legend>Titik Lokasi di Peta</legend>
+                <x-location-picker
+                    map-id="lokasi-pesanan"
+                    lat-name="service_latitude"
+                    lng-name="service_longitude"
+                    :lat-value="auth()->user()->saved_latitude"
+                    :lng-value="auth()->user()->saved_longitude"
+                    address-id="service_address"
+                    :required="true"
+                />
+            </fieldset>
+
             {{-- R1: lokasi tersimpan --}}
             <div class="form-group">
                 <input type="hidden" name="save_location" value="0">

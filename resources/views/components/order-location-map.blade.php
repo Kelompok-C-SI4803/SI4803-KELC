@@ -11,13 +11,15 @@
     @endphp
 
     @once
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-        <style>
-            .order-map-box summary { cursor: pointer; }
-            .order-map { height: 260px; width: 100%; margin: .5rem 0; border: 1px solid #cbd5e1; border-radius: .5rem; }
-            .order-map:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-        </style>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+        @push('styles')
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+                  integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="
+                  crossorigin="anonymous" referrerpolicy="no-referrer">
+            <link rel="stylesheet" href="{{ asset('css/components/location-picker.css') }}">
+        @endpush
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+                integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
+                crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 document.querySelectorAll('[data-order-map]').forEach(function (box) {

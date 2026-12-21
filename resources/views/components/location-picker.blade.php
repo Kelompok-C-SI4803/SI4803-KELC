@@ -14,21 +14,15 @@
 @endphp
 
 @once
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-    <style>
-        .location-picker { margin-bottom: 1rem; }
-        .location-search { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-        .location-search .form-control { flex: 1 1 14rem; }
-        .location-results { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .25rem; }
-        .location-results button { width: 100%; text-align: left; }
-        .location-map { height: 320px; width: 100%; margin: .75rem 0 .5rem; border: 1px solid #cbd5e1; border-radius: .5rem; }
-        .location-map:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-        .location-manual { margin-top: .5rem; }
-        .location-manual summary { cursor: pointer; }
-        .location-manual-fields { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .5rem; }
-        .location-manual-fields .form-group { flex: 1 1 10rem; }
-    </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    @push('styles')
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+              integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="
+              crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="{{ asset('css/components/location-picker.css') }}">
+    @endpush
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+            integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 @endonce
 
 <div class="location-picker" id="{{ $mapId }}-wrapper">

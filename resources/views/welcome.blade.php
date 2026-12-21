@@ -40,9 +40,15 @@
                         Platform manajemen pemesanan terapi pijat yang dirancang ramah disabilitas (TalkBack/VoiceOver), menghubungkan pelanggan dengan terapis tunanetra bersertifikasi secara profesional, aman, dan berdaya guna.
                     </p>
                     <div class="hero-cta-group">
-                        <button type="button" class="btn btn-primary" onclick="openModal('Pemesanan Layanan', 'Fitur pencarian dan pemesanan slot terapis akan diaktifkan secara bertahap pada Sprint 1 (Pencarian & Jadwal) dan Sprint 2 (Booking & DP).')">
-                            Mulai Pesan Layanan
-                        </button>
+                        @auth
+                            @if (Auth::user()->isCustomer())
+                                <a class="btn btn-primary" href="{{ route('therapists.availability') }}">Cari Jadwal Terapis</a>
+                            @else
+                                <a class="btn btn-primary" href="{{ Auth::user()->homeUrl() }}">Buka Halaman Saya</a>
+                            @endif
+                        @else
+                            <a class="btn btn-primary" href="{{ route('login') }}">Mulai Pesan Layanan</a>
+                        @endauth
                         <a href="#alur" class="btn btn-secondary">Pelajari Alur Kerja</a>
                     </div>
                     <div class="hero-trust-bar">

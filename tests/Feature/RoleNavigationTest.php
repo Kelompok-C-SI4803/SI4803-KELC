@@ -29,6 +29,53 @@ class RoleNavigationTest extends TestCase
         }
     }
 
+    public function test_cari_jadwal_menjadi_menu_utama_dan_cari_terapis_menu_sekunder(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'href="'.route('therapists.availability').'"',
+                'href="'.route('therapists.search').'"',
+            ], false);
+    }
+
+    public function test_tombol_utama_beranda_pelanggan_mengarah_ke_cari_jadwal(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)->get(route('home'))
+            ->assertOk()
+            ->assertSee('Cari Jadwal Terapis')
+            ->assertSee('href="'.route('therapists.availability').'"', false);
+    }
+
+    public function test_tombol_utama_beranda_tamu_mengarah_ke_login_dan_terapis_ke_portalnya(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Mulai Pesan Layanan')
+            ->assertDontSee('Cari Jadwal Terapis');
+
+        $therapist = $this->createTherapist('approved')->user;
+
+        $this->actingAs($therapist)->get(route('home'))
+            ->assertOk()
+            ->assertSee('Buka Halaman Saya')
+            ->assertDontSee('Cari Jadwal Terapis');
+    }
+
+    public function test_tamu_yang_membuka_cari_jadwal_diarahkan_login_lalu_kembali_ke_cari_jadwal(): void
+    {
+        $this->get(route('therapists.availability'))->assertRedirect(route('login'));
+
+        $customer = User::factory()->create(['password' => bcrypt('password123')]);
+
+        $this->post('/login', ['email' => $customer->email, 'password' => 'password123'])
+            ->assertRedirect(route('therapists.availability'));
+    }
+
     public function test_terapis_approved_melihat_menu_portal_di_setiap_halaman_portal(): void
     {
         $therapist = $this->createTherapist('approved')->user;

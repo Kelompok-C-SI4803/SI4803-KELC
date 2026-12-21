@@ -12,7 +12,7 @@ trait HasUserPresentation
         return match ($this->role) {
             'admin' => route('admin.dashboard'),
             'therapist' => route('terapis.jadwal.index'),
-            default => route('therapists.search'),
+            default => route('therapists.availability'),
         };
     }
 
@@ -56,8 +56,8 @@ trait HasUserPresentation
         }
 
         return [
-            ['label' => 'Cari Terapis', 'route' => 'therapists.search', 'match' => ['therapists.search', 'therapists.show']],
             ['label' => 'Cari Jadwal', 'route' => 'therapists.availability'],
+            ['label' => 'Cari Terapis', 'route' => 'therapists.search', 'match' => ['therapists.search', 'therapists.show']],
             ['label' => 'Pesanan Saya', 'route' => 'orders.mine', 'match' => [
                 'orders.mine', 'orders.show', 'orders.cancel', 'orders.down-payment.*', 'orders.settlement.*',
                 'orders.confirm-*', 'orders.reschedule.*', 'reviews.*',

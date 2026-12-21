@@ -89,7 +89,7 @@
     @empty
         <div class="empty-state">
             <p>Anda belum memiliki pesanan.</p>
-            <a class="btn btn-primary" href="{{ route('therapists.search') }}">Cari terapis</a>
+            <a class="btn btn-primary" href="{{ route('therapists.availability') }}">Cari jadwal terapis</a>
         </div>
     @endforelse
 @endsection

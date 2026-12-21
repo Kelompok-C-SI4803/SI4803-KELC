@@ -61,7 +61,7 @@
                         <div>
                             <div class="card-title">{{ $therapist->user->name }}</div>
                             <div class="card-sub">
-                                Rating {{ $therapist->average_rating }} · {{ $therapist->total_reviews }} ulasan
+                                <x-star-rating :value="$therapist->average_rating" :count="$therapist->total_reviews" />
                             </div>
                         </div>
                         <div class="slot-options">

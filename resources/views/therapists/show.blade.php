@@ -30,8 +30,7 @@
     <dl class="stats-grid">
         <div class="stat-card">
             <dt>Rating rata-rata</dt>
-            <dd>{{ number_format($therapist->average_rating, 1) }} / 5</dd>
-            <span class="stat-note">({{ $therapist->total_reviews }} ulasan)</span>
+            <dd><x-star-rating :value="$therapist->average_rating" :count="$therapist->total_reviews" /></dd>
         </div>
         <div class="stat-card">
             <dt>Total jam terapi</dt>
@@ -109,7 +108,7 @@
         <div class="card-head"><h2 class="card-title" id="ulasan">Ulasan Pelanggan</h2></div>
         @forelse ($therapist->reviews as $review)
             <blockquote class="tp-review">
-                <p class="tp-review-head"><span class="tp-stars" aria-hidden="true">{{ str_repeat('★', (int) $review->rating) }}{{ str_repeat('☆', max(0, 5 - (int) $review->rating)) }}</span>{{ \Illuminate\Support\Str::before($review->customer->name, ' ') }} memberi {{ $review->rating }} dari 5 bintang</p>
+                <p class="tp-review-head"><x-star-rating :value="$review->rating" /> <span>oleh {{ \Illuminate\Support\Str::before($review->customer->name, ' ') }}</span></p>
                 <p class="tp-review-body">{{ $review->comment }}</p>
             </blockquote>
         @empty

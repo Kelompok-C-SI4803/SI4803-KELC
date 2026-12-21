@@ -63,7 +63,7 @@ class TherapistNotificationTest extends TestCase
             fn (OrderReminderNotification $n) => $n->order->is($besok));
     }
 
-    public function test_lonceng_menampilkan_jumlah_belum_dibaca_dan_halaman_menandai_terbaca(): void
+    public function test_lonceng_menampilkan_jumlah_belum_dibaca_dan_halaman_tidak_menandai_terbaca_otomatis(): void
     {
         $profile = $this->createTherapist();
         Order::factory()->pending()->count(2)->create(['therapist_profile_id' => $profile->id]);
@@ -77,6 +77,6 @@ class TherapistNotificationTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan baru');
 
-        $this->assertSame(0, $profile->user->fresh()->unreadNotifications()->count());
+        $this->assertSame(2, $profile->user->fresh()->unreadNotifications()->count());
     }
 }

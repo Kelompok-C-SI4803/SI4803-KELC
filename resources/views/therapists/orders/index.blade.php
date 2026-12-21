@@ -40,6 +40,7 @@
     @if ($filter)
         <section aria-labelledby="hasil-filter">
             <h2 id="hasil-filter" class="section-title">Filter: {{ $filters[$filter] }}</h2>
+            <p class="page-sub">Urutan: {{ $filter === 'ditolak' ? 'terbaru dulu' : 'jadwal terdekat dulu' }}.</p>
             <p role="status">{{ $filteredOrders->count() }} pesanan ditemukan.</p>
             @forelse ($filteredOrders as $order)
                 <article class="card" aria-labelledby="filter-{{ $order->id }}">
@@ -81,6 +82,7 @@
 
     {{-- PBI 19: pesanan hari ini --}}
     <h2 class="section-title">Pesanan hari ini dan sesi berjalan</h2>
+    <p class="page-sub">Urutan: jadwal terdekat dulu.</p>
     @forelse ($todayOrders as $order)
         <article class="card" aria-labelledby="hari-ini-{{ $order->id }}">
             <div class="card-head">
@@ -106,6 +108,7 @@
     @endforelse
 
     <h2 class="section-title">Menunggu persetujuan</h2>
+    <p class="page-sub">Urutan: jadwal terdekat dulu.</p>
     @forelse ($orders as $order)
         <article class="card" aria-labelledby="pesanan-{{ $order->id }}">
             <div class="card-head">
@@ -137,6 +140,7 @@
 
     {{-- PBI 20: batal darurat --}}
     <h2 class="section-title">Pesanan terkonfirmasi</h2>
+    <p class="page-sub">Urutan: jadwal terdekat dulu.</p>
     @forelse ($confirmedOrders as $order)
         <article class="card" aria-labelledby="terkonfirmasi-{{ $order->id }}">
             <div class="card-head">

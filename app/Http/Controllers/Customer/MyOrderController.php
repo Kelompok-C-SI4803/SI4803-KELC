@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Support\OrderListing;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -29,12 +30,11 @@ class MyOrderController extends Controller
 
     public function index(Request $request): View
     {
-        $orders = Order::query()
-            ->with(['therapistProfile.user', 'service', 'transactions'])
-            ->where('customer_id', $request->user()->id)
-            ->orderByDesc('booking_date')
-            ->orderByDesc('booking_time')
-            ->get();
+        $orders = OrderListing::applyDefaultOrder(
+            Order::query()
+                ->with(['therapistProfile.user', 'service', 'transactions'])
+                ->where('customer_id', $request->user()->id)
+        )->get();
 
         return view('orders.index', [
             'orders' => $orders,

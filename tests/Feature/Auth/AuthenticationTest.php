@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -179,5 +180,41 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_login_dengan_ingat_saya_memasang_cookie_dan_token(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'pengguna@example.com',
+            'password' => 'password123',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'pengguna@example.com',
+            'password' => 'password123',
+            'remember' => 'on',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertCookie(Auth::guard('web')->getRecallerName());
+        $this->assertNotNull($user->fresh()->remember_token);
+    }
+
+    public function test_login_tanpa_ingat_saya_tidak_memasang_cookie_remember(): void
+    {
+        User::factory()->create([
+            'email' => 'pengguna@example.com',
+            'password' => 'password123',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'pengguna@example.com',
+            'password' => 'password123',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertCookieMissing(Auth::guard('web')->getRecallerName());
     }
 }
